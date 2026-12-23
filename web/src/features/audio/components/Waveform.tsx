@@ -1,5 +1,5 @@
+import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
-import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 
 export type WaveformHandler = {
   play: () => void;
@@ -98,7 +98,7 @@ const Waveform = ({
     ];
 
     return () => {
-      unsubs.forEach((unsub) => unsub());
+      for (const unsub of unsubs) unsub();
       ws.current?.destroy();
       releaseMedia(media);
     };
@@ -121,33 +121,31 @@ const Waveform = ({
     ws.current.load(url).catch(ignoreAbort);
   }, [url]);
 
-  const skipPlayback = (direction: "forward" | "backward") => {
-    if (!ws.current) return;
-    const current = ws.current.getCurrentTime();
-    const duration = ws.current.getDuration();
+  useImperativeHandle(waveformRef, () => {
+    const skipPlayback = (direction: "forward" | "backward") => {
+      if (!ws.current) return;
+      const current = ws.current.getCurrentTime();
+      const duration = ws.current.getDuration();
 
-    const wrap = (value: number, max: number) => ((value % max) + max) % max;
+      const wrap = (value: number, max: number) => ((value % max) + max) % max;
 
-    const seekPosition =
-      direction === "forward"
-        ? wrap(current + 5, duration) / duration
-        : wrap(current - 5, duration) / duration;
+      const seekPosition =
+        direction === "forward"
+          ? wrap(current + 5, duration) / duration
+          : wrap(current - 5, duration) / duration;
 
-    ws.current.seekTo(seekPosition);
-  };
+      ws.current.seekTo(seekPosition);
+    };
 
-  useImperativeHandle(
-    waveformRef,
-    () => ({
+    return {
       play: () => ws.current?.play().catch(ignoreAbort),
       pause: () => ws.current?.pause(),
       playPause: () => ws.current?.playPause(),
       isPlaying: () => ws.current?.isPlaying() ?? false,
       skipForward: () => skipPlayback("forward"),
       skipBackward: () => skipPlayback("backward"),
-    }),
-    []
-  );
+    };
+  }, []);
 
   return <div ref={containerRef} className={className} />;
 };

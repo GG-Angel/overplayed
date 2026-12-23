@@ -1,8 +1,8 @@
-import type { AccessRequestForm } from "@/types/queue";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { AccessRequestForm } from "@/types/queue";
+import type { SwipesForm } from "@/types/swipes";
 import { postAccessRequest, postLogout, postPlaylistSwipes } from "./api";
 import { QUERY_KEYS } from "./queries";
-import type { SwipesForm } from "@/types/swipes";
 
 export const MUTATION_KEYS = {
   requestAccess: () => ["request-access"] as const,

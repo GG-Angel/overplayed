@@ -1,7 +1,7 @@
+import { Plus, User } from "lucide-react";
 import Skeleton from "@/components/ui/Skeleton";
 import { cn, formatCount, formatDateTime, pluralize } from "@/lib/utils";
 import type { QueueStatus } from "@/types/queue";
-import { Plus, User } from "lucide-react";
 
 type AvailabilityMeterProps = {
   status: QueueStatus | undefined;
@@ -13,14 +13,18 @@ const AvailabilityMeter = ({ status }: AvailabilityMeterProps) => {
   }
 
   const { total_slots, filled_slots, open_slots, num_waiting } = status;
+  const slots = Array.from({ length: total_slots }, (_, index) => ({
+    number: index + 1,
+    isFilled: index < filled_slots,
+  }));
 
   return (
     <>
       <div className="flex justify-center items-center gap-0.5 flex-wrap">
-        {Array.from({ length: total_slots }).map((_, i) => (
+        {slots.map((slot) => (
           <User
-            key={i}
-            className={cn("size-10", i < filled_slots ? "text-muted" : "text-success")}
+            key={slot.number}
+            className={cn("size-10", slot.isFilled ? "text-muted" : "text-success")}
           />
         ))}
         {num_waiting > 0 && <Plus className="text-destructive" />}

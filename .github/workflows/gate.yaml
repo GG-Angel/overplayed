@@ -69,9 +69,8 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # enable later once eslint supports TS 7
-      # - name: ESLint
-      #   run: bun run lint
+      - name: Biome
+        run: bunx biome ci
 
       - name: Type check
         run: bun run typecheck

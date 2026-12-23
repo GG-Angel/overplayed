@@ -1,24 +1,24 @@
 import {
-  useQuery,
   type DefaultOptions,
-  experimental_streamedQuery as streamedQuery,
   queryOptions,
+  experimental_streamedQuery as streamedQuery,
   useQueries,
+  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import type { Track } from "@/types/spotify";
 import {
   getAccessStatus,
   getCounters,
-  getPlaylist,
-  getQueueStatus,
-  getLeaderboard,
   getCurrentUser,
-  getUserStats,
+  getLeaderboard,
+  getPlaylist,
   getPlaylists,
   getPlaylistTracks,
+  getQueueStatus,
   getTrackPreview,
+  getUserStats,
 } from "./api";
-import type { Track } from "@/types/spotify";
 
 export const QUERY_CONFIG = {
   queries: {

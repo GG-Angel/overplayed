@@ -1,7 +1,7 @@
-import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
-import type useSwipes from "../hooks/useSwipes";
-import type { SwipesForm } from "@/types/swipes";
+import { createContext, type Dispatch, type SetStateAction, useContext } from "react";
 import type { Playlist, Track } from "@/types/spotify";
+import type { SwipesForm } from "@/types/swipes";
+import type useSwipes from "../hooks/useSwipes";
 import SwipeProvider from "./SwipeProvider";
 
 export type SwipeContextValues = {

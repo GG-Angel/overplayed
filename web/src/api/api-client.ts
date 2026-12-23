@@ -1,4 +1,4 @@
-import axios, { isAxiosError, type InternalAxiosRequestConfig } from "axios";
+import axios, { type InternalAxiosRequestConfig, isAxiosError } from "axios";
 
 export const getErrorDetail = (error: unknown): string | null => {
   if (!isAxiosError<{ detail?: unknown }>(error)) return null;

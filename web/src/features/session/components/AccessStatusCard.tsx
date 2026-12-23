@@ -1,7 +1,7 @@
+import { Check, Clock, Mail } from "lucide-react";
 import StatusCard from "@/components/ui/cards/StatusCard";
 import { formatDateTime } from "@/lib/utils";
 import type { AccessStatus } from "@/types/queue";
-import { Check, Clock, Mail } from "lucide-react";
 
 type AccessStatusCardProps = {
   status: AccessStatus;

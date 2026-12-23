@@ -1,7 +1,7 @@
+import type { ComponentProps } from "react";
 import Image from "@/components/ui/Image";
 import { cn, extractImageUrl } from "@/lib/utils";
 import type { CurrentUser } from "@/types/spotify";
-import { type ComponentProps } from "react";
 
 type AvatarProps = ComponentProps<"button"> & {
   user: CurrentUser;

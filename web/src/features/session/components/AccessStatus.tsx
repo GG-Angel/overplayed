@@ -1,8 +1,8 @@
+import { Hourglass } from "lucide-react";
 import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
 import { cn } from "@/lib/utils";
-import { Hourglass } from "lucide-react";
-import useAccessCountdown from "../hooks/useAccessCountdown";
 import type { AccessStatus } from "@/types/queue";
+import useAccessCountdown from "../hooks/useAccessCountdown";
 
 const describeAccess = (access: AccessStatus, label: string | null, isExpired: boolean) => {
   switch (access.status) {

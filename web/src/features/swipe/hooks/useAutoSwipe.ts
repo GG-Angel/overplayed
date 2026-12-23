@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { SwipeCardController } from "../components/SwipeCard";
 import { sliceArrayWrapped } from "@/lib/utils";
 import type { Track } from "@/types/spotify";
+import type { SwipeCardController } from "../components/SwipeCard";
 
 const CARD_STACK_HEIGHT = 3;
 const SWIPE_DURATION = 1750;

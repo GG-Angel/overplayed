@@ -1,24 +1,24 @@
-import Button from "@/components/ui/buttons/Button";
-import Divider from "@/components/ui/Divider";
-import Input from "@/components/ui/Input";
-import Turnstile, { type TurnstileHandle } from "@/features/session/auth/Turnstile";
 import { CircleQuestionMark, Info, Key, Send } from "lucide-react";
-import { useRef, useState, type SubmitEventHandler } from "react";
-import { loadFromStorage, saveToStorage, storageKeys } from "@/lib/storage";
-import AvailabilityMeter from "@/features/session/components/AvailabilityMeter";
-import ExternalLink from "@/components/ui/ExternalLink";
-import Page from "@/components/layout/Page";
-import { Spinner } from "@/components/ui/Spinner";
+import { type SubmitEventHandler, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { accessRequestFormSchema, type AccessRequestForm } from "@/types/queue";
-import { useAccessStatus, useQueueStatus, useRefreshAccessStatus } from "@/api/queries";
+import { getErrorDetail } from "@/api/api-client";
 import { useRequestAccess } from "@/api/mutations";
-import { useAuthContext } from "@/features/session/auth/AuthContext";
+import { useAccessStatus, useQueueStatus, useRefreshAccessStatus } from "@/api/queries";
+import Page from "@/components/layout/Page";
+import Button from "@/components/ui/buttons/Button";
 import Card from "@/components/ui/cards/Card";
 import StatusCard from "@/components/ui/cards/StatusCard";
-import AccessStatusCard from "@/features/session/components/AccessStatusCard";
+import Divider from "@/components/ui/Divider";
+import ExternalLink from "@/components/ui/ExternalLink";
+import Input from "@/components/ui/Input";
+import { Spinner } from "@/components/ui/Spinner";
+import { useAuthContext } from "@/features/session/auth/AuthContext";
+import Turnstile, { type TurnstileHandle } from "@/features/session/auth/Turnstile";
 import { AuthErrorModal, EmailCollectionModal } from "@/features/session/components/AccessNotices";
-import { getErrorDetail } from "@/api/api-client";
+import AccessStatusCard from "@/features/session/components/AccessStatusCard";
+import AvailabilityMeter from "@/features/session/components/AvailabilityMeter";
+import { loadFromStorage, saveToStorage, storageKeys } from "@/lib/storage";
+import { type AccessRequestForm, accessRequestFormSchema } from "@/types/queue";
 
 const ErrorNotice = ({ message }: { message: string }) => {
   return (
@@ -154,10 +154,7 @@ const RequestAccessPage = () => {
           />
           <span className="text-sm text-muted">
             You can find your email{" "}
-            <ExternalLink
-              href="https://www.spotify.com/account/profile/"
-              className="text-accent"
-            >
+            <ExternalLink href="https://www.spotify.com/account/profile/" className="text-accent">
               here.
             </ExternalLink>
           </span>

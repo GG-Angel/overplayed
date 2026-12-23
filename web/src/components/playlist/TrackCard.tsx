@@ -1,8 +1,8 @@
-import Image from "@/components/ui/Image";
+import { cva, type VariantProps } from "class-variance-authority";
 import ExternalLink from "@/components/ui/ExternalLink";
+import Image from "@/components/ui/Image";
 import { cn, extractImageUrl } from "@/lib/utils";
 import type { Track } from "@/types/spotify";
-import { cva, type VariantProps } from "class-variance-authority";
 import Card, { type CardProps } from "../ui/cards/Card";
 
 const cardVariants = cva("flex gap-3 shrink-0", {

@@ -1,16 +1,16 @@
-import { lazy, useCallback, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { lazy, useCallback, useRef, useState } from "react";
 import IconButton from "@/components/ui/buttons/IconButton";
-import WaveformSkeleton from "./WaveformSkeleton";
-import VolumeControl from "./VolumeControl";
-import type { WaveformHandler } from "./Waveform";
+import Card from "@/components/ui/cards/Card";
+import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { PREVIEW_SHORTCUTS } from "@/lib/shortcuts";
-import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
+import { cn } from "@/lib/utils";
 import type { TrackPreview } from "@/types/spotify";
-import Card from "@/components/ui/cards/Card";
+import VolumeControl from "./VolumeControl";
+import type { WaveformHandler } from "./Waveform";
+import WaveformSkeleton from "./WaveformSkeleton";
 
 const Waveform = lazy(() => import("./Waveform"));
 

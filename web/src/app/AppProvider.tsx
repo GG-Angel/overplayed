@@ -1,10 +1,10 @@
 /// <reference types="vite-plugin-svgr/client" />
 
-import { QUERY_CONFIG } from "@/api/queries";
-import AuthProvider from "@/features/session/auth/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { QUERY_CONFIG } from "@/api/queries";
+import AuthProvider from "@/features/session/auth/AuthProvider";
 
 type AppProviderProps = {
   children?: ReactNode;

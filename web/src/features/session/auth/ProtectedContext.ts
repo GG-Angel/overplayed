@@ -1,5 +1,5 @@
-import type { CurrentUser } from "@/types/spotify";
 import { createContext, useContext } from "react";
+import type { CurrentUser } from "@/types/spotify";
 
 type ProtectedRouteContext = {
   user: CurrentUser;

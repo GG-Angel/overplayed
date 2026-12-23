@@ -1,7 +1,7 @@
 import { Volume2, VolumeOff } from "lucide-react";
-import { cn } from "@/lib/utils";
 import IconButton from "@/components/ui/buttons/IconButton";
 import Card from "@/components/ui/cards/Card";
+import { cn } from "@/lib/utils";
 
 type VolumeControlProps = {
   volume: number;

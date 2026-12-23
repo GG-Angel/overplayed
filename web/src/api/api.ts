@@ -1,18 +1,18 @@
-import { accessStatusSchema, queueStatusSchema, type AccessRequestForm } from "@/types/queue";
+import { isAxiosError } from "axios";
+import z, { type ZodType } from "zod";
+import { type AccessRequestForm, accessStatusSchema, queueStatusSchema } from "@/types/queue";
 import {
-  playlistSchema,
-  trackSchema,
-  trackPreviewSchema,
   currentUserSchema,
+  playlistSchema,
+  trackPreviewSchema,
+  trackSchema,
 } from "@/types/spotify";
+import { countersSchema, userStatsSchema } from "@/types/stats";
 import {
+  type SwipesForm,
   swipesLeaderboardSchema,
   swipesSubmissionResultSchema,
-  type SwipesForm,
 } from "@/types/swipes";
-import z, { ZodType } from "zod";
-import { countersSchema, userStatsSchema } from "@/types/stats";
-import { isAxiosError } from "axios";
 import { api } from "./api-client";
 
 export const getCurrentUser = async () => {

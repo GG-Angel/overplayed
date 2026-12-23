@@ -1,6 +1,6 @@
+import { useCallback, useState } from "react";
 import { shuffleArray } from "@/lib/utils";
 import type { Track } from "@/types/spotify";
-import { useCallback, useState } from "react";
 
 const useShuffleTracks = (tracks: Track[], currentTrackIndex: number) => {
   const [indices, setIndices] = useState<number[]>([]);

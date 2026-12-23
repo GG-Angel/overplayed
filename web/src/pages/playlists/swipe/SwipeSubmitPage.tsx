@@ -1,14 +1,14 @@
-import MessageState from "@/components/states/MessageState";
-import { Spinner } from "@/components/ui/Spinner";
-import { KAOMOJIS } from "@/lib/constants";
-import { useSwipeContext } from "@/features/swipe/provider/SwipeContext";
-import useConfetti from "@/hooks/useConfetti";
-import { removeFromStorage, storageKeys } from "@/lib/storage";
-import { formatPercentage, openExternalUrl } from "@/lib/utils";
 import { ExternalLink, Home, Play, RotateCcw } from "lucide-react";
+import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSubmitSwipes } from "@/api/mutations";
-import { useEffect } from "react";
+import MessageState from "@/components/states/MessageState";
+import { Spinner } from "@/components/ui/Spinner";
+import { useSwipeContext } from "@/features/swipe/provider/SwipeContext";
+import useConfetti from "@/hooks/useConfetti";
+import { KAOMOJIS } from "@/lib/constants";
+import { removeFromStorage, storageKeys } from "@/lib/storage";
+import { formatPercentage, openExternalUrl } from "@/lib/utils";
 
 const SwipeSubmitPage = () => {
   const navigate = useNavigate();
@@ -22,7 +22,7 @@ const SwipeSubmitPage = () => {
   // submit swipes on page load
   useEffect(() => {
     mutate();
-  }, []);
+  }, [mutate]);
 
   useConfetti({ enabled: isSuccess });
 

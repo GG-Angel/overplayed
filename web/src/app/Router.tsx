@@ -1,15 +1,15 @@
+import type { ComponentType } from "react";
 import {
   createBrowserRouter,
   createRoutesFromElements,
   Route,
   RouterProvider,
 } from "react-router-dom";
-import type { ComponentType } from "react";
-import ErrorState from "@/components/states/ErrorState";
-import LandingPage from "../pages/LandingPage";
 import PageLayout from "@/components/layout/PageLayout";
+import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
 import { ProtectedRoute } from "@/features/session/auth/ProtectedRoute";
+import LandingPage from "../pages/LandingPage";
 
 const NotFound = <Route path="*" element={<ErrorState message="Page not found" />} />;
 

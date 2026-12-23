@@ -1,8 +1,8 @@
-import { useAuthContext } from "./AuthContext";
-import { useCurrentUser } from "@/api/queries";
 import { useCallback } from "react";
 import { useLogout } from "@/api/mutations";
+import { useCurrentUser } from "@/api/queries";
 import { LOGIN_URL } from "@/lib/constants";
+import { useAuthContext } from "./AuthContext";
 
 const useAuth = () => {
   const { data: user, isLoading, isError, isSuccess } = useCurrentUser();

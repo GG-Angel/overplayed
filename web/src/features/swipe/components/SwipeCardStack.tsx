@@ -1,7 +1,7 @@
 import { AnimatePresence } from "framer-motion";
-import { type RefObject } from "react";
-import SwipeCard, { type SwipeDirection, type SwipeCardController } from "./SwipeCard";
+import type { RefObject } from "react";
 import type { Track } from "@/types/spotify";
+import SwipeCard, { type SwipeCardController, type SwipeDirection } from "./SwipeCard";
 
 const STACK_ROTATE_DEGREES = 3;
 

@@ -1,18 +1,18 @@
+import { Play, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import useSwipes, { type Swipe } from "../hooks/useSwipes";
-import { SwipeContext } from "./SwipeContext";
 import { Outlet, useParams } from "react-router-dom";
+import { usePlaylist, usePlaylistTracks } from "@/api/queries";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
-import useNavBlocker from "@/hooks/useNavBlocker";
-import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/buttons/Button";
-import { Play, Undo2 } from "lucide-react";
+import Modal from "@/components/ui/Modal";
+import useNavBlocker from "@/hooks/useNavBlocker";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
-import useShuffleTracks from "../hooks/useShuffleTracks";
-import type { SwipesForm } from "@/types/swipes";
 import type { Playlist, Track } from "@/types/spotify";
-import { usePlaylist, usePlaylistTracks } from "@/api/queries";
+import type { SwipesForm } from "@/types/swipes";
+import useShuffleTracks from "../hooks/useShuffleTracks";
+import useSwipes, { type Swipe } from "../hooks/useSwipes";
+import { SwipeContext } from "./SwipeContext";
 
 type SwipeProviderProps = {
   playlist: Playlist;
