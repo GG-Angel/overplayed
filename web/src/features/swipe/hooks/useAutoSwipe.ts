@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import type { TrackResponse } from "@/api/generated/model";
 import { sliceArrayWrapped } from "@/lib/utils";
-import type { Track } from "@/types/spotify";
 import type { SwipeCardController } from "../components/SwipeCard";
 
 const CARD_STACK_HEIGHT = 3;
 const SWIPE_DURATION = 1750;
 const LIKE_CHANCE = 0.5;
 
-const useAutoSwipe = (tracks: Track[]) => {
+const useAutoSwipe = (tracks: TrackResponse[]) => {
   const currentCardRef = useRef<SwipeCardController | null>(null);
   const [index, setIndex] = useState<number>(0);
 

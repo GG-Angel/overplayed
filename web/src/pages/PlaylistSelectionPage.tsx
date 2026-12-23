@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 import { type ComponentType, useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { usePlaylists } from "@/api/queries";
+import type { PlaylistResponse } from "@/api/generated/model";
+import { useListPlaylists } from "@/api/generated/playlists";
 import Page from "@/components/layout/Page";
 import type { PlaylistDisplayProps } from "@/components/playlist/cover";
 import PlaylistCard from "@/components/playlist/PlaylistCard";
@@ -26,7 +27,6 @@ import DropdownMenuSection from "@/components/ui/dropdown/DropdownMenuSection";
 import Input from "@/components/ui/Input";
 import { KAOMOJIS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import type { Playlist } from "@/types/spotify";
 
 type PlaylistSortKey = "alphabetical" | "tracks";
 type PlaylistSortOrder = "ascending" | "descending";
@@ -60,7 +60,7 @@ const LAYOUT_CONFIG: Record<
 
 type PlaylistResultsProps = {
   isLoading: boolean;
-  playlists: Playlist[];
+  playlists: PlaylistResponse[];
   layout: PlaylistLayout;
   onSelect: (playlistId: string) => void;
 };
@@ -94,7 +94,7 @@ const PlaylistSelectionPage = () => {
   const [sortOrder, setSortOrder] = useState<PlaylistSortOrder>("descending");
   const [layout, setLayout] = useState<PlaylistLayout>("card");
   const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
-  const { data: playlists, isLoading } = usePlaylists();
+  const { data: playlists, isLoading } = useListPlaylists();
   const navigate = useNavigate();
 
   const SortIcon = sortOrder === "ascending" ? ArrowUp : ArrowDown;

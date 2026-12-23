@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAccessStatus } from "@/api/queries";
+import { useGetAccessStatus } from "@/api/generated/queue";
 import { formatDuration } from "@/lib/utils";
 import useAuth from "../auth/useAuth";
 
@@ -10,7 +10,7 @@ const LOW_TIME_THRESHOLD_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 const useAccessCountdown = () => {
   const { user } = useAuth();
-  const { data: access, isLoading } = useAccessStatus(user?.email);
+  const { data: access, isLoading } = useGetAccessStatus(user?.email);
   const endTime = access?.status === "active" ? access.estimated_end_time : null;
 
   const [now, setNow] = useState(() => Date.now());

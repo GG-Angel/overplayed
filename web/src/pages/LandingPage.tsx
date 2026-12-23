@@ -2,8 +2,10 @@ import { motion } from "framer-motion";
 import { Key, Scissors, Undo } from "lucide-react";
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import z from "zod";
-import { useCounters, useLeaderboard, usePlaylists } from "@/api/queries";
+import type { TrackResponse } from "@/api/generated/model";
+import { useListPlaylists } from "@/api/generated/playlists";
+import { useGetGlobalSwipeStats } from "@/api/generated/stats";
+import { useGetCurrentUser, useGetSwipeLeaderboard } from "@/api/generated/users";
 import carouselTracks from "@/assets/carousel-tracks.json";
 import SpotifyIcon from "@/assets/spotify.svg?react";
 import Page from "@/components/layout/Page";
@@ -21,9 +23,8 @@ import SwipeCardStack from "@/features/swipe/components/SwipeCardStack";
 import useAutoSwipe from "@/features/swipe/hooks/useAutoSwipe";
 import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
 import { cn, fallbackImageUrl, formatCount, formatPercentage, shuffleArray } from "@/lib/utils";
-import { trackSchema } from "@/types/spotify";
 
-const CAROUSEL_TRACKS = z.array(trackSchema).parse(carouselTracks);
+const CAROUSEL_TRACKS: TrackResponse[] = carouselTracks;
 const LEADERBOARD_ROWS = 5;
 const LEADERBOARD_SKELETON_KEYS = Array.from(
   { length: LEADERBOARD_ROWS },
@@ -107,7 +108,7 @@ const CallToAction = () => {
 };
 
 const Leaderboard = () => {
-  const { data: leaderboard } = useLeaderboard();
+  const { data: leaderboard } = useGetSwipeLeaderboard();
 
   if (!leaderboard) {
     return (
@@ -176,8 +177,9 @@ const Leaderboard = () => {
 
 const LandingPage = () => {
   const carousel = useAutoSwipe(useMemo(() => shuffleArray(CAROUSEL_TRACKS), []));
-  const { data: metrics } = useCounters();
-  const { data: playlists } = usePlaylists();
+  const { data: metrics } = useGetGlobalSwipeStats();
+  const { isSuccess: isLoggedIn } = useGetCurrentUser();
+  const { data: playlists } = useListPlaylists({ query: { enabled: isLoggedIn } });
 
   const metricsDisplayed = [
     { label: "Songs swiped", amount: metrics && formatCount(metrics.total_swipes) },

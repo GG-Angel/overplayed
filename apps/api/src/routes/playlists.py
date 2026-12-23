@@ -2,6 +2,7 @@ from collections.abc import AsyncIterable
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Path, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from src.core.limiter import limiter
 from src.routes.schemas import (
@@ -18,6 +19,10 @@ from src.services.swipe.models import SwipesForm
 from src.services.swipe.service import SwipeService
 
 router = APIRouter()
+
+
+class NDJSONResponse(StreamingResponse, JSONResponse):
+    media_type = "application/x-ndjson"
 
 
 @router.get(
@@ -57,11 +62,32 @@ async def get_playlist(
 
 @router.get(
     "/{playlist_id}/tracks",
+    response_class=NDJSONResponse,
     responses={
-        401: {"model": ErrorResponse, "description": "Missing or expired session."},
+        200: {"model": TrackResponse, "description": "One track per line."},
+        401: {
+            "description": "Missing or expired session.",
+            "content": {
+                "application/json": {
+                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+                }
+            },
+        },
         404: {
-            "model": ErrorResponse,
             "description": "Playlist not found or not owned by the user.",
+            "content": {
+                "application/json": {
+                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+                }
+            },
+        },
+        429: {
+            "description": "Rate limit exceeded.",
+            "content": {
+                "application/json": {
+                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
+                }
+            },
         },
     },
 )
@@ -70,9 +96,9 @@ async def stream_playlist_tracks(
     request: Request,
     playlist: Playlist = Depends(get_user_playlist),
     spotify: SpotifyService = Depends(get_spotify_service),
-) -> AsyncIterable[TrackResponse]:
+) -> AsyncIterable[str]:
     async for track in spotify.get_playlist_tracks(playlist.id):
-        yield TrackResponse.model_validate(track)
+        yield TrackResponse.model_validate(track).model_dump_json() + "\n"
 
 
 @router.post(

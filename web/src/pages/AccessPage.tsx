@@ -1,9 +1,14 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { CircleQuestionMark, Info, Key, Send } from "lucide-react";
 import { type SubmitEventHandler, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getErrorDetail } from "@/api/api-client";
-import { useRequestAccess } from "@/api/mutations";
-import { useAccessStatus, useQueueStatus, useRefreshAccessStatus } from "@/api/queries";
+import z from "zod";
+import {
+  getGetAccessStatusQueryKey,
+  useGetAccessStatus,
+  useGetQueueOverview,
+  useRequestAccess,
+} from "@/api/generated/queue";
 import Page from "@/components/layout/Page";
 import Button from "@/components/ui/buttons/Button";
 import Card from "@/components/ui/cards/Card";
@@ -18,7 +23,12 @@ import { AuthErrorModal, EmailCollectionModal } from "@/features/session/compone
 import AccessStatusCard from "@/features/session/components/AccessStatusCard";
 import AvailabilityMeter from "@/features/session/components/AvailabilityMeter";
 import { loadFromStorage, saveToStorage, storageKeys } from "@/lib/storage";
-import { type AccessRequestForm, accessRequestFormSchema } from "@/types/queue";
+
+const accessRequestFormSchema = z.object({
+  email: z.email("Enter a valid email").trim(),
+});
+
+type AccessRequestForm = z.infer<typeof accessRequestFormSchema>;
 
 const ErrorNotice = ({ message }: { message: string }) => {
   return (
@@ -30,7 +40,7 @@ const ErrorNotice = ({ message }: { message: string }) => {
 
 const RequestAccessPage = () => {
   const { setHasRequestedAccess } = useAuthContext();
-  const queueOverview = useQueueStatus();
+  const queueOverview = useGetQueueOverview();
   const [searchParams] = useSearchParams();
 
   const [form, setForm] = useState<AccessRequestForm>(() => {
@@ -44,9 +54,9 @@ const RequestAccessPage = () => {
   const [checkedEmail, setCheckedEmail] = useState<string>(() => form.email);
 
   const turnstileRef = useRef<TurnstileHandle>(null);
+  const queryClient = useQueryClient();
   const requestAccess = useRequestAccess();
-  const accessStatus = useAccessStatus(checkedEmail);
-  const refreshAccessStatus = useRefreshAccessStatus();
+  const accessStatus = useGetAccessStatus(checkedEmail || undefined);
 
   const validateForm = (): AccessRequestForm | null => {
     const result = accessRequestFormSchema.safeParse(form);
@@ -63,7 +73,7 @@ const RequestAccessPage = () => {
     if (!validated) return;
 
     requestAccess.reset();
-    refreshAccessStatus(validated.email);
+    queryClient.invalidateQueries({ queryKey: getGetAccessStatusQueryKey(validated.email) });
     setCheckedEmail(validated.email);
   };
 
@@ -73,7 +83,7 @@ const RequestAccessPage = () => {
     if (!validated || !turnstileToken) return;
 
     requestAccess.mutate(
-      { form: validated, turnstileToken },
+      { data: { ...validated, "cf-turnstile-response": turnstileToken } },
       {
         onSettled: () => {
           setTurnstileToken("");
@@ -95,18 +105,21 @@ const RequestAccessPage = () => {
       return { kind: "pending", message: "Checking your status..." } as const;
 
     if (requestAccess.isError) {
-      const detail = getErrorDetail(requestAccess.error);
+      const detail = requestAccess.error.info?.detail;
       return {
         kind: "error",
-        message: detail ?? `Failed to send your request for ${checkedEmail}. Please try again.`,
+        message:
+          typeof detail === "string"
+            ? detail
+            : `Failed to send your request for ${checkedEmail}. Please try again.`,
       } as const;
     }
+    if (accessStatus.error?.status === 404) return { kind: "unregistered" } as const;
     if (accessStatus.isError) {
       return { kind: "error", message: `Failed to load the status for ${checkedEmail}.` } as const;
     }
 
     if (accessStatus.data) return { kind: "status", status: accessStatus.data } as const;
-    if (accessStatus.isSuccess) return { kind: "unregistered" } as const;
     return null;
   })();
 

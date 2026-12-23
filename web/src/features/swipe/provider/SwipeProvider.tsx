@@ -1,33 +1,33 @@
 import { Play, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
-import { usePlaylist, usePlaylistTracks } from "@/api/queries";
+import type { PlaylistResponse, SwipesFormOptions, TrackResponse } from "@/api/generated/model";
+import { useGetPlaylist } from "@/api/generated/playlists";
+import { usePlaylistTracks } from "@/api/queries";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
 import Button from "@/components/ui/buttons/Button";
 import Modal from "@/components/ui/Modal";
 import useNavBlocker from "@/hooks/useNavBlocker";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
-import type { Playlist, Track } from "@/types/spotify";
-import type { SwipesForm } from "@/types/swipes";
 import useShuffleTracks from "../hooks/useShuffleTracks";
 import useSwipes, { type Swipe } from "../hooks/useSwipes";
 import { SwipeContext } from "./SwipeContext";
 
 type SwipeProviderProps = {
-  playlist: Playlist;
-  tracks: Track[];
+  playlist: PlaylistResponse;
+  tracks: TrackResponse[];
   hasLoadedAllTracks: boolean;
 };
 
-const initialOptions: SwipesForm["options"] = {
+const initialOptions: SwipesFormOptions = {
   backup_enabled: true,
   remove_from_likes: false,
 };
 
 const SwipeProvider = () => {
   const { playlistId } = useParams();
-  const playlist = usePlaylist(playlistId);
+  const playlist = useGetPlaylist(playlistId);
   const tracks = usePlaylistTracks(playlistId);
 
   if (!playlistId) return <ErrorState message="No Playlist Provided" />;
@@ -50,16 +50,16 @@ const SwipeProvider = () => {
 };
 
 const SwipeProviderInner = ({ playlist, tracks, hasLoadedAllTracks }: SwipeProviderProps) => {
-  const [options, setOptions] = useState<SwipesForm["options"]>(initialOptions);
+  const [options, setOptions] = useState<SwipesFormOptions>(initialOptions);
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  const [persistedSwipes] = useState<Swipe<Track>[]>(
-    loadFromStorage<Swipe<Track>[]>(
+  const [persistedSwipes] = useState<Swipe<TrackResponse>[]>(
+    loadFromStorage<Swipe<TrackResponse>[]>(
       sessionStorage,
       storageKeys.swipes(playlist.id, playlist.snapshot_id),
       []
     )
   );
-  const session = useSwipes<Track>(persistedSwipes);
+  const session = useSwipes<TrackResponse>(persistedSwipes);
   const currentIndex = session.swipes.length;
 
   const orderedTracks = useMemo(() => {

@@ -1,4 +1,4 @@
-import { useUserStats } from "@/api/queries";
+import { useGetUserSwipeStats } from "@/api/generated/stats";
 import Page from "@/components/layout/Page";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
@@ -10,7 +10,7 @@ import { extractImageUrl, formatCount, formatPercentage } from "@/lib/utils";
 
 const StatsPage = () => {
   const { user } = useProtectedContext();
-  const { data: metrics, isSuccess, isLoading } = useUserStats();
+  const { data: metrics, isSuccess, isLoading } = useGetUserSwipeStats();
 
   if (isLoading) return <LoadingState message="Loading statistics..." />;
   if (!isSuccess) return <ErrorState message="Failed to Load Stats" />;

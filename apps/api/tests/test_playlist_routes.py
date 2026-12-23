@@ -62,7 +62,7 @@ def test_stream_playlist_tracks(service: MagicMock) -> None:
     response = build_client(service).get(f"/api/playlists/{PLAYLIST_ID}/tracks")
 
     assert response.status_code == 200
-    assert response.headers["content-type"] == "application/jsonl"
+    assert response.headers["content-type"] == "application/x-ndjson"
     lines = response.text.splitlines()
     assert [line.split('"id":"')[1].split('"')[0] for line in lines] == ["one", "two"]
 

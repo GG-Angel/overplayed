@@ -1,10 +1,10 @@
 import { Plus, User } from "lucide-react";
+import type { QueueOverviewResponse } from "@/api/generated/model";
 import Skeleton from "@/components/ui/Skeleton";
 import { cn, formatCount, formatDateTime, pluralize } from "@/lib/utils";
-import type { QueueStatus } from "@/types/queue";
 
 type AvailabilityMeterProps = {
-  status: QueueStatus | undefined;
+  status: QueueOverviewResponse | undefined;
 };
 
 const AvailabilityMeter = ({ status }: AvailabilityMeterProps) => {

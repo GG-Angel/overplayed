@@ -109,7 +109,7 @@ def build_app() -> FastAPI:
     root = APIRouter(prefix="/api")
     root.include_router(rate_limited)
 
-    @root.get("/health")
+    @root.get("/health", tags=["health"])
     def health_check() -> Literal["ok!"]:
         return "ok!"
 

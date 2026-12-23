@@ -1,10 +1,14 @@
 import { Hourglass } from "lucide-react";
+import type { GetAccessStatusQueryResult } from "@/api/generated/queue";
 import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
 import { cn } from "@/lib/utils";
-import type { AccessStatus } from "@/types/queue";
 import useAccessCountdown from "../hooks/useAccessCountdown";
 
-const describeAccess = (access: AccessStatus, label: string | null, isExpired: boolean) => {
+const describeAccess = (
+  access: GetAccessStatusQueryResult,
+  label: string | null,
+  isExpired: boolean
+) => {
   switch (access.status) {
     case "active":
       return isExpired ? "Access expired" : `Access · ${label} left`;

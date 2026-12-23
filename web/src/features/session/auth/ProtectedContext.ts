@@ -1,8 +1,8 @@
 import { createContext, useContext } from "react";
-import type { CurrentUser } from "@/types/spotify";
+import type { CurrentUserResponse } from "@/api/generated/model";
 
 type ProtectedRouteContext = {
-  user: CurrentUser;
+  user: CurrentUserResponse;
 };
 
 export const ProtectedContext = createContext<ProtectedRouteContext | null>(null);

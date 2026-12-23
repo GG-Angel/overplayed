@@ -13,10 +13,13 @@ from src.database.service import (
 class _Schema(BaseModel):
     """Base for public HTTP response schemas."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_serialization_defaults_required=True,
+    )
 
 
-class ErrorResponse(BaseModel):
+class ErrorResponse(_Schema):
     detail: str
 
 
@@ -100,7 +103,7 @@ class SwipesResponse(_Schema):
     backup_playlist: PlaylistResponse | None = None
 
 
-class GlobalSwipeMetricsResponse(BaseModel):
+class GlobalSwipeMetricsResponse(_Schema):
     total_swipes: int
     total_cuts: int
     cut_rate: float
@@ -120,7 +123,7 @@ class GlobalSwipeMetricsResponse(BaseModel):
         )
 
 
-class UserSwipeMetricsResponse(BaseModel):
+class UserSwipeMetricsResponse(_Schema):
     num_swipes: int
     num_modified: int
     num_cuts: int
@@ -144,13 +147,13 @@ class LeaderboardUserResponse(_Schema):
     picture_url: str | None
 
 
-class LeaderboardMetricsResponse(BaseModel):
+class LeaderboardMetricsResponse(_Schema):
     total_swipes: int
     total_cuts: int
     cut_rate: float
 
 
-class LeaderboardResponse(BaseModel):
+class LeaderboardResponse(_Schema):
     user: LeaderboardUserResponse
     metrics: LeaderboardMetricsResponse
 
@@ -170,7 +173,7 @@ def _cut_rate(cuts: int, swipes: int) -> float:
     return round(cuts / swipes, 2) if swipes > 0 else 0.0
 
 
-class QueueOverviewResponse(BaseModel):
+class QueueOverviewResponse(_Schema):
     total_slots: int
     filled_slots: int
     open_slots: int
@@ -178,20 +181,20 @@ class QueueOverviewResponse(BaseModel):
     next_available_time: datetime | None
 
 
-class ActiveUserStatusResponse(BaseModel):
+class ActiveUserStatusResponse(_Schema):
     status: Literal["active"] = "active"
     email: str
     estimated_end_time: datetime
 
 
-class QueuedUserStatusResponse(BaseModel):
+class QueuedUserStatusResponse(_Schema):
     status: Literal["in_queue"] = "in_queue"
     email: str
     position_in_queue: int
     estimated_start_time: datetime
 
 
-class ConfirmationPendingResponse(BaseModel):
+class ConfirmationPendingResponse(_Schema):
     status: Literal["confirmation_pending"] = "confirmation_pending"
     email: str
 

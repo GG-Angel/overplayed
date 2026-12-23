@@ -1,5 +1,6 @@
 import json
 from http import HTTPStatus
+from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
 
@@ -11,6 +12,8 @@ from src.server import build_app
 from src.settings import settings
 
 ERROR_REF = "#/components/schemas/ErrorResponse"
+
+COMMITTED_SPEC = Path(__file__).resolve().parents[3] / "web" / "openapi.json"
 
 AUTHENTICATED_OPERATIONS = {
     "logout",
@@ -45,6 +48,7 @@ def error_ref(operation: dict[str, Any], status: str) -> str:
 
 
 def test_metadata(spec: dict[str, Any]) -> None:
+    assert spec["openapi"] == "3.1.0"
     assert spec["info"]["title"] == "Overplayed API"
     assert spec["info"]["version"] == "1.0.0"
 
@@ -99,8 +103,8 @@ def test_no_content_responses(spec: dict[str, Any]) -> None:
 def test_track_stream(spec: dict[str, Any]) -> None:
     response = operations(spec)["stream_playlist_tracks"]["responses"]["200"]
     assert response["content"] == {
-        "application/jsonl": {
-            "itemSchema": {"$ref": "#/components/schemas/TrackResponse"}
+        "application/x-ndjson": {
+            "schema": {"$ref": "#/components/schemas/TrackResponse"}
         }
     }
     schemas = spec["components"]["schemas"]
@@ -171,6 +175,9 @@ def test_access_status_is_discriminated(spec: dict[str, Any]) -> None:
             "confirmation_pending": "#/components/schemas/ConfirmationPendingResponse",
         },
     }
+    for ref in schema["discriminator"]["mapping"].values():
+        variant = spec["components"]["schemas"][ref.rsplit("/", 1)[-1]]
+        assert "status" in variant["required"]
 
 
 def test_schema_names_are_specific(spec: dict[str, Any]) -> None:
@@ -210,3 +217,10 @@ def test_rate_limit_error_matches_error_response() -> None:
     assert json.loads(bytes(response.body)) == {
         "detail": "Rate limit exceeded: 5 per 1 hour"
     }
+
+
+def test_committed_spec_is_current(spec: dict[str, Any]) -> None:
+    assert json.loads(COMMITTED_SPEC.read_text()) == spec, (
+        "web/openapi.json is stale: run "
+        "`uv run --env-file ../../.env python -m src.openapi > ../../web/openapi.json`"
+    )

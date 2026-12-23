@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!public", "!**/*.svg"]
+    "includes": ["**", "!public", "!**/*.svg", "!openapi.json"]
   },
   "formatter": {
     "enabled": true,
