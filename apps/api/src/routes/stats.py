@@ -2,7 +2,11 @@ from fastapi import APIRouter, Depends, Request
 
 from src.core.limiter import limiter
 from src.database.service import DatabaseService, get_database_service
-from src.routes.schemas import GlobalSwipeMetricsResponse, UserSwipeMetricsResponse
+from src.routes.schemas import (
+    ErrorResponse,
+    GlobalSwipeMetricsResponse,
+    UserSwipeMetricsResponse,
+)
 from src.services.spotify.dependencies import get_spotify_service
 from src.services.spotify.service import SpotifyService
 
@@ -18,7 +22,12 @@ async def get_global_swipe_stats(
     return GlobalSwipeMetricsResponse.from_aggregates(await db.get_global_swipe_stats())
 
 
-@router.get("/me")
+@router.get(
+    "/me",
+    responses={
+        401: {"model": ErrorResponse, "description": "Missing or expired session."}
+    },
+)
 @limiter.limit("120/minute")
 async def get_user_swipe_stats(
     request: Request,

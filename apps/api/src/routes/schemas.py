@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.database.service import (
     GlobalSwipeAggregates,
@@ -14,6 +14,10 @@ class _Schema(BaseModel):
     """Base for public HTTP response schemas."""
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ErrorResponse(BaseModel):
+    detail: str
 
 
 class ExternalUrlsResponse(_Schema):
@@ -57,10 +61,11 @@ class AlbumResponse(_Schema):
     external_urls: ExternalUrlsResponse
 
 
-class TrackResponse(_Schema):
-    class ExternalIds(_Schema):
-        isrc: str
+class ExternalIdsResponse(_Schema):
+    isrc: str
 
+
+class TrackResponse(_Schema):
     id: str
     uri: str
     explicit: bool
@@ -70,13 +75,14 @@ class TrackResponse(_Schema):
     name: str
     is_local: bool
     external_urls: ExternalUrlsResponse
-    external_ids: ExternalIds
+    external_ids: ExternalIdsResponse
+
+
+class PlaylistTracksResponse(_Schema):
+    total: int
 
 
 class PlaylistResponse(_Schema):
-    class Tracks(_Schema):
-        total: int
-
     id: str
     uri: str
     collaborative: bool
@@ -86,7 +92,7 @@ class PlaylistResponse(_Schema):
     owner: UserResponse
     public: bool
     snapshot_id: str
-    tracks: Tracks
+    tracks: PlaylistTracksResponse
     external_urls: ExternalUrlsResponse
 
 
@@ -132,25 +138,27 @@ class UserSwipeMetricsResponse(BaseModel):
         )
 
 
+class LeaderboardUserResponse(_Schema):
+    id: str
+    display_name: str | None
+    picture_url: str | None
+
+
+class LeaderboardMetricsResponse(BaseModel):
+    total_swipes: int
+    total_cuts: int
+    cut_rate: float
+
+
 class LeaderboardResponse(BaseModel):
-    class User(_Schema):
-        id: str
-        display_name: str | None
-        picture_url: str | None
-
-    class Metrics(BaseModel):
-        total_swipes: int
-        total_cuts: int
-        cut_rate: float
-
-    user: User
-    metrics: Metrics
+    user: LeaderboardUserResponse
+    metrics: LeaderboardMetricsResponse
 
     @classmethod
     def from_entry(cls, entry: LeaderboardEntry) -> "LeaderboardResponse":
         return cls(
-            user=cls.User.model_validate(entry.user),
-            metrics=cls.Metrics(
+            user=LeaderboardUserResponse.model_validate(entry.user),
+            metrics=LeaderboardMetricsResponse(
                 total_swipes=entry.total_swipes,
                 total_cuts=entry.total_cuts,
                 cut_rate=_cut_rate(entry.total_cuts, entry.total_swipes),
@@ -188,6 +196,14 @@ class ConfirmationPendingResponse(BaseModel):
     email: str
 
 
-AccessStatusResponse = (
-    ConfirmationPendingResponse | ActiveUserStatusResponse | QueuedUserStatusResponse
-)
+AccessStatusResponse = Annotated[
+    ConfirmationPendingResponse | ActiveUserStatusResponse | QueuedUserStatusResponse,
+    Field(discriminator="status"),
+]
+
+
+class TrackPreviewResponse(_Schema):
+    isrc: str
+    url: str | None
+    expires_at: int | None
+    expires_in: int | None

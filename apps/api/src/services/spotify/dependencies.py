@@ -1,21 +1,41 @@
 import asyncio
 from time import time
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
-from fastapi import Cookie, Depends
+from fastapi import Depends, Path, Security
+from fastapi.security import APIKeyCookie
 from spotipy import Spotify, SpotifyOAuth
 
 from src.cache.client import RedisClient, get_redis_client
 from src.core.exceptions import UnauthorizedException
 from src.services.spotify.cache import SpotifyCache, build_spotify_cache
 from src.services.spotify.client import SpotifyClient
-from src.services.spotify.models import CurrentUser, SessionInfo, TokenInfo
+from src.services.spotify.models import (
+    CurrentUser,
+    Playlist,
+    PlaylistIdRegex,
+    SessionInfo,
+    TokenInfo,
+)
 from src.services.spotify.service import SpotifyService
 from src.services.spotify.utils import build_session_info
 from src.settings import Settings
 from src.state import State, get_oauth, get_settings, get_state
 
 TOKEN_EXPIRY_BUFFER = 120
+
+session_cookie = APIKeyCookie(
+    name="session_id",
+    scheme_name="SessionCookie",
+    description="Session cookie.",
+    auto_error=False,
+)
+
+
+def get_session_id(session_id: str | None = Security(session_cookie)) -> str:
+    if not session_id:
+        raise UnauthorizedException()
+    return session_id
 
 
 def get_spotify_cache(
@@ -26,13 +46,13 @@ def get_spotify_cache(
 
 
 async def get_spotify_service(
-    session_id: str | None = Cookie(default=None),
+    session_id: str = Depends(get_session_id),
     state: State = Depends(get_state),
     oauth: SpotifyOAuth = Depends(get_oauth),
     cache: SpotifyCache = Depends(get_spotify_cache),
     settings: Settings = Depends(get_settings),
 ) -> SpotifyService:
-    if not session_id or not (session_info := await cache.get_session(session_id)):
+    if not (session_info := await cache.get_session(session_id)):
         raise UnauthorizedException()
 
     if _is_token_expired(session_info.expires_at):
@@ -60,6 +80,13 @@ async def get_spotify_service(
         background_tasks=state.background_tasks,
         track_streams=state.track_streams,
     )
+
+
+async def get_user_playlist(
+    playlist_id: Annotated[str, Path(pattern=PlaylistIdRegex)],
+    spotify: SpotifyService = Depends(get_spotify_service),
+) -> Playlist:
+    return await spotify.get_playlist(playlist_id)
 
 
 def _is_token_expired(expires_at: int) -> bool:

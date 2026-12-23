@@ -2,14 +2,19 @@ import asyncio
 from typing import Any, cast
 from urllib.parse import urlsplit, urlunsplit
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.responses import RedirectResponse
 from loguru import logger
 from spotipy import Spotify, SpotifyOAuth
 
 from src.core.limiter import limiter
+from src.routes.schemas import ErrorResponse
 from src.services.spotify.cache import SpotifyCache
-from src.services.spotify.dependencies import get_spotify_cache, get_spotify_service
+from src.services.spotify.dependencies import (
+    get_session_id,
+    get_spotify_cache,
+    get_spotify_service,
+)
 from src.services.spotify.models import CurrentUser, TokenInfo
 from src.services.spotify.service import SpotifyService
 from src.services.spotify.utils import build_session_info
@@ -19,22 +24,35 @@ from src.state import get_oauth, get_settings
 router = APIRouter()
 
 
-@router.get("/login")
+@router.get(
+    "/login",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    response_description="Redirect to Spotify.",
+    responses={
+        400: {"model": ErrorResponse, "description": "Redirect path is not relative."}
+    },
+)
 @limiter.limit("15/minute")
-def handle_login(
+def login(
     request: Request,
     redirect_to: str = "/",
     oauth: SpotifyOAuth = Depends(get_oauth),
 ) -> RedirectResponse:
-    """Provides the Spotify OAuth url for this application."""
+    """Redirects to the Spotify OAuth page for this application."""
     if not _is_valid_redirect_path(redirect_to):
         raise HTTPException(status_code=400, detail="Invalid redirect path.")
     return RedirectResponse(url=oauth.get_authorize_url(state=redirect_to))
 
 
-@router.get("/callback")
+@router.get(
+    "/callback",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    response_description="Redirect to the frontend.",
+)
 @limiter.limit("15/minute")
-async def handle_callback(
+async def oauth_callback(
     request: Request,
     code: str | None = None,
     error: str | None = None,
@@ -77,15 +95,22 @@ async def handle_callback(
     return response
 
 
-@router.post("/logout")
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        401: {"model": ErrorResponse, "description": "Missing or expired session."}
+    },
+)
 @limiter.limit("15/minute")
-async def handle_logout(
+async def logout(
     request: Request,
-    session_id: str = Cookie(),
+    response: Response,
+    session_id: str = Depends(get_session_id),
     cache: SpotifyCache = Depends(get_spotify_cache),
     service: SpotifyService = Depends(get_spotify_service),
     settings: Settings = Depends(get_settings),
-) -> JSONResponse:
+) -> None:
     """Revoke the session token and delete the cookie on the client."""
     try:
         user = await service.get_current_user()
@@ -96,14 +121,12 @@ async def handle_logout(
         logger.error(f"Failed to log out user: {e}")
         raise HTTPException(detail="Failed to log out.", status_code=500)
 
-    response = JSONResponse({"detail": "Logged out successfully."}, status_code=200)
     response.delete_cookie(
         key="session_id",
         httponly=True,
         samesite="lax",
         secure=not settings.app_debug,
     )
-    return response
 
 
 def _is_valid_redirect_path(path: str) -> bool:

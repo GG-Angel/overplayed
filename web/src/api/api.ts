@@ -89,14 +89,14 @@ export const postAccessRequest = async (form: AccessRequestForm, turnstileToken:
 // --- Helpers ---
 
 /**
- * Streams NDJSON items, yielding one batch per read.
+ * Streams JSON Lines items, yielding one batch per read.
  * @param url The url to fetch from.
  * @param schema The Zod schema to validate each line of the response.
  * @param signal Optional AbortSignal to cancel the request.
  */
 async function* fetchStreamedJson<T>(url: string, schema: ZodType<T>, signal?: AbortSignal) {
   const response = await fetch(url, {
-    headers: { Accept: "application/x-ndjson" },
+    headers: { Accept: "application/jsonl" },
     signal,
   });
 

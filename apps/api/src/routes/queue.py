@@ -1,6 +1,6 @@
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
@@ -9,6 +9,7 @@ from src.routes.schemas import (
     AccessStatusResponse,
     ActiveUserStatusResponse,
     ConfirmationPendingResponse,
+    ErrorResponse,
     QueuedUserStatusResponse,
     QueueOverviewResponse,
 )
@@ -31,7 +32,7 @@ def access_redirect(**params: str) -> RedirectResponse:
 
 @router.get("/overview")
 @limiter.limit("60/minute")
-async def get_overview(
+async def get_queue_overview(
     request: Request,
     service: QueueService = Depends(get_queue_service),
 ) -> QueueOverviewResponse:
@@ -45,35 +46,47 @@ async def get_overview(
     )
 
 
-@router.get("/users/{email}")
+@router.get(
+    "/users/{email}",
+    responses={
+        404: {"model": ErrorResponse, "description": "Email has not requested access."}
+    },
+)
 @limiter.limit("60/minute")
-async def get_user_status(
+async def get_access_status(
     request: Request,
     email: str,
     service: QueueService = Depends(get_queue_service),
 ) -> AccessStatusResponse:
-    status = await service.get_user_status(email)
-    if status is None:
+    user_status = await service.get_user_status(email)
+    if user_status is None:
         raise HTTPException(status_code=404, detail=f"{email} has not been registered.")
-    match status.status:
+    match user_status.status:
         case "active":
             return ActiveUserStatusResponse(
-                email=email, estimated_end_time=status.end_time
+                email=email, estimated_end_time=user_status.end_time
             )
         case "in_queue":
             return QueuedUserStatusResponse(
                 email=email,
-                position_in_queue=status.position,
-                estimated_start_time=status.start_time,
+                position_in_queue=user_status.position,
+                estimated_start_time=user_status.start_time,
             )
         case "confirmation_pending":
-            return ConfirmationPendingResponse(
-                status="confirmation_pending",
-                email=email,
-            )
+            return ConfirmationPendingResponse(email=email)
 
 
-@router.post("/requests")
+@router.post(
+    "/requests",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        400: {
+            "model": ErrorResponse,
+            "description": "No Spotify account uses this email.",
+        },
+        403: {"model": ErrorResponse, "description": "Turnstile verification failed."},
+    },
+)
 @limiter.limit("5/hour")
 async def request_access(
     request: Request,
@@ -91,13 +104,18 @@ async def request_access(
         ) from e
 
 
-@router.get("/verifications/{token}")
+@router.get(
+    "/verifications/{token}",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    response_description="Redirect to the access page.",
+)
 @limiter.limit("5/hour")
-async def verify_token(
+async def verify_email(
     request: Request,
     token: str,
     service: QueueService = Depends(get_queue_service),
-):
+) -> RedirectResponse:
     """Verify a one-time token and enqueue the user if valid."""
     try:
         email = await service.verify_and_enqueue_user(token)

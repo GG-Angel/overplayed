@@ -1,18 +1,20 @@
 from contextlib import asynccontextmanager
+from importlib.metadata import version
 from typing import Literal
 
 from aiohttp import ClientSession
-from fastapi import APIRouter, FastAPI, Response, status
+from fastapi import APIRouter, FastAPI
+from fastapi.routing import APIRoute
 from redis.asyncio import Redis
-from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from src.cache.client import RedisClient
 from src.core.database import build_engine, build_sessionmaker
-from src.core.limiter import limiter
+from src.core.limiter import handle_rate_limit_exceeded, limiter
 from src.core.oauth import build_spotify_oauth
 from src.core.redis import build_redis_pool
 from src.routes import auth, playlists, previews, queue, stats, users
+from src.routes.schemas import ErrorResponse
 from src.services.queue import (
     build_email_service,
     build_queue_repository,
@@ -77,29 +79,44 @@ async def lifespan(app: FastAPI):
 
 
 def build_app() -> FastAPI:
-    app = FastAPI(lifespan=lifespan)
+    app = FastAPI(
+        title="Overplayed API",
+        version=version("api"),
+        lifespan=lifespan,
+        openapi_url="/api/openapi.json" if settings.app_debug else None,
+        docs_url="/api/docs" if settings.app_debug else None,
+        redoc_url=None,
+        generate_unique_id_function=_operation_id,
+    )
 
     # rate limiting
     app.state.limiter = limiter
-    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # pyright: ignore[reportArgumentType] # ty:ignore[invalid-argument-type]
+    app.add_exception_handler(RateLimitExceeded, handle_rate_limit_exceeded)  # pyright: ignore[reportArgumentType] # ty:ignore[invalid-argument-type]
+
+    rate_limited = APIRouter(
+        responses={429: {"model": ErrorResponse, "description": "Rate limit exceeded."}}
+    )
+
+    rate_limited.include_router(auth.router, prefix="/auth", tags=["auth"])
+    rate_limited.include_router(users.router, prefix="/users", tags=["users"])
+    rate_limited.include_router(
+        playlists.router, prefix="/playlists", tags=["playlists"]
+    )
+    rate_limited.include_router(previews.router, prefix="/previews", tags=["previews"])
+    rate_limited.include_router(stats.router, prefix="/stats", tags=["stats"])
+    rate_limited.include_router(queue.router, prefix="/queue", tags=["queue"])
 
     root = APIRouter(prefix="/api")
-
-    root.include_router(auth.router, prefix="/auth", tags=["auth"])
-    root.include_router(users.router, prefix="/users", tags=["users"])
-    root.include_router(playlists.router, prefix="/playlists", tags=["playlists"])
-    root.include_router(previews.router, prefix="/previews", tags=["previews"])
-    root.include_router(stats.router, prefix="/stats", tags=["stats"])
-    root.include_router(queue.router, prefix="/queue", tags=["queue"])
+    root.include_router(rate_limited)
 
     @root.get("/health")
-    def handle_healthcheck() -> Literal["ok!"]:
+    def health_check() -> Literal["ok!"]:
         return "ok!"
-
-    @root.get("/favicon.ico")
-    def handle_favicon() -> Response:
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     app.include_router(root)
 
     return app
+
+
+def _operation_id(route: APIRoute) -> str:
+    return route.name
