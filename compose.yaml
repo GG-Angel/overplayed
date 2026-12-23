@@ -1,17 +1,16 @@
 services:
-  caddy:
-    image: caddy:2.11.7-alpine
+  web:
+    image: ghcr.io/gg-angel/overplayed-web:latest
+    platform: linux/amd64
     restart: unless-stopped
-    container_name: overplayed-caddy
+    container_name: overplayed-web
     ports:
       - 127.0.0.1:8080:8080
     volumes:
-      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:
       - api
-      - queue
     networks:
       - external
       - internal
@@ -25,18 +24,6 @@ services:
     depends_on:
       - redis
       - postgres
-    networks:
-      - external
-      - internal
-
-  queue:
-    image: ghcr.io/gg-angel/overplayed-queue:latest
-    platform: linux/amd64
-    container_name: overplayed-queue
-    env_file: .env
-    restart: unless-stopped
-    depends_on:
-      - redis
     networks:
       - external
       - internal

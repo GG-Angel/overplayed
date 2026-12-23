@@ -6,7 +6,9 @@ from redis.asyncio import ConnectionPool
 from spotipy import SpotifyOAuth
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from src.services.queue import QueueService
 from src.services.spotify.stream import TrackStream, TrackStreamKey
+from src.services.turnstile import TurnstileVerifier
 from src.settings import APP_STATE_KEY, Settings
 
 
@@ -19,6 +21,8 @@ class State:
         db_engine: AsyncEngine,
         db_sessionmaker: async_sessionmaker[AsyncSession],
         redis_pool: ConnectionPool,
+        queue_service: QueueService,
+        turnstile_verifier: TurnstileVerifier,
     ):
         self.settings = settings
         self.session = session
@@ -26,6 +30,8 @@ class State:
         self.db_engine = db_engine
         self.db_sessionmaker = db_sessionmaker
         self.redis_pool = redis_pool
+        self.queue_service = queue_service
+        self.turnstile_verifier = turnstile_verifier
 
         # for fetches that outlive the request that started them
         self.background_tasks: set[Task] = set()

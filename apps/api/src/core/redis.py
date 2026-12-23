@@ -9,7 +9,9 @@ from src.state import State, get_state
 
 def build_redis_pool(settings: Settings) -> ConnectionPool:
     return ConnectionPool.from_url(
-        settings.redis_url, decode_responses=True, max_connections=20
+        settings.redis_url,
+        decode_responses=True,
+        max_connections=30,
     )
 
 

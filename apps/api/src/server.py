@@ -3,7 +3,6 @@ from typing import Literal
 
 from aiohttp import ClientSession
 from fastapi import APIRouter, FastAPI, Response, status
-from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -13,9 +12,20 @@ from src.core.database import build_engine, build_sessionmaker
 from src.core.limiter import limiter
 from src.core.oauth import build_spotify_oauth
 from src.core.redis import build_redis_pool
-from src.routes import auth, playlists, previews, stats, users
-from src.services.auth.evictions import build_eviction_consumer
+from src.routes import auth, playlists, previews, queue, stats, users
+from src.services.queue import (
+    build_email_service,
+    build_queue_repository,
+    build_queue_service,
+    build_queue_worker,
+)
+from src.services.queue.spotify import (
+    build_spotify_token_provider,
+    build_spotify_user_manager,
+    build_spotify_user_validator,
+)
 from src.services.spotify.cache import build_spotify_cache
+from src.services.turnstile import TurnstileVerifier
 from src.settings import APP_STATE_KEY, settings
 from src.state import State
 
@@ -28,13 +38,19 @@ async def lifespan(app: FastAPI):
     oauth = build_spotify_oauth()
 
     redis = Redis(connection_pool=redis_pool)
-    eviction_consumer = build_eviction_consumer(
-        redis,
-        build_spotify_cache(RedisClient(redis), settings),
-        settings,
-    )
 
     async with ClientSession() as session:
+        token_provider = build_spotify_token_provider(session, redis)
+        queue_service = build_queue_service(
+            build_spotify_user_manager(session, redis, token_provider),
+            await build_spotify_user_validator(session),
+            build_email_service(redis),
+            build_queue_repository(redis),
+            build_spotify_cache(RedisClient(redis), settings),
+            redis,
+        )
+        queue_worker = build_queue_worker(queue_service)
+
         app.state[APP_STATE_KEY] = State(
             settings=settings,
             session=session,
@@ -42,13 +58,18 @@ async def lifespan(app: FastAPI):
             db_sessionmaker=db_sessionmaker,
             redis_pool=redis_pool,
             oauth=oauth,
+            queue_service=queue_service,
+            turnstile_verifier=TurnstileVerifier(
+                session, settings.cloudflare_turnstile_secret
+            ),
         )
 
-        eviction_consumer.start()
+        await token_provider.seed_token(settings.spotify_refresh_token)
+        queue_worker.start()
 
         yield
 
-        await eviction_consumer.stop()
+        await queue_worker.stop()
 
     await redis.aclose()
     await db_engine.dispose()
@@ -62,15 +83,6 @@ def build_app() -> FastAPI:
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # pyright: ignore[reportArgumentType] # ty:ignore[invalid-argument-type]
 
-    # cors
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[settings.app_frontend_url],
-        allow_credentials=True,
-        allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["*"],
-    )
-
     root = APIRouter(prefix="/api")
 
     root.include_router(auth.router, prefix="/auth", tags=["auth"])
@@ -78,6 +90,7 @@ def build_app() -> FastAPI:
     root.include_router(playlists.router, prefix="/playlists", tags=["playlists"])
     root.include_router(previews.router, prefix="/previews", tags=["previews"])
     root.include_router(stats.router, prefix="/stats", tags=["stats"])
+    root.include_router(queue.router, prefix="/queue", tags=["queue"])
 
     @root.get("/health")
     def handle_healthcheck() -> Literal["ok!"]:

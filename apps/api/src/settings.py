@@ -8,11 +8,12 @@ class Settings(BaseSettings):
     # App settings
     app_debug: bool = False
     app_frontend_url: str = Field(...)
-    app_api_url: str = Field(...)
 
     # Spotify settings
     spotify_client_id: str = Field(...)
     spotify_client_secret: str = Field(...)
+    spotify_auth_client_id: str = Field(...)
+    spotify_refresh_token: str = Field(...)
     spotify_scope: str = "user-read-email user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public"
 
     # Postgres settings
@@ -29,6 +30,10 @@ class Settings(BaseSettings):
     redis_password: str = Field(...)
     redis_key: bytes = Field(..., min_length=44, max_length=44)
 
+    # Secrets
+    cloudflare_turnstile_secret: str = Field(...)
+    resend_api_key: str = Field(...)
+
     # Cache TTLs
     ttl_sessions: int = 60 * 60 * 24 * 2  # 2 days
     ttl_users: int = 60 * 60 * 2  # 2 hours
@@ -36,13 +41,14 @@ class Settings(BaseSettings):
     ttl_playlist_tracks: int = 60 * 60  # 1 hour
     ttl_previews_hit: int = 60 * 10  # 10 minutes
     ttl_previews_miss: int = 60 * 60 * 2  # 2 hours
+    ttl_email_ott: int = 60 * 15  # 15 minutes
+    ttl_spotify_users: int = 60 * 5  # 5 minutes
+    ttl_queue_users: int = 60 * 60 * 24  # 24 hours
 
-    # Eviction stream consumer
-    evictions_group: str = "api:evictions_consumer_group"
-    evictions_consumer: str = "api:evictions_consumer"
-    evictions_batch_size: int = 10
-    evictions_block_ms: int = 30_000  # 30 seconds
-    evictions_retry_interval: float = 5  # 5 seconds
+    # Queue limits
+    queue_user_limit: int = 5
+    queue_retry_limit: int = 3
+    queue_poll_interval: int = 60 * 5  # 5 minutes
 
     # Spotify API limits
     playlist_limit: int = 50

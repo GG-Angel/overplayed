@@ -3,11 +3,15 @@
 		reverse_proxy api:8080
 	}
 
-	handle /queue/* {
-		reverse_proxy queue:8080
-	}
-
 	handle {
-		respond "Not Found" 404
+		root * /srv
+		encode zstd gzip
+
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header ?Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
 	}
 }

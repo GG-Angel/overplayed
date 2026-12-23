@@ -23,8 +23,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - context: api
-          - context: queue
+          - name: api
+            file: apps/api/Dockerfile
+          - name: web
+            file: web/Dockerfile
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,11 +52,12 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: apps/${{ matrix.context }}/Dockerfile
-          tags: ${{ env.REGISTRY }}/${{ steps.lc.outputs.repo }}-${{ matrix.context }}:latest
+          file: ${{ matrix.file }}
+          build-args: VITE_APP_CLOUDFLARE_SITE_KEY=${{ vars.CLOUDFLARE_SITE_KEY }}
+          tags: ${{ env.REGISTRY }}/${{ steps.lc.outputs.repo }}-${{ matrix.name }}:latest
           push: true
-          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ steps.lc.outputs.repo }}-${{ matrix.context }}:buildcache
-          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ steps.lc.outputs.repo }}-${{ matrix.context }}:buildcache,mode=max
+          cache-from: type=registry,ref=${{ env.REGISTRY }}/${{ steps.lc.outputs.repo }}-${{ matrix.name }}:buildcache
+          cache-to: type=registry,ref=${{ env.REGISTRY }}/${{ steps.lc.outputs.repo }}-${{ matrix.name }}:buildcache,mode=max
 
   deploy:
     name: Deploy on Server

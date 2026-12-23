@@ -1,4 +1,3 @@
-import { env } from "@/lib/env";
 import { accessStatusSchema, queueStatusSchema, type AccessRequestForm } from "@/types/queue";
 import {
   playlistSchema,
@@ -64,12 +63,14 @@ export const postPlaylistSwipes = async (playlistId: string, form: SwipesForm) =
 export const postLogout = async () => await api.post("/api/auth/logout");
 
 export const getQueueStatus = async () => {
-  return queueStatusSchema.parse(await api.get("/queue/overview"));
+  return queueStatusSchema.parse(await api.get("/api/queue/overview"));
 };
 
 export const getAccessStatus = async (userEmail: string) => {
   try {
-    return accessStatusSchema.parse(await api.get(`/queue/users/${encodeURIComponent(userEmail)}`));
+    return accessStatusSchema.parse(
+      await api.get(`/api/queue/users/${encodeURIComponent(userEmail)}`)
+    );
   } catch (error) {
     if (isAxiosError(error) && error.response?.status === 404) {
       return null;
@@ -79,7 +80,7 @@ export const getAccessStatus = async (userEmail: string) => {
 };
 
 export const postAccessRequest = async (form: AccessRequestForm, turnstileToken: string) => {
-  await api.post("/queue/requests", {
+  await api.post("/api/queue/requests", {
     ...form,
     "cf-turnstile-response": turnstileToken,
   });
@@ -89,14 +90,13 @@ export const postAccessRequest = async (form: AccessRequestForm, turnstileToken:
 
 /**
  * Streams NDJSON items, yielding one batch per read.
- * @param url The url to fetch from, relative to the API base URL.
+ * @param url The url to fetch from.
  * @param schema The Zod schema to validate each line of the response.
  * @param signal Optional AbortSignal to cancel the request.
  */
 async function* fetchStreamedJson<T>(url: string, schema: ZodType<T>, signal?: AbortSignal) {
-  const response = await fetch(`${env.API_BASE_URL}${url}`, {
+  const response = await fetch(url, {
     headers: { Accept: "application/x-ndjson" },
-    credentials: "include",
     signal,
   });
 
