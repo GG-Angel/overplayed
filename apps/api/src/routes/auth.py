@@ -82,8 +82,8 @@ async def oauth_callback(
         user = CurrentUser(**user_data)
         session_info = build_session_info(user, token_info)
         session_id = await cache.create_session(session_info)
-    except Exception as e:
-        logger.error(f"Failed to log in user: {e!r}")
+    except Exception:
+        logger.exception("Failed to log in user")
         return redirect_error()
 
     response = RedirectResponse(url=_build_redirect_url(app.frontend_url, redirect_to))
@@ -122,7 +122,7 @@ async def logout(
             session_id=session_id, user_id=user.id, email=user.email
         )
     except Exception as e:
-        logger.error(f"Failed to log out user: {e}")
+        logger.exception("Failed to log out user")
         raise LogoutFailedError() from e
 
     response.delete_cookie(

@@ -121,8 +121,8 @@ async def verify_email(
     except InvalidTokenError as e:
         logger.info(f"Rejected verification token: {e}")
         return _redirect_to_access_page(app_config, error="invalid_token")
-    except Exception as e:
-        logger.error(f"Failed to verify token: {e}")
+    except Exception:
+        logger.exception("Failed to verify token")
         return _redirect_to_access_page(app_config, error="verification_failed")
 
     return _redirect_to_access_page(app_config, email=email)
