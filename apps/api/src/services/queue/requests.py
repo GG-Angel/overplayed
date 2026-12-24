@@ -196,7 +196,7 @@ class AccessRequestRepository:
         daily_add_limit: int,
         now: datetime,
     ) -> AccessRequestRow | None:
-        """Reserve a slot for the next user in line, if both limits leave room."""
+        """Reserve a slot for the next unlisted user in line, if both limits allow."""
         async with self._sessions.begin() as session:
             occupied = await self._count_occupied_slots(session, listed)
             additions = await self._count_recent_additions(session, now=now)
@@ -207,6 +207,7 @@ class AccessRequestRepository:
                 select(AccessRequestRow.id)
                 .where(
                     AccessRequestRow.status == AccessStatus.QUEUED,
+                    AccessRequestRow.email.not_in([email.lower() for email in listed]),
                     or_(
                         AccessRequestRow.next_attempt_at.is_(None),
                         AccessRequestRow.next_attempt_at <= now,

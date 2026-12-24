@@ -1,10 +1,14 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.database.schemas import AccessRequestRow, EmailJobRow
+from src.services.queue.errors import (
+    SpotifyOutcomeUnknownError,
+    SpotifyUnavailableError,
+)
 from src.services.queue.requests import AccessRequestRepository
 from src.services.queue.spotify.models import SpotifyUser
 
@@ -51,3 +55,53 @@ async def set_row(
 async def all_jobs(sessions: async_sessionmaker[AsyncSession]) -> list[EmailJobRow]:
     async with sessions() as session:
         return list(await session.scalars(select(EmailJobRow).order_by(EmailJobRow.id)))
+
+
+class FakeSpotify:
+    """Spotify's user management, keyed by email in the case it was added with."""
+
+    def __init__(self, *, limit: int = 5, now: datetime = NOW):
+        self.users: dict[str, SpotifyUser] = {}
+        self.limit = limit
+        self.now = now
+        self.list_error: Exception | None = None
+        self.errors: dict[str, BaseException] = {}
+        self.removal_errors: dict[str, BaseException] = {}
+        self.applies_before_error = False
+        self._ids_given = 0
+
+    async def list_users(self) -> list[SpotifyUser]:
+        if self.list_error is not None:
+            raise self.list_error
+        return list(self.users.values())
+
+    async def add_user(self, email: str) -> SpotifyUser:
+        error = self.errors.get(email)
+        if error is not None and not self.applies_before_error:
+            raise error
+        if email in self.users:
+            raise SpotifyOutcomeUnknownError(f"{email} already exists.")
+        if len(self.users) >= self.limit:
+            raise SpotifyUnavailableError("No room for another user.")
+        user = self.add_existing(email, created_at=self.now)
+        if error is not None:
+            raise error
+        return user.model_copy(
+            update={"id": "", "created_at": self.now - timedelta(milliseconds=15)}
+        )
+
+    async def remove_user(self, user_id: str) -> None:
+        assert user_id, "Users can only be removed by the id from the list."
+        for email, user in list(self.users.items()):
+            if user.id == user_id:
+                if email in self.removal_errors:
+                    raise self.removal_errors[email]
+                del self.users[email]
+
+    def add_existing(self, email: str, *, created_at: datetime) -> SpotifyUser:
+        self._ids_given += 1
+        user = spotify_user(email, created_at).model_copy(
+            update={"id": f"id-{self._ids_given}"}
+        )
+        self.users[email] = user
+        return user
