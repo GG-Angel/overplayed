@@ -214,7 +214,7 @@ class AccessRequestRepository:
                 )
                 .order_by(AccessRequestRow.queued_at, AccessRequestRow.id)
                 .limit(1)
-                .with_for_update(skip_locked=True)
+                .with_for_update()
                 .scalar_subquery()
             )
             row = await session.scalar(

@@ -2,8 +2,15 @@ import asyncio
 from datetime import timedelta
 
 import pytest
+from sqlalchemy import false, text
+from sqlalchemy.dialects.postgresql import insert
 
-from src.database.schemas import AccessStatus, EmailJobStatus, EmailKind
+from src.database.schemas import (
+    AccessRequestRow,
+    AccessStatus,
+    EmailJobStatus,
+    EmailKind,
+)
 from src.services.queue.requests import EMAIL_CHANNEL
 from tests.queue.helpers import (
     NOW,
@@ -26,6 +33,34 @@ async def test_claim_takes_users_in_order_until_slots_are_reserved(repo):
         for _ in range(3)
     ]
     assert [c and c.email for c in claims] == ["a@x.com", "b@x.com", None]
+
+
+async def test_claim_waits_for_a_user_locked_by_a_duplicate_request(repo, sessions):
+    await queue_user(repo, "a@x.com", NOW)
+    await queue_user(repo, "b@x.com", NOW + timedelta(seconds=1))
+    rejected_duplicate = (
+        insert(AccessRequestRow)
+        .values(email="a@x.com", status=AccessStatus.PENDING, requested_at=LATER)
+        .on_conflict_do_update(
+            index_elements=[AccessRequestRow.email],
+            set_={"requested_at": LATER},
+            where=false(),
+        )
+    )
+    lock_waits = text("SELECT count(*) FROM pg_locks WHERE NOT granted")
+
+    async with sessions() as duplicate, sessions() as observer:
+        await duplicate.execute(rejected_duplicate)
+        claim = asyncio.create_task(
+            repo.claim_next(listed=[], user_limit=1, daily_add_limit=5, now=LATER)
+        )
+        async with asyncio.timeout(5):
+            while not claim.done() and not await observer.scalar(lock_waits):
+                await asyncio.sleep(0.01)
+        assert not claim.done()
+        await duplicate.rollback()
+
+    assert (await claim).email == "a@x.com"
 
 
 async def test_claim_counts_a_listed_active_user_once(repo):
