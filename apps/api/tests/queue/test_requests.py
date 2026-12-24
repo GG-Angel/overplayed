@@ -1,5 +1,5 @@
 import asyncio
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from sqlalchemy.exc import StatementError
@@ -13,26 +13,9 @@ from src.database.schemas import (
 from src.services.queue.requests import (
     EMAIL_CHANNEL,
     QUEUE_CHANNEL,
-    AccessRequestRepository,
     QueueSnapshot,
 )
-from tests.queue.helpers import all_jobs, set_row
-
-NOW = datetime(2026, 1, 1, 12, tzinfo=UTC)
-
-
-@pytest.fixture
-def repo(sessions):
-    return AccessRequestRepository(sessions)
-
-
-async def request(repo, email, token, now=NOW):
-    return await repo.request_access(
-        email,
-        token=token,
-        variables={"email": email, "verification_url": token},
-        now=now,
-    )
+from tests.queue.helpers import NOW, all_jobs, request, set_row
 
 
 async def test_request_saves_one_pending_row_and_one_job(repo, sessions):
