@@ -53,7 +53,7 @@ def postgres_config() -> Iterator[PostgresConfig]:
 
 
 @pytest.fixture
-async def sessions(
+async def db_sessionmaker(
     postgres_config: PostgresConfig,
 ) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
     engine = create_async_engine(str(postgres_config.url), poolclass=NullPool)

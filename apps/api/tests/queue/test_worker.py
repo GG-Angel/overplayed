@@ -43,9 +43,11 @@ async def running[T](
         await asyncio.gather(task, return_exceptions=True)
 
 
-async def kill_listening_connection(sessions: async_sessionmaker[AsyncSession]) -> None:
-    async with sessions() as session:
-        killed = await session.scalars(
+async def kill_listening_connection(
+    db_sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    async with db_sessionmaker() as db_session:
+        killed = await db_session.scalars(
             text(
                 "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
                 " WHERE query LIKE 'LISTEN %'"
@@ -54,12 +56,12 @@ async def kill_listening_connection(sessions: async_sessionmaker[AsyncSession]) 
         assert list(killed) == [True]
 
 
-async def block() -> float:
+async def never_finish() -> float:
     await asyncio.Event().wait()
     return 300.0
 
 
-class NoSessions:
+class NoOpSessionTerminator:
     async def end_all_sessions(self, email: str) -> None:
         pass
 
@@ -71,14 +73,16 @@ async def test_clicking_a_link_wakes_the_worker(postgres_config, repo):
         await asyncio.wait_for(woken.wait(), timeout=5)
 
 
-async def test_link_clicked_while_worker_is_down(postgres_config, sessions, repo):
+async def test_link_clicked_while_worker_is_down(
+    postgres_config, db_sessionmaker, repo
+):
     await queue_user(repo, "a@x.com", NOW)
     spotify = FakeSpotify()
 
     processor = QueueProcessor(
         repo,
         spotify,
-        NoSessions(),
+        NoOpSessionTerminator(),
         user_limit=5,
         daily_add_limit=5,
         access_duration=timedelta(hours=24),
@@ -87,7 +91,7 @@ async def test_link_clicked_while_worker_is_down(postgres_config, sessions, repo
         now_factory=lambda: NOW,
     )
     dispatcher = EmailDispatcher(
-        sessions,
+        db_sessionmaker,
         RecordingSender(),
         EmailConfig(),
         link_ttl=timedelta(minutes=15),
@@ -106,11 +110,11 @@ async def test_link_clicked_while_worker_is_down(postgres_config, sessions, repo
 
 
 async def test_loop_continues_after_an_error():
-    loop = asyncio.get_running_loop()
+    event_loop = asyncio.get_running_loop()
     called_at = []
 
     async def step():
-        called_at.append(loop.time())
+        called_at.append(event_loop.time())
         if len(called_at) == 1:
             raise RuntimeError("Spotify is down")
         return 300.0
@@ -145,7 +149,7 @@ async def test_loops_do_not_wait_for_each_other(postgres_config, repo, blocked):
         calls.append(None)
         return 300.0
 
-    steps = {"queue": step, "emails": step, blocked: block}
+    steps = {"queue": step, "emails": step, blocked: never_finish}
 
     async with running(
         run_worker(postgres_config, steps["queue"], steps["emails"], error_delay=30)
@@ -155,7 +159,7 @@ async def test_loops_do_not_wait_for_each_other(postgres_config, repo, blocked):
         await eventually(lambda: len(calls) == 2)
 
 
-async def test_lost_connection_stops_both_loops(postgres_config, sessions):
+async def test_lost_connection_stops_both_loops(postgres_config, db_sessionmaker):
     started = []
     stopped = []
 
@@ -163,7 +167,7 @@ async def test_lost_connection_stops_both_loops(postgres_config, sessions):
         async def step():
             started.append(name)
             try:
-                return await block()
+                return await never_finish()
             finally:
                 await asyncio.sleep(0.05)
                 stopped.append(name)
@@ -176,7 +180,7 @@ async def test_lost_connection_stops_both_loops(postgres_config, sessions):
         )
     ) as worker:
         await eventually(lambda: len(started) == 2)
-        await kill_listening_connection(sessions)
+        await kill_listening_connection(db_sessionmaker)
         with pytest.raises(ConnectionError):
             await asyncio.wait_for(worker, timeout=5)
         assert sorted(stopped) == ["emails", "queue"]
@@ -187,7 +191,7 @@ async def test_worker_stops_on_sigterm(postgres_config):
 
     async def step():
         started.set()
-        return await block()
+        return await never_finish()
 
     async with running(
         run_until_stopped(run_worker(postgres_config, step, step, error_delay=30))
