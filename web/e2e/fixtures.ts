@@ -2,7 +2,9 @@ import { test as base, type Page, type Route } from "@playwright/test";
 import type { AccessRequest, Problem, QueueOverviewResponse } from "../src/api/generated/model";
 import type { GetAccessStatusQueryResult } from "../src/api/generated/queue";
 
-const TURNSTILE_STUB = `
+type RequestFailure = Pick<Problem, "status" | "detail">;
+
+const FAKE_TURNSTILE_SCRIPT = `
   let numTokens = 0;
   let giveToken;
   window.turnstile = {
@@ -16,10 +18,10 @@ const TURNSTILE_STUB = `
   };
 `;
 
-const respondWithProblem = (route: Route, problem: Omit<Problem, "type" | "title">) =>
+const respondWithProblem = (route: Route, { status, detail }: RequestFailure) =>
   route.fulfill({
-    status: problem.status,
-    json: { type: "problem", title: "Problem", ...problem },
+    status,
+    json: { type: "problem", title: "Problem", status, detail } satisfies Problem,
   });
 
 export class FakeQueueApi {
@@ -30,7 +32,7 @@ export class FakeQueueApi {
     num_waiting: 0,
     next_available_time: null,
   };
-  requestFailure: Omit<Problem, "type" | "title"> | null = null;
+  requestFailure: RequestFailure | null = null;
   readonly receivedRequests: AccessRequest[] = [];
   private readonly accessByEmail = new Map<string, GetAccessStatusQueryResult>();
 
@@ -64,16 +66,22 @@ export class FakeQueueApi {
   }
 }
 
+const blockExternalRequests = (page: Page, appOrigin: string | undefined) =>
+  page.route(
+    (url) => url.origin !== appOrigin,
+    (route) => route.abort()
+  );
+
+const installFakeTurnstile = (page: Page) =>
+  page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: FAKE_TURNSTILE_SCRIPT })
+  );
+
 export const test = base.extend<{ queueApi: FakeQueueApi }>({
   queueApi: [
     async ({ page, baseURL }, use) => {
-      await page.route(
-        (url) => url.origin !== baseURL,
-        (route) => route.abort()
-      );
-      await page.route("https://challenges.cloudflare.com/**", (route) =>
-        route.fulfill({ contentType: "text/javascript", body: TURNSTILE_STUB })
-      );
+      await blockExternalRequests(page, baseURL);
+      await installFakeTurnstile(page);
 
       const queueApi = new FakeQueueApi();
       await queueApi.install(page);

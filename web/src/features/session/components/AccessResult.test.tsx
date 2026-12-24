@@ -9,22 +9,31 @@ vi.mock("../auth/useAuth");
 
 type AccessResultProps = ComponentProps<typeof AccessResult>;
 
+type ResultState = {
+  requestAccess?: Partial<AccessResultProps["requestAccess"]>;
+  accessStatus?: Partial<AccessResultProps["accessStatus"]>;
+};
+
 const CHECKED_EMAIL = "checked@example.com";
+const SUBMITTED_EMAIL = "submitted@example.com";
 const PENDING_ACCESS: GetAccessStatusQueryResult = {
   status: "confirmation_pending",
   email: CHECKED_EMAIL,
 };
 
-const buildError = (status: number, detail?: string) =>
+const buildApiError = (status: number, detail?: string) =>
   Object.assign(new Error("Request failed"), {
     status,
     info: { type: "problem", title: "Problem", status, detail },
   });
 
-const renderResult = (
-  requestAccess: Partial<AccessResultProps["requestAccess"]>,
-  accessStatus: Partial<AccessResultProps["accessStatus"]>
-) =>
+const buildFailedRequest = (detail?: string): ResultState["requestAccess"] => ({
+  isError: true,
+  error: buildApiError(500, detail),
+  variables: { data: { email: SUBMITTED_EMAIL, "cf-turnstile-response": "token" } },
+});
+
+const renderResult = ({ requestAccess = {}, accessStatus = {} }: ResultState) =>
   render(
     <AccessResult
       email={CHECKED_EMAIL}
@@ -33,58 +42,63 @@ const renderResult = (
     />
   );
 
-const buildFailedRequest = (detail?: string) => ({
-  isError: true as const,
-  error: buildError(500, detail),
-  variables: { data: { email: "submitted@example.com", "cf-turnstile-response": "token" } },
-});
-
 beforeEach(() => {
   vi.mocked(useAuth, { partial: true }).mockReturnValue({ user: undefined });
 });
 
 test("shows nothing before an email is checked", () => {
-  const { container } = renderResult({}, {});
+  const { container } = renderResult({});
+
   expect(container).toBeEmptyDOMElement();
 });
 
-test("shows that a request is being sent over the previous status", () => {
-  renderResult({ isPending: true }, { data: PENDING_ACCESS });
+test("replaces the previous status while a request is being sent", () => {
+  renderResult({ requestAccess: { isPending: true }, accessStatus: { data: PENDING_ACCESS } });
+
   expect(screen.getByText("Sending your request...")).toBeVisible();
   expect(screen.queryByText("Verification Pending")).not.toBeInTheDocument();
 });
 
-test("shows that a status is loading only until there is one to show", () => {
-  const { unmount } = renderResult({}, { isFetching: true });
-  expect(screen.getByText("Checking your status...")).toBeVisible();
-  unmount();
+test("shows that the first status is loading", () => {
+  renderResult({ accessStatus: { isFetching: true } });
 
-  renderResult({}, { isFetching: true, data: PENDING_ACCESS });
+  expect(screen.getByText("Checking your status...")).toBeVisible();
+});
+
+test("keeps the last status while it refreshes", () => {
+  renderResult({ accessStatus: { isFetching: true, data: PENDING_ACCESS } });
+
   expect(screen.getByText("Verification Pending")).toBeVisible();
 });
 
-test("shows why a request failed when the API says", () => {
-  renderResult(buildFailedRequest("Please try again in an hour."), {});
+test("keeps the last status when a refresh fails", () => {
+  renderResult({ accessStatus: { data: PENDING_ACCESS, error: buildApiError(500) } });
+
+  expect(screen.getByText("Verification Pending")).toBeVisible();
+});
+
+test("shows the reason the API gives for a failed request", () => {
+  renderResult({ requestAccess: buildFailedRequest("Please try again in an hour.") });
+
   expect(screen.getByText("Please try again in an hour.")).toBeVisible();
 });
 
 test("names the submitted email when the API gives no reason", () => {
-  renderResult(buildFailedRequest(), {});
+  renderResult({ requestAccess: buildFailedRequest() });
+
   expect(
-    screen.getByText("Failed to send your request for submitted@example.com. Please try again.")
+    screen.getByText(`Failed to send your request for ${SUBMITTED_EMAIL}. Please try again.`)
   ).toBeVisible();
 });
 
-test("tells an unknown email apart from a failed check", () => {
-  const { unmount } = renderResult({}, { error: buildError(404) });
-  expect(screen.getByText("No Request Found")).toBeVisible();
-  unmount();
+test("says when an email has no request", () => {
+  renderResult({ accessStatus: { error: buildApiError(404) } });
 
-  renderResult({}, { error: buildError(500) });
-  expect(screen.getByText(`Failed to load the status for ${CHECKED_EMAIL}.`)).toBeVisible();
+  expect(screen.getByText("No Request Found")).toBeVisible();
 });
 
-test("keeps the last status when a refresh fails", () => {
-  renderResult({}, { data: PENDING_ACCESS, error: buildError(500) });
-  expect(screen.getByText("Verification Pending")).toBeVisible();
+test("says when the status could not be loaded", () => {
+  renderResult({ accessStatus: { error: buildApiError(500) } });
+
+  expect(screen.getByText(`Failed to load the status for ${CHECKED_EMAIL}.`)).toBeVisible();
 });

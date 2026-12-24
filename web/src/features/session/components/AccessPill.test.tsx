@@ -11,16 +11,21 @@ const EMAIL = "listener@example.com";
 const NOW = new Date("2026-01-01T12:00:00Z");
 const MINUTE_MS = 60 * 1000;
 
+const buildActiveAccess = ({ minutesLeft }: { minutesLeft: number }) => {
+  const endTime = new Date(NOW.getTime() + minutesLeft * MINUTE_MS);
+  return {
+    status: "active",
+    email: EMAIL,
+    estimated_end_time: endTime.toISOString(),
+  } satisfies GetAccessStatusQueryResult;
+};
+
 const renderPill = (access: GetAccessStatusQueryResult) => {
   vi.mocked(useGetAccessStatus, { partial: true }).mockReturnValue({ data: access });
   return render(<AccessPill />);
 };
 
-const buildActiveAccess = (minutesLeft: number): GetAccessStatusQueryResult => ({
-  status: "active",
-  email: EMAIL,
-  estimated_end_time: new Date(NOW.getTime() + minutesLeft * MINUTE_MS).toISOString(),
-});
+const passMinutes = (minutes: number) => act(() => vi.advanceTimersByTime(minutes * MINUTE_MS));
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
@@ -32,20 +37,25 @@ afterEach(() => {
 });
 
 test("appears once two hours are left and counts down to the end", () => {
-  const { container } = renderPill(buildActiveAccess(121));
+  const { container } = renderPill(buildActiveAccess({ minutesLeft: 121 }));
+
   expect(container).toBeEmptyDOMElement();
 
-  act(() => vi.advanceTimersByTime(MINUTE_MS));
+  passMinutes(1);
+
   expect(screen.getByText("2h 0m")).toBeVisible();
 
-  act(() => vi.advanceTimersByTime(90 * MINUTE_MS));
+  passMinutes(90);
+
   expect(screen.getByText("30m")).toBeVisible();
 
-  act(() => vi.advanceTimersByTime(30 * MINUTE_MS));
+  passMinutes(30);
+
   expect(screen.getByText("Expired")).toBeVisible();
 });
 
 test("stays hidden for a user without access", () => {
   const { container } = renderPill({ status: "access_ended", email: EMAIL });
+
   expect(container).toBeEmptyDOMElement();
 });

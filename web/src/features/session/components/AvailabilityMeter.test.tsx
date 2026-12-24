@@ -22,20 +22,26 @@ const buildOpenQueue = (openSlots: number): QueueOverviewResponse => ({
 });
 
 test.each([
-  [1, "There is 1 slot available — claim your spot!"],
-  [3, "There are 3 slots available — claim your spot!"],
-])("invites users in when %i are open", (openSlots, message) => {
+  { openSlots: 1, message: "There is 1 slot available — claim your spot!" },
+  { openSlots: 3, message: "There are 3 slots available — claim your spot!" },
+])("invites users in when $openSlots of the slots are open", ({ openSlots, message }) => {
   render(<AvailabilityMeter overview={buildOpenQueue(openSlots)} />);
+
   expect(screen.getByText(message)).toBeVisible();
 });
 
 test.each([
-  [1, "No slots are available. 1 user is in line."],
-  [2, "No slots are available. 2 users are in line."],
-])("shows the line and the next opening when full with %i waiting", (numWaiting, message) => {
+  { numWaiting: 1, message: "No slots are available. 1 user is in line." },
+  { numWaiting: 2, message: "No slots are available. 2 users are in line." },
+])("shows a line of $numWaiting when every slot is filled", ({ numWaiting, message }) => {
   render(<AvailabilityMeter overview={{ ...FULL_QUEUE, num_waiting: numWaiting }} />);
+
   expect(screen.getByText(message)).toBeVisible();
-  expect(
-    screen.getByText(`Earliest available time: ${formatDateTime(NEXT_AVAILABLE_TIME)}`)
-  ).toBeVisible();
+});
+
+test("shows the next opening when every slot is filled", () => {
+  render(<AvailabilityMeter overview={FULL_QUEUE} />);
+
+  const nextOpening = formatDateTime(NEXT_AVAILABLE_TIME);
+  expect(screen.getByText(`Earliest available time: ${nextOpening}`)).toBeVisible();
 });
