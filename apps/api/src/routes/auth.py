@@ -82,7 +82,8 @@ async def oauth_callback(
         user = CurrentUser(**user_data)
         session_info = build_session_info(user, token_info)
         session_id = await cache.create_session(session_info)
-    except Exception:
+    except Exception as e:
+        logger.error(f"Failed to log in user: {e!r}")
         return redirect_error()
 
     response = RedirectResponse(url=_build_redirect_url(app.frontend_url, redirect_to))
