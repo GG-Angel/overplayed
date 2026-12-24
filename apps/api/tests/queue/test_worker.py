@@ -8,9 +8,10 @@ from datetime import timedelta
 from types import CoroutineType
 from typing import Any
 
+import asyncpg
 import pytest
 from loguru import logger
-from sqlalchemy import text
+from sqlalchemy import Row, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.core.config import PostgresConfig
@@ -59,26 +60,35 @@ async def kill_lease_connection(sessions: async_sessionmaker[AsyncSession]) -> N
         assert list(killed) == [True]
 
 
-async def count_lease_locks(
-    sessions: async_sessionmaker[AsyncSession], *, granted: bool
-) -> int:
+async def lease_is_free(sessions: async_sessionmaker[AsyncSession]) -> bool:
     async with sessions() as session:
         locks = await session.execute(
             text(
-                "SELECT count(*) FROM pg_locks"
-                " WHERE locktype = 'advisory' AND granted = :granted"
-            ),
-            {"granted": granted},
+                "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND granted"
+            )
         )
-        return locks.scalar_one()
+        return locks.scalar_one() == 0
+
+
+async def get_standbys(sessions: async_sessionmaker[AsyncSession]) -> list[Row]:
+    async with sessions() as session:
+        standbys = await session.execute(
+            text(
+                "SELECT pid, state, backend_xmin FROM pg_stat_activity"
+                " WHERE query LIKE '%advisory_lock%' AND pid != pg_backend_pid()"
+                " AND pid NOT IN (SELECT pid FROM pg_locks"
+                " WHERE locktype = 'advisory' AND granted)"
+            )
+        )
+        return list(standbys)
 
 
 async def standby_is_waiting(sessions: async_sessionmaker[AsyncSession]) -> bool:
-    return await count_lease_locks(sessions, granted=False) == 1
+    return len(await get_standbys(sessions)) == 1
 
 
-async def lease_is_free(sessions: async_sessionmaker[AsyncSession]) -> bool:
-    return await count_lease_locks(sessions, granted=True) == 0
+async def has_no_standby(sessions: async_sessionmaker[AsyncSession]) -> bool:
+    return await get_standbys(sessions) == []
 
 
 @asynccontextmanager
@@ -110,6 +120,7 @@ async def freezable_proxy(
         try:
             yield config.model_copy(update={"host": host, "port": port}), frozen
         finally:
+            await asyncio.sleep(0.05)
             server.close_clients()
 
 
@@ -132,6 +143,11 @@ class FakeWork:
 
     run_cycle: Step = idle
     send_due: Step = idle
+
+
+async def wait_for_lease(config: PostgresConfig, **options: float) -> None:
+    async with hold_worker_lease(config, {}, **options):
+        pass
 
 
 class NoSessions:
@@ -158,6 +174,74 @@ async def test_only_one_worker_holds_the_lease(postgres_config):
     assert order == ["first", "second"]
 
 
+async def test_waiting_standby_holds_no_snapshot(postgres_config, sessions):
+    async def standby_is_idle():
+        return [
+            (row.state, row.backend_xmin) for row in await get_standbys(sessions)
+        ] == [("idle", None)]
+
+    async with (
+        hold_worker_lease(postgres_config, {}),
+        running(wait_for_lease(postgres_config)),
+    ):
+        await eventually(standby_is_idle)
+
+
+async def test_killed_standby_ends_with_an_error(postgres_config, sessions):
+    async with (
+        hold_worker_lease(postgres_config, {}),
+        running(wait_for_lease(postgres_config)) as standby,
+    ):
+        await eventually(lambda: standby_is_waiting(sessions))
+        [row] = await get_standbys(sessions)
+        async with sessions() as session:
+            await session.execute(
+                text("SELECT pg_terminate_backend(:pid)"), {"pid": row.pid}
+            )
+        await asyncio.wait([standby], timeout=5)
+        assert standby.done()
+        assert isinstance(
+            standby.exception(), (asyncpg.PostgresError, asyncpg.InterfaceError)
+        )
+
+
+async def test_unresponsive_standby_ends_with_an_error(postgres_config, sessions):
+    async with (
+        hold_worker_lease(postgres_config, {}),
+        freezable_proxy(postgres_config) as (proxied_config, frozen),
+        running(
+            wait_for_lease(proxied_config, retry_interval=0.05, response_timeout=0.2)
+        ) as standby,
+    ):
+        await eventually(lambda: standby_is_waiting(sessions))
+        frozen.set()
+        await asyncio.wait([standby], timeout=5)
+        assert standby.done()
+        assert isinstance(standby.exception(), TimeoutError)
+
+
+async def test_lease_connection_uses_tcp_keepalives(postgres_config, monkeypatch):
+    connections = []
+    connect = asyncpg.connect
+
+    async def recording_connect(**options):
+        connections.append(await connect(**options))
+        return connections[-1]
+
+    monkeypatch.setattr(asyncpg, "connect", recording_connect)
+    async with hold_worker_lease(postgres_config, {}):
+        [connection] = connections
+        settings = await connection.fetch(
+            "SELECT name, setting FROM pg_settings WHERE name LIKE 'tcp_keepalives_%'"
+        )
+
+    assert dict(settings) == {
+        "tcp_keepalives_idle": "30",
+        "tcp_keepalives_interval": "10",
+        "tcp_keepalives_count": "3",
+    }
+
+
 async def test_killed_connection_reports_the_lease_lost(postgres_config, sessions):
     async with hold_worker_lease(postgres_config, {}) as lost:
         await kill_lease_connection(sessions)
@@ -169,7 +253,7 @@ async def test_unresponsive_connection_reports_the_lease_lost(
 ):
     async with freezable_proxy(postgres_config) as (proxied_config, frozen):
         async with hold_worker_lease(
-            proxied_config, {}, health_check_interval=0.05, health_check_timeout=0.2
+            proxied_config, {}, health_check_interval=0.05, response_timeout=0.2
         ) as lost:
             await asyncio.sleep(0.3)
             assert not lost.is_set()
@@ -382,7 +466,7 @@ async def test_waiting_standby_stops_on_sigterm(postgres_config, sessions):
         await eventually(lambda: standby_is_waiting(sessions))
         signal.raise_signal(signal.SIGTERM)
         assert await asyncio.wait_for(standby, timeout=2) == 0
-        assert not await standby_is_waiting(sessions)
+        await eventually(lambda: has_no_standby(sessions))
 
 
 async def test_lost_lease_exits_with_1():

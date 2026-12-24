@@ -9,8 +9,13 @@ from src.core.config import PostgresConfig
 
 _LEASE_KEY = 0x6F766572706C6179
 _HEALTH_CHECK_INTERVAL = 10.0
-_HEALTH_CHECK_TIMEOUT = 5.0
-_CLOSE_TIMEOUT = 5.0
+_RESPONSE_TIMEOUT = 5.0
+_RETRY_INTERVAL = 1.0
+_TCP_KEEPALIVES = {
+    "tcp_keepalives_idle": "30",
+    "tcp_keepalives_interval": "10",
+    "tcp_keepalives_count": "3",
+}
 
 
 class WorkerLeaseLostError(Exception):
@@ -23,7 +28,8 @@ async def hold_worker_lease(
     listeners: Mapping[str, Callable[[], None]],
     *,
     health_check_interval: float = _HEALTH_CHECK_INTERVAL,
-    health_check_timeout: float = _HEALTH_CHECK_TIMEOUT,
+    response_timeout: float = _RESPONSE_TIMEOUT,
+    retry_interval: float = _RETRY_INTERVAL,
 ) -> AsyncGenerator[asyncio.Event]:
     """Wait to become the only worker, then listen for notifications on each channel.
 
@@ -40,10 +46,14 @@ async def hold_worker_lease(
         user=config.user,
         password=config.password.get_secret_value(),
         database=config.db,
+        server_settings=_TCP_KEEPALIVES,
     )
     connection.add_termination_listener(report_lost)
     try:
-        await connection.execute("SELECT pg_advisory_lock($1)", _LEASE_KEY)
+        while not await connection.fetchval(
+            "SELECT pg_try_advisory_lock($1)", _LEASE_KEY, timeout=response_timeout
+        ):
+            await asyncio.sleep(retry_interval)
         for channel, notify in listeners.items():
             await connection.add_listener(channel, _ignore_arguments(notify))
 
@@ -52,7 +62,7 @@ async def hold_worker_lease(
                 connection,
                 lost,
                 interval=health_check_interval,
-                timeout=health_check_timeout,
+                timeout=response_timeout,
             )
         )
         try:
@@ -62,10 +72,7 @@ async def hold_worker_lease(
             await asyncio.gather(health_checks, return_exceptions=True)
     finally:
         connection.remove_termination_listener(report_lost)
-        if lost.is_set():
-            connection.terminate()
-        else:
-            await _close(connection)
+        connection.terminate()
 
 
 async def _check_health(
@@ -83,15 +90,6 @@ async def _check_health(
         except Exception as e:
             logger.warning(f"Worker lease connection failed a health check: {e!r}")
             lost.set()
-
-
-async def _close(connection: asyncpg.Connection) -> None:
-    """Release the lease, without waiting for a server that does not answer."""
-    try:
-        async with asyncio.timeout(_CLOSE_TIMEOUT):
-            await connection.close()
-    except Exception as e:
-        logger.warning(f"Worker lease connection did not close cleanly: {e!r}")
 
 
 def _ignore_arguments(callback: Callable[[], None]) -> Callable[..., None]:
