@@ -47,7 +47,6 @@ class LogoutFailedError(ServerProblem):
 
 
 eh = new_exception_handler(
-    unhandled_wrappers={"429": RateLimitedError},
     post_hooks=[
         StripExtrasPostHook(
             mandatory_fields=["type", "title", "status"],

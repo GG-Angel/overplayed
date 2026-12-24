@@ -3,8 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from limits.aio.storage import MemoryStorage
 
-from src.core.limiter import limiter
+from src.core.limiter import RateLimiter
 from src.server import build_app
 from src.services.queue.dependencies import get_queue_service, get_turnstile_verifier
 from src.services.queue.models import (
@@ -14,7 +15,7 @@ from src.services.queue.models import (
     PendingUserStatus,
     QueuedUserStatus,
 )
-from src.state import get_app_config
+from src.state import get_app_config, get_rate_limiter
 from tests.queue.helpers import NOW
 
 EMAIL = "a@x.com"
@@ -47,15 +48,18 @@ def queue_service():
 
 @pytest.fixture
 def client(queue_service):
+    rate_limiter = RateLimiter(MemoryStorage(), enabled=True)
+
     app = build_app()
     app.dependency_overrides = {
         get_queue_service: lambda: queue_service,
         get_turnstile_verifier: PassingTurnstileVerifier,
         get_app_config: lambda: SimpleNamespace(frontend_url="http://web"),
+        get_rate_limiter: lambda: rate_limiter,
     }
-    limiter.reset()
-    yield TestClient(app, follow_redirects=False)
-    limiter.reset()
+
+    with TestClient(app, follow_redirects=False) as client:
+        yield client
 
 
 @pytest.mark.parametrize(

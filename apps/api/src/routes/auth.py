@@ -2,20 +2,20 @@ import asyncio
 from typing import Annotated, Any, cast
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Response, status
 from fastapi.responses import RedirectResponse
 from loguru import logger
 from pydantic import HttpUrl
 from spotipy import Spotify, SpotifyOAuth
 
 from src.core.config import AppConfig, SpotifyConfig
-from src.core.limiter import limiter
 from src.core.problems import (
     InvalidRedirectError,
     LogoutFailedError,
     SessionExpiredError,
     eh,
 )
+from src.routes.dependencies import rate_limit
 from src.services.spotify.cache import SpotifyCache
 from src.services.spotify.dependencies import (
     get_session_id,
@@ -36,10 +36,9 @@ router = APIRouter()
     status_code=status.HTTP_307_TEMPORARY_REDIRECT,
     response_description="Redirect to Spotify.",
     responses={400: eh.generate_swagger_response(InvalidRedirectError)},
+    dependencies=[rate_limit("15/minute")],
 )
-@limiter.limit("15/minute")
 def login(
-    request: Request,
     oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
     redirect_to: str = "/",
 ) -> RedirectResponse:
@@ -54,10 +53,9 @@ def login(
     response_class=RedirectResponse,
     status_code=status.HTTP_307_TEMPORARY_REDIRECT,
     response_description="Redirect to the frontend.",
+    dependencies=[rate_limit("15/minute")],
 )
-@limiter.limit("15/minute")
 async def oauth_callback(
-    request: Request,
     oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
     cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
     app: Annotated[AppConfig, Depends(get_app_config)],
@@ -107,10 +105,9 @@ async def oauth_callback(
         401: eh.generate_swagger_response(SessionExpiredError),
         500: eh.generate_swagger_response(LogoutFailedError),
     },
+    dependencies=[rate_limit("15/minute")],
 )
-@limiter.limit("15/minute")
 async def logout(
-    request: Request,
     response: Response,
     session_id: Annotated[str, Depends(get_session_id)],
     cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],

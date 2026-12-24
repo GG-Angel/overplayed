@@ -1,16 +1,16 @@
 from collections.abc import AsyncIterable
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Path, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, Path
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from src.core.limiter import limiter
 from src.core.problems import (
     InvalidSwipesError,
     PlaylistNotFoundError,
     SessionExpiredError,
     eh,
 )
+from src.routes.dependencies import rate_limit
 from src.routes.schemas import (
     PlaylistResponse,
     SwipesResponse,
@@ -34,10 +34,9 @@ class NDJSONResponse(StreamingResponse, JSONResponse):
     "",
     response_model=list[PlaylistResponse],
     responses={401: eh.generate_swagger_response(SessionExpiredError)},
+    dependencies=[rate_limit("30/minute")],
 )
-@limiter.limit("30/minute")
 async def list_playlists(
-    request: Request,
     spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> list[Playlist]:
     return await spotify.get_user_playlists()
@@ -50,10 +49,9 @@ async def list_playlists(
         401: eh.generate_swagger_response(SessionExpiredError),
         404: eh.generate_swagger_response(PlaylistNotFoundError),
     },
+    dependencies=[rate_limit("60/minute")],
 )
-@limiter.limit("60/minute")
 async def get_playlist(
-    request: Request,
     playlist_id: Annotated[str, Path(pattern=PlaylistIdRegex)],
     spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> Playlist:
@@ -68,10 +66,9 @@ async def get_playlist(
         401: eh.generate_swagger_response(SessionExpiredError),
         404: eh.generate_swagger_response(PlaylistNotFoundError),
     },
+    dependencies=[rate_limit("30/minute")],
 )
-@limiter.limit("30/minute")
 async def stream_playlist_tracks(
-    request: Request,
     playlist: Annotated[Playlist, Depends(get_user_playlist)],
     spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> AsyncIterable[str]:
@@ -86,10 +83,9 @@ async def stream_playlist_tracks(
         401: eh.generate_swagger_response(SessionExpiredError),
         404: eh.generate_swagger_response(PlaylistNotFoundError),
     },
+    dependencies=[rate_limit("10/minute")],
 )
-@limiter.limit("10/minute")
 async def submit_swipes(
-    request: Request,
     background_tasks: BackgroundTasks,
     playlist_id: Annotated[str, Path(pattern=PlaylistIdRegex)],
     form: SwipesForm,

@@ -3,18 +3,20 @@ from urllib.parse import urlencode, urljoin
 
 from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import RedirectResponse
+from limits import RateLimitItemPerHour
 from loguru import logger
 from pydantic import EmailStr
-from slowapi.errors import RateLimitExceeded
 
 from src.core.config import AppConfig
-from src.core.limiter import limiter
+from src.core.limiter import RateLimiter
 from src.core.problems import (
     AccessNotRequestedError,
+    RateLimitedError,
     TurnstileFailedError,
     UnknownSpotifyUserError,
     eh,
 )
+from src.routes.dependencies import rate_limit
 from src.routes.schemas import (
     AccessEndedResponse,
     AccessStatusResponse,
@@ -29,15 +31,15 @@ from src.services.queue.dependencies import get_queue_service, get_turnstile_ver
 from src.services.queue.errors import InvalidTokenError, UnknownUserError
 from src.services.queue.models import AccessRequest, QueueUserStatus
 from src.services.turnstile import TurnstileVerifier
-from src.state import get_app_config
+from src.state import get_app_config, get_rate_limiter
+
+_VERIFICATION_LIMIT = RateLimitItemPerHour(5)
 
 router = APIRouter()
 
 
-@router.get("/overview")
-@limiter.limit("60/minute")
+@router.get("/overview", dependencies=[rate_limit("60/minute")])
 async def get_queue_overview(
-    request: Request,
     queue_service: Annotated[QueueService, Depends(get_queue_service)],
 ) -> QueueOverviewResponse:
     overview = await queue_service.get_queue_overview()
@@ -54,10 +56,9 @@ async def get_queue_overview(
 @router.get(
     "/users/{email}",
     responses={404: eh.generate_swagger_response(AccessNotRequestedError)},
+    dependencies=[rate_limit("60/minute")],
 )
-@limiter.limit("60/minute")
 async def get_access_status(
-    request: Request,
     email: EmailStr,
     queue_service: Annotated[QueueService, Depends(get_queue_service)],
 ) -> AccessStatusResponse:
@@ -75,10 +76,12 @@ async def get_access_status(
         400: eh.generate_swagger_response(UnknownSpotifyUserError),
         403: eh.generate_swagger_response(TurnstileFailedError),
     },
-)
-@limiter.limit(
-    "5/hour",
-    error_message="You've sent too many requests. Please try again in an hour.",
+    dependencies=[
+        rate_limit(
+            "5/hour",
+            error_message="You've sent too many requests. Please try again in an hour.",
+        )
+    ],
 )
 async def request_access(
     request: Request,
@@ -107,11 +110,13 @@ async def verify_email(
     token: str,
     queue_service: Annotated[QueueService, Depends(get_queue_service)],
     app_config: Annotated[AppConfig, Depends(get_app_config)],
+    rate_limiter: Annotated[RateLimiter, Depends(get_rate_limiter)],
 ) -> RedirectResponse:
     """Verify a one-time token and enqueue the user if valid."""
     try:
-        email = await _verify_token(request, token, queue_service)
-    except RateLimitExceeded:
+        await rate_limiter.check(request, _VERIFICATION_LIMIT)
+        email = await queue_service.verify_access(token)
+    except RateLimitedError:
         return _redirect_to_access_page(app_config, error="rate_limited")
     except InvalidTokenError as e:
         logger.info(f"Rejected verification token: {e}")
@@ -121,13 +126,6 @@ async def verify_email(
         return _redirect_to_access_page(app_config, error="verification_failed")
 
     return _redirect_to_access_page(app_config, email=email)
-
-
-@limiter.limit("5/hour")
-async def _verify_token(
-    request: Request, token: str, queue_service: QueueService
-) -> str:
-    return await queue_service.verify_access(token)
 
 
 def _build_status_response(
