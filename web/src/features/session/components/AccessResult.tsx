@@ -54,7 +54,8 @@ const renderResult = ({ email, requestAccess, accessStatus }: AccessResultProps)
   if (isFetching && !access) return <PendingNotice message="Checking your status..." />;
 
   if (requestAccess.isError) {
-    const fallback = `Failed to send your request for ${email}. Please try again.`;
+    const requestedEmail = requestAccess.variables.data.email;
+    const fallback = `Failed to send your request for ${requestedEmail}. Please try again.`;
     return <ErrorNotice message={getErrorDetail(requestAccess.error) ?? fallback} />;
   }
 
