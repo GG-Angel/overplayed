@@ -7,6 +7,7 @@ from fastapi.security import APIKeyCookie
 from spotipy import Spotify, SpotifyOAuth
 
 from src.cache.client import RedisClient, get_redis_client
+from src.core.config import RedisConfig, SpotifyConfig
 from src.core.problems import SessionExpiredError
 from src.services.spotify.cache import SpotifyCache, build_spotify_cache
 from src.services.spotify.client import SpotifyClient
@@ -19,8 +20,13 @@ from src.services.spotify.models import (
 )
 from src.services.spotify.service import SpotifyService
 from src.services.spotify.utils import build_session_info
-from src.settings import Settings
-from src.state import State, get_oauth, get_settings, get_state
+from src.state import (
+    State,
+    get_oauth,
+    get_redis_config,
+    get_spotify_config,
+    get_state,
+)
 
 TOKEN_EXPIRY_BUFFER = 120
 
@@ -40,9 +46,10 @@ def get_session_id(session_id: Annotated[str | None, Security(session_cookie)]) 
 
 def get_spotify_cache(
     redis: Annotated[RedisClient, Depends(get_redis_client)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    spotify: Annotated[SpotifyConfig, Depends(get_spotify_config)],
+    redis_config: Annotated[RedisConfig, Depends(get_redis_config)],
 ) -> SpotifyCache:
-    return build_spotify_cache(redis, settings)
+    return build_spotify_cache(redis, spotify, redis_config)
 
 
 async def get_spotify_service(
@@ -50,7 +57,7 @@ async def get_spotify_service(
     state: Annotated[State, Depends(get_state)],
     oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
     cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    config: Annotated[SpotifyConfig, Depends(get_spotify_config)],
 ) -> SpotifyService:
     if not (session_info := await cache.get_session(session_id)):
         raise SessionExpiredError()
@@ -69,11 +76,11 @@ async def get_spotify_service(
         spotify=SpotifyClient(
             spotify=spotify,
             user_id=session_info.user_id,
-            playlist_limit=settings.playlist_limit,
-            playlist_tracks_limit=settings.playlist_tracks_limit,
-            get_saved_tracks_limit=settings.get_saved_tracks_limit,
-            edit_saved_tracks_limit=settings.edit_saved_tracks_limit,
-            max_pagination_offset=settings.max_pagination_offset,
+            playlist_limit=config.playlist_limit,
+            playlist_tracks_limit=config.playlist_tracks_limit,
+            get_saved_tracks_limit=config.get_saved_tracks_limit,
+            edit_saved_tracks_limit=config.edit_saved_tracks_limit,
+            max_pagination_offset=config.max_pagination_offset,
         ),
         cache=cache,
         user_id=session_info.user_id,

@@ -1,12 +1,12 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr
 from pydantic.alias_generators import to_camel
 
 
 class SpotifyUserCreationRequest(BaseModel):
     name: str
-    email: str
+    email: EmailStr
 
 
 class SpotifyUser(BaseModel):
@@ -18,7 +18,7 @@ class SpotifyUser(BaseModel):
 
     id: str
     name: str
-    email: str
+    email: EmailStr
     client_id: str
     created_at: datetime
 

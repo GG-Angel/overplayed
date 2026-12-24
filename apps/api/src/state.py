@@ -7,16 +7,24 @@ from redis.asyncio import ConnectionPool
 from spotipy import SpotifyOAuth
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
+from src.core.config import (
+    AppConfig,
+    Config,
+    PreviewsConfig,
+    RedisConfig,
+    SpotifyConfig,
+)
 from src.services.queue import QueueService
 from src.services.spotify.stream import TrackStream, TrackStreamKey
 from src.services.turnstile import TurnstileVerifier
-from src.settings import APP_STATE_KEY, Settings
+
+APP_STATE_KEY = "state"
 
 
 class State:
     def __init__(
         self,
-        settings: Settings,
+        config: Config,
         session: ClientSession,
         oauth: SpotifyOAuth,
         db_engine: AsyncEngine,
@@ -25,7 +33,7 @@ class State:
         queue_service: QueueService,
         turnstile_verifier: TurnstileVerifier,
     ):
-        self.settings = settings
+        self.config = config
         self.session = session
         self.oauth = oauth
         self.db_engine = db_engine
@@ -43,8 +51,22 @@ def get_state(request: Request) -> State:
     return request.app.state[APP_STATE_KEY]
 
 
-def get_settings(state: Annotated[State, Depends(get_state)]) -> Settings:
-    return state.settings
+def get_app_config(state: Annotated[State, Depends(get_state)]) -> AppConfig:
+    return state.config.app
+
+
+def get_spotify_config(state: Annotated[State, Depends(get_state)]) -> SpotifyConfig:
+    return state.config.spotify
+
+
+def get_previews_config(
+    state: Annotated[State, Depends(get_state)],
+) -> PreviewsConfig:
+    return state.config.previews
+
+
+def get_redis_config(state: Annotated[State, Depends(get_state)]) -> RedisConfig:
+    return state.config.redis
 
 
 def get_oauth(state: Annotated[State, Depends(get_state)]) -> SpotifyOAuth:

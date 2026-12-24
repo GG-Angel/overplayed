@@ -6,8 +6,8 @@ from pydantic import TypeAdapter
 
 from src.cache.client import RedisClient
 from src.cache.codec import Codec
+from src.core.config import RedisConfig, SpotifyConfig
 from src.services.spotify.models import CurrentUser, Playlist, SessionInfo, Track
-from src.settings import Settings
 
 _SESSION_ID_LEN = 32
 _TRACKS = TypeAdapter(list[Track])
@@ -174,13 +174,15 @@ class SpotifyCache:
         ]
 
 
-def build_spotify_cache(redis: RedisClient, settings: Settings) -> SpotifyCache:
-    """Build a SpotifyCache wired to Redis and the app settings."""
+def build_spotify_cache(
+    redis: RedisClient, spotify: SpotifyConfig, redis_config: RedisConfig
+) -> SpotifyCache:
+    """Build a SpotifyCache wired to Redis and the config."""
     return SpotifyCache(
         redis=redis,
-        redis_key=settings.redis_key,
-        ttl_sessions=settings.ttl_sessions,
-        ttl_users=settings.ttl_users,
-        ttl_playlists=settings.ttl_playlists,
-        ttl_playlist_tracks=settings.ttl_playlist_tracks,
+        redis_key=redis_config.key.get_secret_value(),
+        ttl_sessions=spotify.session_ttl,
+        ttl_users=spotify.user_ttl,
+        ttl_playlists=spotify.playlists_ttl,
+        ttl_playlist_tracks=spotify.playlist_tracks_ttl,
     )

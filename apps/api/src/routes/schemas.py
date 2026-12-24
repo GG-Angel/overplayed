@@ -1,13 +1,23 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    HttpUrl,
+    NonNegativeInt,
+    PositiveInt,
+)
 
 from src.database.service import (
     GlobalSwipeAggregates,
     LeaderboardEntry,
     UserSwipeAggregates,
 )
+
+Rate = Annotated[float, Field(ge=0, le=1)]
 
 
 class _Schema(BaseModel):
@@ -20,13 +30,13 @@ class _Schema(BaseModel):
 
 
 class ExternalUrlsResponse(_Schema):
-    spotify: str
+    spotify: HttpUrl
 
 
 class ImageResponse(_Schema):
-    width: int | None
-    height: int | None
-    url: str
+    width: NonNegativeInt | None
+    height: NonNegativeInt | None
+    url: HttpUrl
 
 
 class UserResponse(_Schema):
@@ -37,7 +47,7 @@ class UserResponse(_Schema):
 
 
 class CurrentUserResponse(UserResponse):
-    email: str
+    email: EmailStr
     images: list[ImageResponse]
 
 
@@ -56,7 +66,7 @@ class AlbumResponse(_Schema):
     name: str
     release_date: str
     artists: list[ArtistResponse]
-    total_tracks: int
+    total_tracks: NonNegativeInt
     external_urls: ExternalUrlsResponse
 
 
@@ -70,7 +80,7 @@ class TrackResponse(_Schema):
     explicit: bool
     album: AlbumResponse
     artists: list[ArtistResponse]
-    duration_ms: int
+    duration_ms: NonNegativeInt
     name: str
     is_local: bool
     external_urls: ExternalUrlsResponse
@@ -78,7 +88,7 @@ class TrackResponse(_Schema):
 
 
 class PlaylistTracksResponse(_Schema):
-    total: int
+    total: NonNegativeInt
 
 
 class PlaylistResponse(_Schema):
@@ -100,11 +110,11 @@ class SwipesResponse(_Schema):
 
 
 class GlobalSwipeMetricsResponse(_Schema):
-    total_swipes: int
-    total_cuts: int
-    cut_rate: float
-    total_sessions: int
-    total_users: int
+    total_swipes: NonNegativeInt
+    total_cuts: NonNegativeInt
+    cut_rate: Rate
+    total_sessions: NonNegativeInt
+    total_users: NonNegativeInt
 
     @classmethod
     def from_aggregates(
@@ -120,11 +130,11 @@ class GlobalSwipeMetricsResponse(_Schema):
 
 
 class UserSwipeMetricsResponse(_Schema):
-    num_swipes: int
-    num_modified: int
-    num_cuts: int
-    num_kept: int
-    cut_rate: float
+    num_swipes: NonNegativeInt
+    num_modified: NonNegativeInt
+    num_cuts: NonNegativeInt
+    num_kept: NonNegativeInt
+    cut_rate: Rate
 
     @classmethod
     def from_aggregates(cls, agg: UserSwipeAggregates) -> "UserSwipeMetricsResponse":
@@ -140,13 +150,13 @@ class UserSwipeMetricsResponse(_Schema):
 class LeaderboardUserResponse(_Schema):
     id: str
     display_name: str | None
-    picture_url: str | None
+    picture_url: HttpUrl | None
 
 
 class LeaderboardMetricsResponse(_Schema):
-    total_swipes: int
-    total_cuts: int
-    cut_rate: float
+    total_swipes: NonNegativeInt
+    total_cuts: NonNegativeInt
+    cut_rate: Rate
 
 
 class LeaderboardResponse(_Schema):
@@ -170,29 +180,29 @@ def _cut_rate(cuts: int, swipes: int) -> float:
 
 
 class QueueOverviewResponse(_Schema):
-    total_slots: int
-    filled_slots: int
-    open_slots: int
-    num_waiting: int
+    total_slots: PositiveInt
+    filled_slots: NonNegativeInt
+    open_slots: NonNegativeInt
+    num_waiting: NonNegativeInt
     next_available_time: datetime | None
 
 
 class ActiveUserStatusResponse(_Schema):
     status: Literal["active"] = "active"
-    email: str
+    email: EmailStr
     estimated_end_time: datetime
 
 
 class QueuedUserStatusResponse(_Schema):
     status: Literal["in_queue"] = "in_queue"
-    email: str
-    position_in_queue: int
+    email: EmailStr
+    position_in_queue: PositiveInt
     estimated_start_time: datetime
 
 
 class ConfirmationPendingResponse(_Schema):
     status: Literal["confirmation_pending"] = "confirmation_pending"
-    email: str
+    email: EmailStr
 
 
 AccessStatusResponse = Annotated[
@@ -203,6 +213,6 @@ AccessStatusResponse = Annotated[
 
 class TrackPreviewResponse(_Schema):
     isrc: str
-    url: str | None
+    url: HttpUrl | None
     expires_at: int | None
     expires_in: int | None

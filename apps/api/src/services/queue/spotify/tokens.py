@@ -4,10 +4,10 @@ from cryptography.fernet import Fernet
 from loguru import logger
 from redis.asyncio import Redis
 
+from src.core.config import RedisConfig, SpotifyConfig
 from src.services.queue.errors import SpotifyTokenError
 from src.services.queue.spotify.http import SpotifyHttpClient
 from src.services.queue.spotify.models import SpotifyTokenResponse
-from src.settings import Settings
 
 
 class TokenCipher(Protocol):
@@ -122,12 +122,13 @@ class SpotifyTokenProvider:
 def build_spotify_token_provider(
     http: SpotifyHttpClient,
     redis: Redis,
-    settings: Settings,
+    spotify: SpotifyConfig,
+    redis_config: RedisConfig,
 ) -> SpotifyTokenProvider:
-    """Build a SpotifyTokenProvider wired to real encryption and app settings."""
+    """Build a SpotifyTokenProvider wired to real encryption and config."""
     return SpotifyTokenProvider(
         http=http,
         redis=redis,
-        crypto=FernetCipher(settings.redis_key),
-        auth_client_id=settings.spotify_auth_client_id,
+        crypto=FernetCipher(redis_config.key.get_secret_value()),
+        auth_client_id=spotify.auth_client_id,
     )

@@ -1,14 +1,21 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    NonNegativeInt,
+    PositiveInt,
+)
 
 from src.services.queue.spotify.models import SpotifyUser
 
 
 class QueuedUser(BaseModel):
-    email: str
-    retries: int
+    email: EmailStr
+    retries: NonNegativeInt
     created_at: datetime
 
 
@@ -16,7 +23,7 @@ class QueuedUserPosition(BaseModel):
     """A queued user together with their 1-based position in the queue."""
 
     user: QueuedUser
-    position: int
+    position: PositiveInt
 
 
 class PendingUserStatus(BaseModel):
@@ -25,7 +32,7 @@ class PendingUserStatus(BaseModel):
 
 class QueuedUserStatus(BaseModel):
     status: Literal["in_queue"] = "in_queue"
-    position: int
+    position: PositiveInt
     user: QueuedUser
     start_time: datetime
 
@@ -44,7 +51,7 @@ class QueueOverview(BaseModel):
 
     active_users: list[SpotifyUser]
     queued_users: list[QueuedUser]
-    user_limit: int
+    user_limit: PositiveInt
     next_available_time: datetime | None
 
     @property
@@ -68,5 +75,5 @@ class QueueOverview(BaseModel):
 class AccessRequest(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    email: str
+    email: EmailStr
     turnstile_token: str = Field(alias="cf-turnstile-response")

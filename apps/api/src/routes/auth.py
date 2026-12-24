@@ -1,12 +1,14 @@
 import asyncio
 from typing import Annotated, Any, cast
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.responses import RedirectResponse
 from loguru import logger
+from pydantic import HttpUrl
 from spotipy import Spotify, SpotifyOAuth
 
+from src.core.config import AppConfig, SpotifyConfig
 from src.core.limiter import limiter
 from src.core.problems import (
     InvalidRedirectError,
@@ -23,8 +25,7 @@ from src.services.spotify.dependencies import (
 from src.services.spotify.models import CurrentUser, TokenInfo
 from src.services.spotify.service import SpotifyService
 from src.services.spotify.utils import build_session_info
-from src.settings import Settings
-from src.state import get_oauth, get_settings
+from src.state import get_app_config, get_oauth, get_spotify_config
 
 router = APIRouter()
 
@@ -59,7 +60,8 @@ async def oauth_callback(
     request: Request,
     oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
     cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    app: Annotated[AppConfig, Depends(get_app_config)],
+    spotify_config: Annotated[SpotifyConfig, Depends(get_spotify_config)],
     code: str | None = None,
     error: str | None = None,
     state: str | None = None,
@@ -67,7 +69,9 @@ async def oauth_callback(
     """Exchanges the OAuth code for an access token and starts a new session."""
 
     def redirect_error() -> RedirectResponse:
-        return RedirectResponse(f"{settings.app_frontend_url}/access?error=no_access")
+        return RedirectResponse(
+            urljoin(str(app.frontend_url), "/access?error=no_access")
+        )
 
     redirect_to = state or "/"
     if error or not code or not _is_valid_redirect_path(redirect_to):
@@ -83,16 +87,14 @@ async def oauth_callback(
     except Exception:
         return redirect_error()
 
-    response = RedirectResponse(
-        url=_build_redirect_url(settings.app_frontend_url, redirect_to)
-    )
+    response = RedirectResponse(url=_build_redirect_url(app.frontend_url, redirect_to))
     response.set_cookie(
         key="session_id",
         value=session_id,
         httponly=True,
         samesite="lax",
-        max_age=settings.ttl_sessions,
-        secure=not settings.app_debug,
+        max_age=spotify_config.session_ttl,
+        secure=not app.debug,
     )
     logger.info(f"Authorized user: {user.display_name}")
     return response
@@ -113,7 +115,7 @@ async def logout(
     session_id: Annotated[str, Depends(get_session_id)],
     cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
     service: Annotated[SpotifyService, Depends(get_spotify_service)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    app: Annotated[AppConfig, Depends(get_app_config)],
 ) -> None:
     """Revoke the session token and delete the cookie on the client."""
     try:
@@ -129,7 +131,7 @@ async def logout(
         key="session_id",
         httponly=True,
         samesite="lax",
-        secure=not settings.app_debug,
+        secure=not app.debug,
     )
 
 
@@ -144,8 +146,8 @@ def _is_valid_redirect_path(path: str) -> bool:
     )
 
 
-def _build_redirect_url(url: str, path: str) -> str:
+def _build_redirect_url(url: HttpUrl, path: str) -> str:
     """Builds a redirect URL confined to the frontend's origin."""
-    parsed_url = urlsplit(url)
+    parsed_url = urlsplit(str(url))
     parsed_path = urlsplit(path)
     return urlunsplit((parsed_url.scheme, parsed_url.netloc, parsed_path.path, "", ""))

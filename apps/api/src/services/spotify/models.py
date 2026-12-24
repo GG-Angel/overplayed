@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, HttpUrl, NonNegativeInt
 
 LIKED_SONGS_ID = "liked-songs"
 SpotifyIdPattern = r"[0-9A-Za-z]{22}"
@@ -18,11 +18,11 @@ class TokenInfo(BaseModel):
 
 class SessionInfo(TokenInfo):
     user_id: str
-    email: str
+    email: EmailStr
 
 
 class ExternalUrls(BaseModel):
-    spotify: str
+    spotify: HttpUrl
 
 
 class Resource(BaseModel):
@@ -31,9 +31,9 @@ class Resource(BaseModel):
 
 
 class Image(BaseModel):
-    width: int | None
-    height: int | None
-    url: str
+    width: NonNegativeInt | None
+    height: NonNegativeInt | None
+    url: HttpUrl
 
 
 class User(Resource):
@@ -42,13 +42,13 @@ class User(Resource):
 
 
 class CurrentUser(User):
-    email: str
+    email: EmailStr
     images: list[Image]
 
 
 class Playlist(Resource):
     class Tracks(BaseModel):
-        total: int
+        total: NonNegativeInt
 
     collaborative: bool
     description: str | None
@@ -72,7 +72,7 @@ class Album(Resource):
     name: str
     release_date: str
     artists: list[Artist]
-    total_tracks: int
+    total_tracks: NonNegativeInt
     external_urls: ExternalUrls
 
 
@@ -83,7 +83,7 @@ class Track(Resource):
     explicit: bool
     album: Album
     artists: list[Artist]
-    duration_ms: int
+    duration_ms: NonNegativeInt
     name: str
     is_local: bool
     external_urls: ExternalUrls

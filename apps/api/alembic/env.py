@@ -7,13 +7,13 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 import src.database.schemas  # noqa: F401
 from alembic import context
+from src.core.config import PostgresConfig
 from src.core.database import Base
-from src.settings import load_settings
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
-config.set_main_option("sqlalchemy.url", load_settings().postgres_url)
+config.set_main_option("sqlalchemy.url", str(PostgresConfig().url))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

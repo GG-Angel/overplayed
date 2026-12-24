@@ -1,7 +1,9 @@
+from urllib.parse import urljoin
+
 from spotipy import SpotifyOAuth
 from spotipy.cache_handler import CacheHandler
 
-from src.settings import Settings
+from src.core.config import AppConfig, SpotifyConfig
 
 
 class NoOpCacheHandler(CacheHandler):
@@ -12,11 +14,11 @@ class NoOpCacheHandler(CacheHandler):
         return None
 
 
-def build_spotify_oauth(settings: Settings) -> SpotifyOAuth:
+def build_spotify_oauth(spotify: SpotifyConfig, app: AppConfig) -> SpotifyOAuth:
     return SpotifyOAuth(
-        client_id=settings.spotify_client_id,
-        client_secret=settings.spotify_client_secret,
-        redirect_uri=f"{settings.app_frontend_url}/api/auth/callback",
-        scope=settings.spotify_scope,
+        client_id=spotify.client_id,
+        client_secret=spotify.client_secret.get_secret_value(),
+        redirect_uri=urljoin(str(app.frontend_url), "/api/auth/callback"),
+        scope=spotify.scope,
         cache_handler=NoOpCacheHandler(),
     )

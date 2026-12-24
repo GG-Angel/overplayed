@@ -10,14 +10,14 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.orm import declarative_base
 
-from src.settings import Settings
+from src.core.config import PostgresConfig
 from src.state import State, get_state
 
 Base = declarative_base()
 
 
-def build_engine(settings: Settings) -> AsyncEngine:
-    return create_async_engine(settings.postgres_url, echo=False, future=True)
+def build_engine(config: PostgresConfig) -> AsyncEngine:
+    return create_async_engine(str(config.url), echo=False, future=True)
 
 
 def build_sessionmaker(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:

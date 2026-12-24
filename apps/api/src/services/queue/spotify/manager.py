@@ -3,6 +3,7 @@ from typing import Protocol
 from loguru import logger
 from redis.asyncio import Redis
 
+from src.core.config import QueueConfig, SpotifyConfig
 from src.services.queue.errors import SpotifyUserManagementError
 from src.services.queue.spotify.http import SpotifyHttpClient
 from src.services.queue.spotify.models import (
@@ -10,7 +11,6 @@ from src.services.queue.spotify.models import (
     SpotifyUserCreationRequest,
     SpotifyUsersResponse,
 )
-from src.settings import Settings
 
 
 class SpotifyAccessTokenProvider(Protocol):
@@ -121,13 +121,14 @@ def build_spotify_user_manager(
     http: SpotifyHttpClient,
     redis: Redis,
     tokens: SpotifyAccessTokenProvider,
-    settings: Settings,
+    spotify: SpotifyConfig,
+    queue: QueueConfig,
 ) -> SpotifyUserManager:
-    """Build a SpotifyUserManager wired to the real app settings."""
+    """Build a SpotifyUserManager wired to its config."""
     return SpotifyUserManager(
         http_client=http,
         redis=redis,
         tokens=tokens,
-        app_client_id=settings.spotify_client_id,
-        users_ttl=settings.ttl_spotify_users,
+        app_client_id=spotify.client_id,
+        users_ttl=queue.spotify_users_ttl,
     )

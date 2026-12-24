@@ -1,0 +1,176 @@
+from typing import Annotated
+
+from pydantic import (
+    Field,
+    HttpUrl,
+    NonNegativeInt,
+    PositiveInt,
+    PostgresDsn,
+    RedisDsn,
+    SecretBytes,
+    SecretStr,
+)
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Port = Annotated[int, Field(ge=1, le=65535)]
+
+
+class AppConfig(BaseSettings):
+    """App settings, read from `APP_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="APP_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    debug: bool = False
+    frontend_url: HttpUrl = Field(init=False)
+
+
+class SpotifyConfig(BaseSettings):
+    """Spotify settings, read from `SPOTIFY_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="SPOTIFY_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    client_id: str = Field(init=False)
+    client_secret: SecretStr = Field(init=False)
+    scope: str = "user-read-email user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public"
+
+    auth_client_id: str = Field(init=False)
+    refresh_token: SecretStr = Field(init=False)
+
+    session_ttl: PositiveInt = 60 * 60 * 24 * 2
+    user_ttl: PositiveInt = 60 * 60 * 2
+    playlists_ttl: PositiveInt = 90
+    playlist_tracks_ttl: PositiveInt = 60 * 60
+
+    playlist_limit: PositiveInt = 50
+    playlist_tracks_limit: PositiveInt = 100
+    get_saved_tracks_limit: PositiveInt = 50
+    edit_saved_tracks_limit: PositiveInt = 40
+    max_pagination_offset: PositiveInt = 10000
+
+
+class PreviewsConfig(BaseSettings):
+    """Track preview settings, read from `PREVIEWS_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="PREVIEWS_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    hit_ttl: PositiveInt = 60 * 10
+    miss_ttl: PositiveInt = 60 * 60 * 2
+
+
+class QueueConfig(BaseSettings):
+    """Access queue settings, read from `QUEUE_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="QUEUE_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    user_limit: PositiveInt = 5
+    retry_limit: NonNegativeInt = 3
+    poll_interval: PositiveInt = 60 * 5
+    user_ttl: PositiveInt = 60 * 60 * 24
+    verification_ttl: PositiveInt = 60 * 15
+    spotify_users_ttl: PositiveInt = 60 * 5
+
+
+class PostgresConfig(BaseSettings):
+    """Postgres settings, read from `POSTGRES_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="POSTGRES_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    user: str = Field(init=False)
+    password: SecretStr = Field(init=False)
+    host: str = Field(init=False)
+    port: Port = Field(init=False)
+    db: str = Field(init=False)
+
+    @property
+    def url(self) -> PostgresDsn:
+        return PostgresDsn.build(
+            scheme="postgresql+asyncpg",
+            username=self.user,
+            password=self.password.get_secret_value(),
+            host=self.host,
+            port=self.port,
+            path=self.db,
+        )
+
+
+class RedisConfig(BaseSettings):
+    """Redis settings, read from `REDIS_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="REDIS_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    user: str = Field(init=False)
+    password: SecretStr = Field(init=False)
+    host: str = Field(init=False)
+    port: Port = Field(init=False)
+    key: SecretBytes = Field(init=False, min_length=44, max_length=44)
+
+    @property
+    def url(self) -> RedisDsn:
+        return RedisDsn.build(
+            scheme="redis",
+            username=self.user,
+            password=self.password.get_secret_value(),
+            host=self.host,
+            port=self.port,
+        )
+
+
+class TurnstileConfig(BaseSettings):
+    """Cloudflare Turnstile settings, read from `CLOUDFLARE_TURNSTILE_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="CLOUDFLARE_TURNSTILE_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    secret: SecretStr = Field(init=False)
+
+
+class ResendConfig(BaseSettings):
+    """Resend settings, read from `RESEND_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="RESEND_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    api_key: SecretStr = Field(init=False)
+
+
+class Config(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app: AppConfig = Field(default_factory=AppConfig)
+    spotify: SpotifyConfig = Field(default_factory=SpotifyConfig)
+    previews: PreviewsConfig = Field(default_factory=PreviewsConfig)
+    queue: QueueConfig = Field(default_factory=QueueConfig)
+    postgres: PostgresConfig = Field(default_factory=PostgresConfig)
+    redis: RedisConfig = Field(default_factory=RedisConfig)
+    turnstile: TurnstileConfig = Field(default_factory=TurnstileConfig)
+    resend: ResendConfig = Field(default_factory=ResendConfig)

@@ -7,6 +7,7 @@ from typing import NamedTuple, Protocol
 from loguru import logger
 from redis.asyncio import Redis
 
+from src.core.config import QueueConfig
 from src.services.queue import EmailService, QueueRepository
 from src.services.queue.errors import InvalidTokenError, UnknownUserError
 from src.services.queue.lock import DistributedLock
@@ -20,7 +21,6 @@ from src.services.queue.models import (
 )
 from src.services.queue.spotify import SpotifyUserManager, SpotifyUserValidator
 from src.services.queue.spotify.models import SpotifyUser, SpotifyUserCreationRequest
-from src.settings import Settings
 
 
 def utc_now() -> datetime:
@@ -238,9 +238,9 @@ def build_queue_service(
     queue: QueueRepository,
     sessions: SessionTerminator,
     redis: Redis,
-    settings: Settings,
+    config: QueueConfig,
 ) -> QueueService:
-    """Build a QueueService wired to Redis and the real app settings."""
+    """Build a QueueService wired to Redis and its config."""
     return QueueService(
         user_manager=user_manager,
         user_validator=user_validator,
@@ -248,7 +248,7 @@ def build_queue_service(
         queue=queue,
         lock=DistributedLock(redis, timeout=30, blocking_timeout=10),
         sessions=sessions,
-        user_limit=settings.queue_user_limit,
-        retry_limit=settings.queue_retry_limit,
-        user_ttl=settings.ttl_queue_users,
+        user_limit=config.user_limit,
+        retry_limit=config.retry_limit,
+        user_ttl=config.user_ttl,
     )

@@ -45,8 +45,8 @@ class SwipeService:
             User(
                 id=user.id,
                 display_name=user.display_name,
-                spotify_url=user.external_urls.spotify,
-                picture_url=user.images[-1].url if user.images else None,
+                spotify_url=str(user.external_urls.spotify),
+                picture_url=str(user.images[-1].url) if user.images else None,
             )
         )
         await self.db.record_swipe_session(

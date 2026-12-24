@@ -9,6 +9,7 @@ from fastapi_problem.handler import add_exception_handler
 from redis.asyncio import Redis
 
 from src.cache.client import RedisClient
+from src.core.config import Config
 from src.core.database import build_engine, build_sessionmaker
 from src.core.limiter import limiter
 from src.core.oauth import build_spotify_oauth
@@ -28,36 +29,39 @@ from src.services.queue.spotify import (
 )
 from src.services.spotify.cache import build_spotify_cache
 from src.services.turnstile import TurnstileVerifier
-from src.settings import APP_STATE_KEY, load_settings
-from src.state import State
+from src.state import APP_STATE_KEY, State
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    settings = load_settings()
-    db_engine = build_engine(settings)
+    config = Config()
+    db_engine = build_engine(config.postgres)
     db_sessionmaker = build_sessionmaker(db_engine)
-    redis_pool = build_redis_pool(settings)
-    oauth = build_spotify_oauth(settings)
+    redis_pool = build_redis_pool(config.redis)
+    oauth = build_spotify_oauth(config.spotify, config.app)
 
     redis = Redis(connection_pool=redis_pool)
 
     try:
         async with ClientSession() as session:
-            token_provider = build_spotify_token_provider(session, redis, settings)
-            queue_service = build_queue_service(
-                build_spotify_user_manager(session, redis, token_provider, settings),
-                await build_spotify_user_validator(session),
-                build_email_service(redis, settings),
-                build_queue_repository(redis),
-                build_spotify_cache(RedisClient(redis), settings),
-                redis,
-                settings,
+            token_provider = build_spotify_token_provider(
+                session, redis, config.spotify, config.redis
             )
-            queue_worker = build_queue_worker(queue_service, settings)
+            queue_service = build_queue_service(
+                build_spotify_user_manager(
+                    session, redis, token_provider, config.spotify, config.queue
+                ),
+                await build_spotify_user_validator(session),
+                build_email_service(redis, config.queue, config.app, config.resend),
+                build_queue_repository(redis),
+                build_spotify_cache(RedisClient(redis), config.spotify, config.redis),
+                redis,
+                config.queue,
+            )
+            queue_worker = build_queue_worker(queue_service, config.queue)
 
             app.state[APP_STATE_KEY] = State(
-                settings=settings,
+                config=config,
                 session=session,
                 db_engine=db_engine,
                 db_sessionmaker=db_sessionmaker,
@@ -65,11 +69,13 @@ async def lifespan(app: FastAPI):
                 oauth=oauth,
                 queue_service=queue_service,
                 turnstile_verifier=TurnstileVerifier(
-                    session, settings.cloudflare_turnstile_secret
+                    session, config.turnstile.secret.get_secret_value()
                 ),
             )
 
-            await token_provider.seed_token(settings.spotify_refresh_token)
+            await token_provider.seed_token(
+                config.spotify.refresh_token.get_secret_value()
+            )
             queue_worker.start()
             try:
                 yield

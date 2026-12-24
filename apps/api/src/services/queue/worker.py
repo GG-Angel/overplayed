@@ -4,7 +4,7 @@ from typing import Protocol
 
 from loguru import logger
 
-from src.settings import Settings
+from src.core.config import QueueConfig
 
 
 class QueueProcessor(Protocol):
@@ -54,10 +54,10 @@ class QueueWorker:
 
 
 def build_queue_worker(
-    queue_service: QueueProcessor, settings: Settings
+    queue_service: QueueProcessor, config: QueueConfig
 ) -> QueueWorker:
     """Build a QueueWorker for the queue service."""
     return QueueWorker(
         queue_service,
-        poll_interval=settings.queue_poll_interval,
+        poll_interval=config.poll_interval,
     )

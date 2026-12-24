@@ -1,12 +1,13 @@
 import secrets
 from collections.abc import Callable
 from typing import Any, Protocol
+from urllib.parse import urljoin
 
 import resend
 from loguru import logger
 from redis.asyncio import Redis
 
-from src.settings import Settings
+from src.core.config import AppConfig, QueueConfig, ResendConfig
 
 
 class EmailSender(Protocol):
@@ -19,6 +20,9 @@ class EmailSender(Protocol):
 
 class ResendEmailSender:
     """Adapter that sends a templated email through the Resend API."""
+
+    def __init__(self, api_key: str):
+        resend.api_key = api_key
 
     async def send_async(
         self, *, to: str, template_id: str, variables: dict[str, Any]
@@ -137,12 +141,16 @@ class EmailService:
         return email.strip().lower()
 
 
-def build_email_service(redis: Redis, settings: Settings) -> EmailService:
-    """Build an EmailService wired to the real Resend client and app settings."""
+def build_email_service(
+    redis: Redis, queue: QueueConfig, app: AppConfig, resend_config: ResendConfig
+) -> EmailService:
+    """Build an EmailService wired to the real Resend client and config."""
     return EmailService(
         redis=redis,
-        email_sender=ResendEmailSender(),
-        token_ttl_seconds=settings.ttl_email_ott,
-        verification_url_template=f"{settings.app_frontend_url}/api/queue/verifications/{{token}}",
+        email_sender=ResendEmailSender(resend_config.api_key.get_secret_value()),
+        token_ttl_seconds=queue.verification_ttl,
+        verification_url_template=urljoin(
+            str(app.frontend_url), "/api/queue/verifications/{token}"
+        ),
         token_factory=lambda: secrets.token_urlsafe(32),
     )
