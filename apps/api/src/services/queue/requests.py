@@ -141,7 +141,9 @@ class AccessRequestRepository:
 
         async with self._sessions() as session:
             ahead = await session.execute(
-                select(func.count()).select_from(AccessRequestRow).where(is_ahead)
+                select(func.count())
+                .select_from(AccessRequestRow)
+                .where(is_ahead, AccessRequestRow.id != row.id)
             )
         return 1 + ahead.scalar_one()
 

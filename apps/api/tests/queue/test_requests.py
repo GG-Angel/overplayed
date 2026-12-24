@@ -142,6 +142,16 @@ async def test_position_puts_a_later_activating_user_ahead(repo, sessions):
     assert await repo.position(await repo.get("a@x.com")) == 2
 
 
+async def test_position_does_not_count_a_request_claimed_after_it_was_read(
+    repo, sessions
+):
+    await request(repo, "a@x.com", "t1")
+    await repo.verify("t1", now=NOW)
+    row = await repo.get("a@x.com")
+    await set_row(sessions, "a@x.com", status=AccessStatus.ACTIVATING)
+    assert await repo.position(row) == 1
+
+
 async def test_snapshot_reports_slots_line_and_last_day_of_additions(repo, sessions):
     for name in ["active", "queued", "activating", "pending"]:
         await request(repo, f"{name}@x.com", name)
