@@ -24,7 +24,8 @@ import AccessStatusCard from "@/features/session/components/AccessStatusCard";
 import AvailabilityMeter from "@/features/session/components/AvailabilityMeter";
 import { loadFromStorage, saveToStorage, storageKeys } from "@/lib/storage";
 
-const IN_QUEUE_REFETCH_INTERVAL_MS = 10 * 1000;
+const WAITING_REFETCH_INTERVAL_MS = 10 * 1000;
+const WAITING_STATUSES = ["confirmation_pending", "in_queue"];
 
 const accessRequestFormSchema = z.object({
   email: z.email("Enter a valid email").trim(),
@@ -61,7 +62,9 @@ const RequestAccessPage = () => {
   const accessStatus = useGetAccessStatus(checkedEmail || undefined, {
     query: {
       refetchInterval: ({ state }) =>
-        state.data?.status === "in_queue" ? IN_QUEUE_REFETCH_INTERVAL_MS : false,
+        state.data && WAITING_STATUSES.includes(state.data.status)
+          ? WAITING_REFETCH_INTERVAL_MS
+          : false,
     },
   });
 

@@ -69,6 +69,16 @@ const authErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undef
       </p>
     ),
   },
+  rate_limited: {
+    title: "Too many attempts",
+    dismissLabel: "Got it.",
+    children: (
+      <p>
+        You've opened your verification link too many times. Check your status below, or try the
+        link again in an hour.
+      </p>
+    ),
+  },
   verification_failed: {
     title: "Something went wrong on our end",
     dismissLabel: "Got it.",

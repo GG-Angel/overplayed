@@ -12,6 +12,8 @@ from src.database.schemas import AccessRequestRow, AccessStatus
 from src.services.queue.errors import InvalidTokenError, UnknownUserError
 from src.services.queue.models import (
     ActiveUserStatus,
+    ConfirmationFailedStatus,
+    EndedUserStatus,
     PendingUserStatus,
     QueuedUserStatus,
     QueueOverview,
@@ -79,7 +81,7 @@ class QueueService:
         return email
 
     async def get_user_status(self, email: str) -> QueueUserStatus | None:
-        """Get the status of a user, or None if they have no live request."""
+        """Get the status of a user, or None if they never requested access."""
         request = await self._requests.get_by_email(email)
         if request is None:
             return None
@@ -87,12 +89,16 @@ class QueueService:
         match request.status:
             case AccessStatus.PENDING if not self._is_link_expired(request):
                 return PendingUserStatus()
+            case AccessStatus.PENDING | AccessStatus.FAILED:
+                return ConfirmationFailedStatus()
             case AccessStatus.QUEUED | AccessStatus.ACTIVATING:
                 return await self._get_queued_status(request)
             case AccessStatus.ACTIVE if request.activated_at is not None:
                 return ActiveUserStatus(
                     end_time=request.activated_at + self._access_duration
                 )
+            case AccessStatus.EXPIRED:
+                return EndedUserStatus()
             case _:
                 return None
 
@@ -122,10 +128,11 @@ class QueueService:
         now = self._now_factory()
         position = await self._requests.get_position_in_line(request)
         snapshot = await self._requests.get_snapshot(now=now)
+        start_time = self._estimate_start_time(snapshot, position, now=now)
 
         return QueuedUserStatus(
             position=position,
-            start_time=self._estimate_start_time(snapshot, position, now=now),
+            start_time=start_time if start_time > now else None,
         )
 
     def _is_link_expired(self, request: AccessRequestRow) -> bool:

@@ -1345,18 +1345,26 @@
                       "$ref": "#/components/schemas/ConfirmationPendingResponse"
                     },
                     {
-                      "$ref": "#/components/schemas/ActiveUserStatusResponse"
+                      "$ref": "#/components/schemas/ConfirmationFailedResponse"
                     },
                     {
                       "$ref": "#/components/schemas/QueuedUserStatusResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActiveUserStatusResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccessEndedResponse"
                     }
                   ],
                   "discriminator": {
                     "propertyName": "status",
                     "mapping": {
                       "confirmation_pending": "#/components/schemas/ConfirmationPendingResponse",
+                      "confirmation_failed": "#/components/schemas/ConfirmationFailedResponse",
+                      "in_queue": "#/components/schemas/QueuedUserStatusResponse",
                       "active": "#/components/schemas/ActiveUserStatusResponse",
-                      "in_queue": "#/components/schemas/QueuedUserStatusResponse"
+                      "access_ended": "#/components/schemas/AccessEndedResponse"
                     }
                   },
                   "title": "Response Get Access Status"
@@ -1697,6 +1705,27 @@
   },
   "components": {
     "schemas": {
+      "AccessEndedResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "access_ended",
+            "title": "Status",
+            "default": "access_ended"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "email"
+        ],
+        "title": "AccessEndedResponse"
+      },
       "AccessRequest": {
         "properties": {
           "email": {
@@ -1828,6 +1857,27 @@
           "external_urls"
         ],
         "title": "ArtistResponse"
+      },
+      "ConfirmationFailedResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "confirmation_failed",
+            "title": "Status",
+            "default": "confirmation_failed"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "email"
+        ],
+        "title": "ConfirmationFailedResponse"
       },
       "ConfirmationPendingResponse": {
         "properties": {
@@ -2276,8 +2326,15 @@
             "title": "Position In Queue"
           },
           "estimated_start_time": {
-            "type": "string",
-            "format": "date-time",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Estimated Start Time"
           }
         },

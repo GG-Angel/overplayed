@@ -16,6 +16,10 @@ const describeAccess = (
       return `#${access.position_in_queue} in line`;
     case "confirmation_pending":
       return "Awaiting confirmation";
+    case "confirmation_failed":
+      return "Confirmation failed";
+    case "access_ended":
+      return "Access expired";
   }
 };
 

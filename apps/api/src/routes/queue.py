@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import RedirectResponse
 from loguru import logger
 from pydantic import EmailStr
+from slowapi.errors import RateLimitExceeded
 
 from src.core.config import AppConfig
 from src.core.limiter import limiter
@@ -15,8 +16,10 @@ from src.core.problems import (
     eh,
 )
 from src.routes.schemas import (
+    AccessEndedResponse,
     AccessStatusResponse,
     ActiveUserStatusResponse,
+    ConfirmationFailedResponse,
     ConfirmationPendingResponse,
     QueuedUserStatusResponse,
     QueueOverviewResponse,
@@ -73,7 +76,10 @@ async def get_access_status(
         403: eh.generate_swagger_response(TurnstileFailedError),
     },
 )
-@limiter.limit("5/hour")
+@limiter.limit(
+    "5/hour",
+    error_message="You've sent too many requests. Please try again in an hour.",
+)
 async def request_access(
     request: Request,
     access_request: AccessRequest,
@@ -96,7 +102,6 @@ async def request_access(
     status_code=status.HTTP_307_TEMPORARY_REDIRECT,
     response_description="Redirect to the access page.",
 )
-@limiter.limit("5/hour")
 async def verify_email(
     request: Request,
     token: str,
@@ -105,7 +110,9 @@ async def verify_email(
 ) -> RedirectResponse:
     """Verify a one-time token and enqueue the user if valid."""
     try:
-        email = await queue_service.verify_access(token)
+        email = await _verify_token(request, token, queue_service)
+    except RateLimitExceeded:
+        return _redirect_to_access_page(app_config, error="rate_limited")
     except InvalidTokenError as e:
         logger.info(f"Rejected verification token: {e}")
         return _redirect_to_access_page(app_config, error="invalid_token")
@@ -114,6 +121,13 @@ async def verify_email(
         return _redirect_to_access_page(app_config, error="verification_failed")
 
     return _redirect_to_access_page(app_config, email=email)
+
+
+@limiter.limit("5/hour")
+async def _verify_token(
+    request: Request, token: str, queue_service: QueueService
+) -> str:
+    return await queue_service.verify_access(token)
 
 
 def _build_status_response(
@@ -132,6 +146,10 @@ def _build_status_response(
             )
         case "confirmation_pending":
             return ConfirmationPendingResponse(email=email)
+        case "confirmation_failed":
+            return ConfirmationFailedResponse(email=email)
+        case "access_ended":
+            return AccessEndedResponse(email=email)
 
 
 def _redirect_to_access_page(

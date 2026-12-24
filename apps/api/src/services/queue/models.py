@@ -15,10 +15,16 @@ class PendingUserStatus(BaseModel):
     status: Literal["confirmation_pending"] = "confirmation_pending"
 
 
+class ConfirmationFailedStatus(BaseModel):
+    """The verification link expired or its email could not be sent."""
+
+    status: Literal["confirmation_failed"] = "confirmation_failed"
+
+
 class QueuedUserStatus(BaseModel):
     status: Literal["in_queue"] = "in_queue"
     position: PositiveInt
-    start_time: datetime
+    start_time: datetime | None
 
 
 class ActiveUserStatus(BaseModel):
@@ -26,7 +32,17 @@ class ActiveUserStatus(BaseModel):
     end_time: datetime
 
 
-QueueUserStatus = QueuedUserStatus | ActiveUserStatus | PendingUserStatus
+class EndedUserStatus(BaseModel):
+    status: Literal["access_ended"] = "access_ended"
+
+
+QueueUserStatus = (
+    PendingUserStatus
+    | ConfirmationFailedStatus
+    | QueuedUserStatus
+    | ActiveUserStatus
+    | EndedUserStatus
+)
 
 
 class QueueOverview(BaseModel):

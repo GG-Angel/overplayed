@@ -98,14 +98,20 @@ async def test_status_follows_the_user_through_the_queue(env):
     assert (await env.get_status("a@x.com")).end_time == NOW + timedelta(hours=24)
 
 
-@pytest.mark.parametrize("status", [AccessStatus.EXPIRED, AccessStatus.FAILED])
-async def test_finished_requests_report_no_status(env, status):
+@pytest.mark.parametrize(
+    ("status", "reported_status"),
+    [
+        (AccessStatus.EXPIRED, "access_ended"),
+        (AccessStatus.FAILED, "confirmation_failed"),
+    ],
+)
+async def test_finished_requests_report_how_they_ended(env, status, reported_status):
     await env.service.request_access("a@x.com")
     await env.update_request("a@x.com", status=status)
-    assert await env.get_status("a@x.com") is None
+    assert (await env.get_status("a@x.com")).status == reported_status
 
 
-async def test_status_is_none_after_the_link_expires(env):
+async def test_confirmation_fails_once_the_link_expires(env):
     await env.service.request_access("a@x.com")
     await env.update_request("a@x.com", token_expires_at=NOW + timedelta(seconds=1))
 
@@ -113,7 +119,7 @@ async def test_status_is_none_after_the_link_expires(env):
 
     await env.update_request("a@x.com", token_expires_at=NOW)
 
-    assert await env.get_status("a@x.com") is None
+    assert (await env.get_status("a@x.com")).status == "confirmation_failed"
 
 
 async def test_unknown_spotify_user_is_not_saved(env):
@@ -195,7 +201,7 @@ async def test_estimate_counts_the_users_ahead_as_additions(env):
     await queue_user(env.repo, "b@x.com", NOW - timedelta(minutes=1))
     service = env.build_service(daily_add_limit=1)
 
-    assert (await service.get_user_status("a@x.com")).start_time == NOW
+    assert (await service.get_user_status("a@x.com")).start_time is None
     assert (await service.get_user_status("b@x.com")).start_time == NOW + timedelta(
         hours=24
     )

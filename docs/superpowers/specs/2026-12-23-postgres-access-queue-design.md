@@ -209,6 +209,6 @@ Module layout, backoff timings, HTTP timeout values and index choices.
 
 ## Decisions made without asking
 
-- Users may see "in queue" for a few seconds after clicking the link, because the API no longer activates them directly. The access page refreshes itself while they are in the queue.
+- Users may see "in queue" for a few seconds after clicking the link, because the API no longer activates them directly. The access page refreshes itself while they are in the queue or have yet to confirm.
 - Users added by hand in Spotify's dashboard are evicted after 24 hours, as they are today.
 - Session lookups by email are lowercased, so eviction finds a user's sessions regardless of case.
