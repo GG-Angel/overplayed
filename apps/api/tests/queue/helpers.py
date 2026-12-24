@@ -1,3 +1,5 @@
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -55,6 +57,43 @@ async def set_row(
 async def all_jobs(sessions: async_sessionmaker[AsyncSession]) -> list[EmailJobRow]:
     async with sessions() as session:
         return list(await session.scalars(select(EmailJobRow).order_by(EmailJobRow.id)))
+
+
+@dataclass(frozen=True)
+class SentEmail:
+    to: str
+    template_id: str
+    variables: dict[str, str]
+    idempotency_key: str
+
+
+class RecordingSender:
+    """Email sender that records every attempt and fails when told to."""
+
+    def __init__(self):
+        self.calls: list[SentEmail] = []
+        self.delivered: list[SentEmail] = []
+        self.error: BaseException | None = None
+        self.failing: set[str] = set()
+        self.during_send: Callable[[], Awaitable[None]] | None = None
+
+    async def send_async(
+        self,
+        *,
+        to: str,
+        template_id: str,
+        variables: dict[str, str],
+        idempotency_key: str,
+    ) -> None:
+        email = SentEmail(to, template_id, variables, idempotency_key)
+        self.calls.append(email)
+        if self.during_send is not None:
+            await self.during_send()
+        if self.error is not None:
+            raise self.error
+        if to in self.failing:
+            raise RuntimeError(f"Cannot deliver to {to}")
+        self.delivered.append(email)
 
 
 class FakeSpotify:
