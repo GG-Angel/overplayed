@@ -11,11 +11,6 @@ _LEASE_KEY = 0x6F766572706C6179
 _HEALTH_CHECK_INTERVAL = 10.0
 _RESPONSE_TIMEOUT = 5.0
 _RETRY_INTERVAL = 1.0
-_TCP_KEEPALIVES = {
-    "tcp_keepalives_idle": "30",
-    "tcp_keepalives_interval": "10",
-    "tcp_keepalives_count": "3",
-}
 
 
 class WorkerLeaseLostError(Exception):
@@ -46,7 +41,6 @@ async def hold_worker_lease(
         user=config.user,
         password=config.password.get_secret_value(),
         database=config.db,
-        server_settings=_TCP_KEEPALIVES,
     )
     connection.add_termination_listener(report_lost)
     try:

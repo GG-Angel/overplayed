@@ -220,28 +220,6 @@ async def test_unresponsive_standby_ends_with_an_error(postgres_config, sessions
         assert isinstance(standby.exception(), TimeoutError)
 
 
-async def test_lease_connection_uses_tcp_keepalives(postgres_config, monkeypatch):
-    connections = []
-    connect = asyncpg.connect
-
-    async def recording_connect(**options):
-        connections.append(await connect(**options))
-        return connections[-1]
-
-    monkeypatch.setattr(asyncpg, "connect", recording_connect)
-    async with hold_worker_lease(postgres_config, {}):
-        [connection] = connections
-        settings = await connection.fetch(
-            "SELECT name, setting FROM pg_settings WHERE name LIKE 'tcp_keepalives_%'"
-        )
-
-    assert dict(settings) == {
-        "tcp_keepalives_idle": "30",
-        "tcp_keepalives_interval": "10",
-        "tcp_keepalives_count": "3",
-    }
-
-
 async def test_killed_connection_reports_the_lease_lost(postgres_config, sessions):
     async with hold_worker_lease(postgres_config, {}) as lost:
         await kill_lease_connection(sessions)
