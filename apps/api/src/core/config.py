@@ -79,6 +79,7 @@ class QueueConfig(BaseSettings):
     )
 
     user_limit: PositiveInt = 5
+    daily_add_limit: PositiveInt = 5
     retry_limit: NonNegativeInt = 3
     poll_interval: PositiveInt = 60 * 5
     user_ttl: PositiveInt = 60 * 60 * 24
