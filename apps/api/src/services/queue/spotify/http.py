@@ -5,6 +5,8 @@ from typing import Any, Protocol
 class SpotifyHttpResponse(Protocol):
     """Response data used by the Spotify services."""
 
+    status: int
+
     async def json(self) -> Any: ...
 
     async def text(self) -> str: ...

@@ -14,6 +14,18 @@ class SpotifyUserManagementError(SpotifyError):
     """Raised when a error occurs in the Spotify user management process."""
 
 
+class SpotifyUnavailableError(SpotifyUserManagementError):
+    """Raised when Spotify refused a change for a reason unrelated to the user."""
+
+
+class SpotifyUnrecognizedError(SpotifyUserManagementError):
+    """Raised when Spotify refused a change with a client error we do not know."""
+
+
+class SpotifyOutcomeUnknownError(SpotifyUserManagementError):
+    """Raised when a change may or may not have been applied by Spotify."""
+
+
 class QueueError(Exception):
     """Raised when a error occurs in the queue process."""
 

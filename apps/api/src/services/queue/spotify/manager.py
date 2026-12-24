@@ -1,5 +1,3 @@
-from typing import Protocol
-
 from loguru import logger
 from redis.asyncio import Redis
 
@@ -11,12 +9,7 @@ from src.services.queue.spotify.models import (
     SpotifyUserCreationRequest,
     SpotifyUsersResponse,
 )
-
-
-class SpotifyAccessTokenProvider(Protocol):
-    """Structural interface for a Spotify access token provider."""
-
-    async def get_token(self) -> str: ...
+from src.services.queue.spotify.users import SpotifyAccessTokenProvider
 
 
 class SpotifyUserManager:
