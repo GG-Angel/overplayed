@@ -15,7 +15,6 @@ A user's progress through the access queue is currently spread across Redis keys
 
 ## Non-goals
 
-- Making the Spotify refresh token crash-safe. This is the next change.
 - Moving rate limits to Redis. This is required before running more than one API instance (see Scaling).
 - Migrating existing Redis queue data or keeping old behavior.
 
@@ -84,6 +83,12 @@ Verifying an email issues `NOTIFY` in the same transaction, so the worker only h
 ### `user_additions`
 
 One row (`email`, `added_at`) for every user added to Spotify, saved when a request becomes `active`. It tracks Spotify's daily limit on additions. It is separate because `access_requests` rows are reused.
+
+### `spotify_credentials`
+
+One row holding the latest Spotify refresh token, encrypted with `REDIS_KEY`. Until the first renewal the row is missing and the worker uses `SPOTIFY_REFRESH_TOKEN`. After that the row wins, so to switch to a new token, set the variable, delete the row and restart the worker.
+
+The access token is kept in the worker's memory and renewed after a restart. A crash after Spotify issues a new refresh token but before it is saved can still lose it. That is rare and accepted; the fix is to log in to Spotify again.
 
 ## Status changes
 

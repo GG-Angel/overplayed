@@ -6,10 +6,6 @@ class SpotifyValidationError(SpotifyError):
     """Raised when a error occurs in the Spotify user validation process."""
 
 
-class SpotifyTokenError(SpotifyError):
-    """Raised when a error occurs in the Spotify token process."""
-
-
 class SpotifyUserManagementError(SpotifyError):
     """Raised when a error occurs in the Spotify user management process."""
 

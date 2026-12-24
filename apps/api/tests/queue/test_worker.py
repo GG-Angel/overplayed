@@ -90,10 +90,6 @@ async def has_no_standby(sessions: async_sessionmaker[AsyncSession]) -> bool:
     return await get_standbys(sessions) == []
 
 
-async def do_nothing() -> None:
-    pass
-
-
 async def idle() -> float:
     return 300.0
 
@@ -218,9 +214,7 @@ async def test_link_clicked_while_worker_is_down(postgres_config, sessions, repo
     async def is_active():
         return (await repo.get("a@x.com")).status == AccessStatus.ACTIVE
 
-    async with running(
-        run_worker(postgres_config, processor, dispatcher, on_leader=do_nothing)
-    ):
+    async with running(run_worker(postgres_config, processor, dispatcher)):
         await eventually(is_active)
 
 
@@ -267,7 +261,7 @@ async def test_loops_do_not_wait_for_each_other(postgres_config, repo, blocked):
     work = FakeWork(run_cycle=step, send_due=step)
     setattr(work, blocked, block)
 
-    async with running(run_worker(postgres_config, work, work, on_leader=do_nothing)):
+    async with running(run_worker(postgres_config, work, work)):
         await eventually(lambda: len(calls) == 1)
         await queue_user(repo, "a@x.com", NOW)
         await eventually(lambda: len(calls) == 2)
@@ -293,7 +287,7 @@ async def test_standby_takes_over_after_a_lost_lease(postgres_config, sessions):
 
     def start(worker):
         work = build_work(worker)
-        return running(run_worker(postgres_config, work, work, on_leader=do_nothing))
+        return running(run_worker(postgres_config, work, work))
 
     async with start("first") as first:
         await eventually(lambda: len(started) == 2)
@@ -312,46 +306,11 @@ async def test_standby_takes_over_after_a_lost_lease(postgres_config, sessions):
             )
 
 
-async def test_lease_lost_while_preparing_to_lead(postgres_config, sessions):
-    async def on_leader():
-        await kill_lease_connection(sessions)
-        await block()
-
-    work = FakeWork()
-    with pytest.raises(WorkerLeaseLostError):
-        async with asyncio.timeout(5):
-            await run_worker(postgres_config, work, work, on_leader=on_leader)
-
-
-async def test_failure_while_preparing_to_lead_ends_the_worker(
-    postgres_config, sessions
-):
-    calls = []
-
-    async def step():
-        calls.append(None)
-        return 300.0
-
-    async def on_leader():
-        raise RuntimeError("no refresh token")
-
-    work = FakeWork(run_cycle=step, send_due=step)
-    with pytest.raises(RuntimeError, match="no refresh token"):
-        await run_worker(postgres_config, work, work, on_leader=on_leader)
-
-    assert calls == []
-    await eventually(lambda: lease_is_free(sessions))
-
-
 async def test_waiting_standby_stops_on_sigterm(postgres_config, sessions):
     work = FakeWork()
     async with (
         hold_worker_lease(postgres_config, {}),
-        running(
-            run_until_stopped(
-                run_worker(postgres_config, work, work, on_leader=do_nothing)
-            )
-        ) as standby,
+        running(run_until_stopped(run_worker(postgres_config, work, work))) as standby,
     ):
         await eventually(lambda: standby_is_waiting(sessions))
         signal.raise_signal(signal.SIGTERM)

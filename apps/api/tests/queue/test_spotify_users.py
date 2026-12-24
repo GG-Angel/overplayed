@@ -9,7 +9,6 @@ from aiohttp.test_utils import TestServer
 
 from src.services.queue.errors import (
     SpotifyOutcomeUnknownError,
-    SpotifyTokenError,
     SpotifyUnavailableError,
     SpotifyUnrecognizedError,
     SpotifyUserManagementError,
@@ -167,7 +166,7 @@ async def test_add_user_unreadable_success_is_unknown(
         await client.add_user("a@x.com")
 
 
-@pytest.mark.parametrize("failure", [SpotifyTokenError("no token"), RuntimeError()])
+@pytest.mark.parametrize("failure", [RuntimeError("no token"), TimeoutError()])
 async def test_add_user_without_token_is_unavailable(spotify_server, failure):
     client = spotify_server(tokens=FakeTokens(failure))
     with pytest.raises(SpotifyUnavailableError):
@@ -254,8 +253,8 @@ async def test_remove_failures_raise(spotify_server, status):
     ],
 )
 async def test_token_failure_raises_for_list_and_remove(spotify_server, call):
-    client = spotify_server(tokens=FakeTokens(SpotifyTokenError("no token")))
-    with pytest.raises(SpotifyTokenError):
+    client = spotify_server(tokens=FakeTokens(RuntimeError("no token")))
+    with pytest.raises(RuntimeError, match="no token"):
         await call(client)
     assert spotify_server.requests == []
 

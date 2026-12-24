@@ -59,7 +59,10 @@ async def sessions(
     engine = create_async_engine(str(postgres_config.url), poolclass=NullPool)
     async with engine.begin() as connection:
         await connection.execute(
-            text("TRUNCATE access_requests, email_jobs, user_additions CASCADE")
+            text(
+                "TRUNCATE access_requests, email_jobs, user_additions, "
+                "spotify_credentials CASCADE"
+            )
         )
     yield build_sessionmaker(engine)
     await engine.dispose()

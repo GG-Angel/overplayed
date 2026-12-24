@@ -67,8 +67,6 @@ async def run_worker(
     config: PostgresConfig,
     processor: QueueCycleRunner,
     dispatcher: DueEmailSender,
-    *,
-    on_leader: Callable[[], Awaitable[None]],
 ) -> None:
     """Wait to become the only worker, then run both loops until the lease is lost."""
     queue_wake = asyncio.Event()
@@ -78,7 +76,6 @@ async def run_worker(
     logger.info("Waiting for the worker lease.")
     async with hold_worker_lease(config, listeners) as lease_lost:
         logger.info("Took the worker lease.")
-        await _run_while_leased(lease_lost, on_leader())
         await _run_while_leased(
             lease_lost,
             run_repeatedly(processor.run_cycle, queue_wake, error_delay=_ERROR_DELAY),
@@ -135,7 +132,7 @@ async def _run_configured_worker(config: Config) -> None:
     try:
         async with ClientSession(timeout=ClientTimeout(total=_HTTP_TIMEOUT)) as http:
             token_provider = build_spotify_token_provider(
-                http, redis, config.spotify, config.redis
+                http, db_sessionmaker, config.spotify, config.redis
             )
             await run_worker(
                 config.postgres,
@@ -148,9 +145,6 @@ async def _run_configured_worker(config: Config) -> None:
                     config.queue,
                 ),
                 _build_dispatcher(db_sessionmaker, config.queue, config.resend),
-                on_leader=lambda: token_provider.seed_token(
-                    config.spotify.refresh_token.get_secret_value()
-                ),
             )
     finally:
         await redis.aclose()

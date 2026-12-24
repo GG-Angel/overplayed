@@ -8,6 +8,7 @@ from sqlalchemy import (
     Index,
     PrimaryKeyConstraint,
     String,
+    Text,
     UniqueConstraint,
     func,
     text,
@@ -146,3 +147,11 @@ class EmailJobRow(Base):
     attempts: Mapped[int] = mapped_column(default=0, server_default=text("0"))
     next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SpotifyCredentialRow(Base):
+    __tablename__ = "spotify_credentials"
+    __table_args__ = (PrimaryKeyConstraint("id", name="pk_spotify_credentials"),)
+
+    id: Mapped[int] = mapped_column(autoincrement=False)
+    refresh_token: Mapped[str] = mapped_column(Text)
