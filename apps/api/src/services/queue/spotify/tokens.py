@@ -4,9 +4,10 @@ from datetime import UTC, datetime, timedelta
 from aiohttp import ClientSession
 from cryptography.fernet import Fernet
 from loguru import logger
+from pydantic import SecretBytes
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src.core.config import RedisConfig, SpotifyConfig
+from src.core.config import SpotifyConfig
 from src.database.schemas import SpotifyCredentialRow
 from src.services.queue.spotify.models import SpotifyTokenResponse
 
@@ -95,13 +96,13 @@ def build_spotify_token_provider(
     http_session: ClientSession,
     db_sessionmaker: async_sessionmaker[AsyncSession],
     spotify_config: SpotifyConfig,
-    redis_config: RedisConfig,
+    encryption_key: SecretBytes,
 ) -> SpotifyTokenProvider:
     """Build a SpotifyTokenProvider wired to real encryption and config."""
     return SpotifyTokenProvider(
         http_session,
         db_sessionmaker,
-        cipher=Fernet(redis_config.key.get_secret_value()),
+        cipher=Fernet(encryption_key.get_secret_value()),
         auth_client_id=spotify_config.auth_client_id,
         initial_refresh_token=spotify_config.refresh_token.get_secret_value(),
         now_factory=lambda: datetime.now(UTC),

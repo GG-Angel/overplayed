@@ -17,7 +17,7 @@ os.environ.update(
         "REDIS_PASSWORD": "redis",
         "REDIS_HOST": "localhost",
         "REDIS_PORT": "6379",
-        "REDIS_KEY": "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=",
+        "ENCRYPTION_KEY": "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=",
         "CLOUDFLARE_TURNSTILE_SECRET": "turnstile-secret",
         "RESEND_API_KEY": "resend-api-key",
     }

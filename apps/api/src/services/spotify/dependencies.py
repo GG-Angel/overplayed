@@ -4,10 +4,11 @@ from typing import Annotated, Any, cast
 
 from fastapi import Depends, Path, Security
 from fastapi.security import APIKeyCookie
+from pydantic import SecretBytes
 from spotipy import Spotify, SpotifyOAuth
 
 from src.cache.client import RedisClient, get_redis_client
-from src.core.config import RedisConfig, SpotifyConfig
+from src.core.config import SpotifyConfig
 from src.core.problems import SessionExpiredError
 from src.services.spotify.cache import SpotifyCache, build_spotify_cache
 from src.services.spotify.client import SpotifyClient
@@ -22,8 +23,8 @@ from src.services.spotify.service import SpotifyService
 from src.services.spotify.utils import build_session_info
 from src.state import (
     State,
+    get_encryption_key,
     get_oauth,
-    get_redis_config,
     get_spotify_config,
     get_state,
 )
@@ -47,9 +48,9 @@ def get_session_id(session_id: Annotated[str | None, Security(session_cookie)]) 
 def get_spotify_cache(
     redis: Annotated[RedisClient, Depends(get_redis_client)],
     spotify: Annotated[SpotifyConfig, Depends(get_spotify_config)],
-    redis_config: Annotated[RedisConfig, Depends(get_redis_config)],
+    encryption_key: Annotated[SecretBytes, Depends(get_encryption_key)],
 ) -> SpotifyCache:
-    return build_spotify_cache(redis, spotify, redis_config)
+    return build_spotify_cache(redis, spotify, encryption_key)
 
 
 async def get_spotify_service(

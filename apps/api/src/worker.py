@@ -132,7 +132,7 @@ async def _run_configured_worker(config: Config) -> None:
     try:
         async with ClientSession(timeout=ClientTimeout(total=_HTTP_TIMEOUT)) as http:
             token_provider = build_spotify_token_provider(
-                http, db_sessionmaker, config.spotify, config.redis
+                http, db_sessionmaker, config.spotify, config.encryption_key
             )
             await run_worker(
                 config.postgres,
@@ -140,7 +140,7 @@ async def _run_configured_worker(config: Config) -> None:
                     db_sessionmaker,
                     build_spotify_user_client(http, token_provider, config.spotify),
                     build_spotify_cache(
-                        RedisClient(redis), config.spotify, config.redis
+                        RedisClient(redis), config.spotify, config.encryption_key
                     ),
                     config.queue,
                 ),

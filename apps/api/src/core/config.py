@@ -124,7 +124,6 @@ class RedisConfig(BaseSettings):
     password: SecretStr = Field(init=False)
     host: str = Field(init=False)
     port: Port = Field(init=False)
-    key: SecretBytes = Field(init=False, min_length=44, max_length=44)
 
     @property
     def url(self) -> RedisDsn:
@@ -163,6 +162,8 @@ class ResendConfig(BaseSettings):
 
 class Config(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    encryption_key: SecretBytes = Field(init=False, min_length=44, max_length=44)
 
     app: AppConfig = Field(default_factory=AppConfig)
     spotify: SpotifyConfig = Field(default_factory=SpotifyConfig)
