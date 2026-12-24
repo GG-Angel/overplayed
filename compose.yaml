@@ -30,6 +30,7 @@ services:
   worker:
     image: ghcr.io/gg-angel/overplayed-api:latest
     platform: linux/amd64
+    container_name: overplayed-worker
     command: [".venv/bin/python", "-m", "src.worker"]
     env_file: .env
     restart: unless-stopped

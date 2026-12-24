@@ -6,16 +6,14 @@ from contextlib import asynccontextmanager
 from datetime import timedelta
 from typing import Any
 
-import asyncpg
 import pytest
-from sqlalchemy import Row, text
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src import worker as worker_module
-from src.core.config import PostgresConfig
 from src.database.schemas import AccessStatus
 from src.services.queue.dispatcher import EmailDispatcher
-from src.services.queue.lease import WorkerLeaseLostError, hold_worker_lease
+from src.services.queue.notifications import listen_for_notifications
 from src.services.queue.processor import QueueProcessor
 from src.services.queue.requests import QUEUE_CHANNEL
 from src.worker import run_repeatedly, run_until_stopped, run_worker
@@ -45,50 +43,15 @@ async def running[T](
         await asyncio.gather(task, return_exceptions=True)
 
 
-async def kill_lease_connection(sessions: async_sessionmaker[AsyncSession]) -> None:
+async def kill_listening_connection(sessions: async_sessionmaker[AsyncSession]) -> None:
     async with sessions() as session:
         killed = await session.scalars(
             text(
-                "SELECT pg_terminate_backend(pid) FROM pg_locks"
-                " WHERE locktype = 'advisory' AND granted"
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity"
+                " WHERE query LIKE 'LISTEN %'"
             )
         )
         assert list(killed) == [True]
-
-
-async def lease_is_free(sessions: async_sessionmaker[AsyncSession]) -> bool:
-    async with sessions() as session:
-        locks = await session.execute(
-            text(
-                "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND granted"
-            )
-        )
-        return locks.scalar_one() == 0
-
-
-async def get_standbys(sessions: async_sessionmaker[AsyncSession]) -> list[Row]:
-    async with sessions() as session:
-        standbys = await session.execute(
-            text(
-                "SELECT pid, state, backend_xmin FROM pg_stat_activity"
-                " WHERE query LIKE '%advisory_lock%' AND pid != pg_backend_pid()"
-                " AND pid NOT IN (SELECT pid FROM pg_locks"
-                " WHERE locktype = 'advisory' AND granted)"
-            )
-        )
-        return list(standbys)
-
-
-async def standby_is_waiting(sessions: async_sessionmaker[AsyncSession]) -> bool:
-    return len(await get_standbys(sessions)) == 1
-
-
-async def has_no_standby(sessions: async_sessionmaker[AsyncSession]) -> bool:
-    return await get_standbys(sessions) == []
-
-
-async def idle() -> float:
-    return 300.0
 
 
 async def block() -> float:
@@ -96,85 +59,14 @@ async def block() -> float:
     return 300.0
 
 
-async def wait_for_lease(config: PostgresConfig) -> None:
-    async with hold_worker_lease(config, {}):
-        pass
-
-
 class NoSessions:
     async def end_all_sessions(self, email: str) -> None:
         pass
 
 
-async def test_only_one_worker_holds_the_lease(postgres_config):
-    order = []
-    release = asyncio.Event()
-
-    async def worker(name):
-        async with hold_worker_lease(postgres_config, {}):
-            order.append(name)
-            await release.wait()
-
-    first = asyncio.create_task(worker("first"))
-    await eventually(lambda: order == ["first"])
-    second = asyncio.create_task(worker("second"))
-    await asyncio.sleep(0.3)
-    assert order == ["first"]
-    release.set()
-    await asyncio.gather(first, second)
-    assert order == ["first", "second"]
-
-
-async def test_waiting_standby_holds_no_snapshot(postgres_config, sessions):
-    async def standby_is_idle():
-        return [
-            (row.state, row.backend_xmin) for row in await get_standbys(sessions)
-        ] == [("idle", None)]
-
-    async with (
-        hold_worker_lease(postgres_config, {}),
-        running(wait_for_lease(postgres_config)),
-    ):
-        await eventually(standby_is_idle)
-
-
-async def test_killed_standby_ends_with_an_error(postgres_config, sessions):
-    async with (
-        hold_worker_lease(postgres_config, {}),
-        running(wait_for_lease(postgres_config)) as standby,
-    ):
-        await eventually(lambda: standby_is_waiting(sessions))
-        [row] = await get_standbys(sessions)
-        async with sessions() as session:
-            await session.execute(
-                text("SELECT pg_terminate_backend(:pid)"), {"pid": row.pid}
-            )
-        await asyncio.wait([standby], timeout=5)
-        assert standby.done()
-        assert isinstance(
-            standby.exception(), (asyncpg.PostgresError, asyncpg.InterfaceError)
-        )
-
-
-async def test_killed_connection_reports_the_lease_lost(postgres_config, sessions):
-    async with hold_worker_lease(postgres_config, {}) as lost:
-        await kill_lease_connection(sessions)
-        await asyncio.wait_for(lost.wait(), timeout=5)
-
-
-async def test_releasing_the_lease_is_not_reported_as_losing_it(
-    postgres_config, sessions
-):
-    async with hold_worker_lease(postgres_config, {}) as lost:
-        pass
-
-    await eventually(lambda: lease_is_free(sessions))
-    assert not lost.is_set()
-
-
 async def test_clicking_a_link_wakes_the_worker(postgres_config, repo):
     woken = asyncio.Event()
-    async with hold_worker_lease(postgres_config, {QUEUE_CHANNEL: woken.set}):
+    async with listen_for_notifications(postgres_config, {QUEUE_CHANNEL: woken.set}):
         await queue_user(repo, "a@x.com", NOW)
         await asyncio.wait_for(woken.wait(), timeout=5)
 
@@ -258,53 +150,41 @@ async def test_loops_do_not_wait_for_each_other(postgres_config, repo, blocked):
         await eventually(lambda: len(calls) == 2)
 
 
-async def test_standby_takes_over_after_a_lost_lease(postgres_config, sessions):
+async def test_lost_connection_stops_both_loops(postgres_config, sessions):
     started = []
     stopped = []
 
-    def build_step(worker, name):
+    def build_step(name):
         async def step():
-            started.append((worker, name))
+            started.append(name)
             try:
                 return await block()
             finally:
                 await asyncio.sleep(0.05)
-                stopped.append((worker, name))
+                stopped.append(name)
 
         return step
 
-    def start(worker):
-        return running(
-            run_worker(
-                postgres_config,
-                build_step(worker, "queue"),
-                build_step(worker, "emails"),
-            )
-        )
-
-    async with start("first") as first:
+    async with running(
+        run_worker(postgres_config, build_step("queue"), build_step("emails"))
+    ) as worker:
         await eventually(lambda: len(started) == 2)
-        async with start("second"):
-            await eventually(lambda: standby_is_waiting(sessions))
-            assert len(started) == 2
-
-            await kill_lease_connection(sessions)
-            with pytest.raises(WorkerLeaseLostError):
-                await asyncio.wait_for(first, timeout=5)
-            assert sorted(stopped) == [("first", "emails"), ("first", "queue")]
-            await eventually(
-                lambda: (
-                    sorted(started[2:]) == [("second", "emails"), ("second", "queue")]
-                )
-            )
+        await kill_listening_connection(sessions)
+        with pytest.raises(ConnectionError):
+            await asyncio.wait_for(worker, timeout=5)
+        assert sorted(stopped) == ["emails", "queue"]
 
 
-async def test_waiting_standby_stops_on_sigterm(postgres_config, sessions):
-    async with (
-        hold_worker_lease(postgres_config, {}),
-        running(run_until_stopped(run_worker(postgres_config, idle, idle))) as standby,
-    ):
-        await eventually(lambda: standby_is_waiting(sessions))
+async def test_worker_stops_on_sigterm(postgres_config):
+    started = asyncio.Event()
+
+    async def step():
+        started.set()
+        return await block()
+
+    async with running(
+        run_until_stopped(run_worker(postgres_config, step, step))
+    ) as worker:
+        await asyncio.wait_for(started.wait(), timeout=5)
         signal.raise_signal(signal.SIGTERM)
-        await asyncio.wait_for(standby, timeout=2)
-        await eventually(lambda: has_no_standby(sessions))
+        await asyncio.wait_for(worker, timeout=2)

@@ -14,7 +14,7 @@ from src.core.config import Config, PostgresConfig
 from src.core.database import build_engine, build_sessionmaker
 from src.core.redis import build_redis_pool
 from src.services.queue.dispatcher import EmailDispatcher, ResendEmailSender
-from src.services.queue.lease import WorkerLeaseLostError, hold_worker_lease
+from src.services.queue.notifications import listen_for_notifications
 from src.services.queue.processor import QueueProcessor
 from src.services.queue.requests import (
     EMAIL_CHANNEL,
@@ -49,7 +49,7 @@ async def run_repeatedly(step: Step, wake_event: asyncio.Event) -> None:
 async def run_worker(
     postgres_config: PostgresConfig, run_queue_cycle: Step, send_due_emails: Step
 ) -> None:
-    """Wait to become the only worker, then run both steps until the lease is lost."""
+    """Run both steps repeatedly until the notification connection is lost."""
     queue_wake_event = asyncio.Event()
     email_wake_event = asyncio.Event()
     listeners = {
@@ -57,9 +57,8 @@ async def run_worker(
         EMAIL_CHANNEL: email_wake_event.set,
     }
 
-    logger.info("Waiting for the worker lease.")
-    async with hold_worker_lease(postgres_config, listeners) as lease_lost:
-        logger.info("Took the worker lease.")
+    async with listen_for_notifications(postgres_config, listeners) as connection_lost:
+        logger.info("Started the worker.")
 
         async with asyncio.TaskGroup() as loops:
             queue_loop = loops.create_task(
@@ -69,11 +68,11 @@ async def run_worker(
                 run_repeatedly(send_due_emails, email_wake_event)
             )
 
-            await lease_lost.wait()
+            await connection_lost.wait()
             queue_loop.cancel()
             email_loop.cancel()
 
-        raise WorkerLeaseLostError("Lost the worker lease.")
+        raise ConnectionError("Lost the notification connection.")
 
 
 async def run_until_stopped(worker: Coroutine[Any, Any, None]) -> None:

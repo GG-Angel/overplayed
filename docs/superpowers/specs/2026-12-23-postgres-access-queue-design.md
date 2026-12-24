@@ -41,19 +41,17 @@ For the worker, the choice was between running it in every API instance and elec
 
 Both run from the same image. The worker is a new Compose service.
 
-### Enforcing one worker
+### Running one worker
 
-Running one replica is not a guarantee: deploys can overlap, and someone can scale the service by mistake. The worker therefore takes a Postgres session-level advisory lock on a dedicated connection before doing any work.
+The code assumes a single worker and does not check for others. Compose enforces it: the `worker` service has a fixed `container_name`, so it cannot be scaled, and a deploy stops the old container before starting the new one.
 
-- A second worker tries for the lock every second as a standby. It polls because a blocked lock request would hold back Postgres's vacuum.
-- Postgres releases the lock when the holder's connection ends, so there is no timeout to outlive.
-- If the holder loses that connection, it stops all work and exits. Compose restarts it. A connection that goes silent without closing is not detected; restart the worker by hand if that happens.
-
-An advisory lock cannot recall an HTTP request already in flight. A brief overlap is still possible after a lost connection, so every database write below is also conditional on the status it expects.
+Never start a worker outside Compose against the same database. Two workers can undo each other's reservations, exceed the user limit, or invalidate the Spotify refresh token by renewing it at the same time.
 
 ### Waking the worker
 
 Verifying an email issues `NOTIFY` in the same transaction, so the worker only hears about committed changes. The worker also polls, because notifications sent while it is down are lost. The current 5-minute poll interval is kept for the queue.
+
+If the worker loses the connection it listens on, it stops all work and exits, and Compose restarts it. A connection that goes silent without closing is not detected; until the worker is restarted, it only picks up new work when it polls.
 
 ## Data
 
@@ -147,7 +145,6 @@ Occupied slots are the entries on the cycle's Spotify list (minus users evicted 
 | Crash after reserving, before or after the call | The row is `activating`. The next cycle's list decides which happened |
 | The call times out, or succeeds with an unreadable response | The outcome is unknown. The row stays `activating` and is never retried until a new list has been fetched |
 | Spotify says the user already exists | Treated as unknown, and resolved by the next list |
-| Two workers overlap briefly | Conditional updates let only one claim a given row. Spotify's own limit is the final guard on the total |
 | Status read during activation | `activating` is reported as in the queue, so the user never disappears |
 
 After an unknown outcome the worker schedules another cycle shortly after, rather than waiting for the next poll.
@@ -201,7 +198,7 @@ This change removes the queue's own obstacles to running several API instances. 
 Queue tests run against real Postgres, because the guarantees depend on its locking and constraints. The tests start their own Postgres container. Spotify and Resend are faked. Required cases:
 
 - A crash simulated at every step between reserving, calling and recording, followed by a new cycle.
-- Two workers started together: only one works, and the standby takes over when the first stops.
+- The worker stops both loops when it loses its listening connection.
 - Two simultaneous requests for one email, and two simultaneous clicks on one link.
 - Each race in the table above.
 - An extended Spotify outage: everyone keeps their place.
