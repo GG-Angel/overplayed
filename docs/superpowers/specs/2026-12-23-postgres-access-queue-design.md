@@ -1,6 +1,6 @@
 # Postgres access queue
 
-Status: approved 2026-12-23. Refinements made during planning are listed in the implementation plan.
+Status: approved 2026-12-23. Updated the same day to match what was built. Refinements made during planning are listed in the implementation plan.
 
 ## Why
 
@@ -46,9 +46,9 @@ Both run from the same image. The worker is a new Compose service.
 
 Running one replica is not a guarantee: deploys can overlap, and someone can scale the service by mistake. The worker therefore takes a Postgres session-level advisory lock on a dedicated connection before doing any work.
 
-- A second worker waits for the lock as a standby.
+- A second worker tries for the lock every second as a standby. It polls because a blocked lock request would hold back Postgres's vacuum.
 - Postgres releases the lock when the holder's connection ends, so there is no timeout to outlive.
-- If the holder loses that connection, it stops all work and exits. Compose restarts it.
+- If the holder loses that connection, it stops all work and exits. Compose restarts it. A connection that goes silent without closing is not detected; restart the worker by hand if that happens.
 
 An advisory lock cannot recall an HTTP request already in flight. A brief overlap is still possible after a lost connection, so every database write below is also conditional on the status it expects.
 
@@ -75,7 +75,7 @@ Verifying an email issues `NOTIFY` in the same transaction, so the worker only h
 
 | Column | Purpose |
 |---|---|
-| `id` | Primary key, also the basis of the Resend idempotency key |
+| `id` | Primary key. The Resend idempotency key combines it with the job's creation time |
 | `access_request_id`, `kind` | Who it is for, and `verification` or `onboarded` |
 | `variables` | Template values fixed at creation, so retries are identical |
 | `status` | `pending`, `sent`, `failed` |
@@ -113,8 +113,8 @@ The token stays on the row after use, so a repeated click redirects to the user'
 | Our row | On Spotify's list | Action |
 |---|---|---|
 | `activating` | Yes | Mark `active` and save the onboarded email |
-| `activating` | No | Return to `queued` |
-| `active` | No | Mark `expired`, but only if missing in two consecutive cycles, since the list may lag |
+| `activating` | No | Return to `queued`. If this happens twice in a row, also defer the user for two poll intervals so others can go first |
+| `active` | No | Mark `expired`, but only if missing in two consecutive cycles, since the list may lag. Their app sessions are left to run out |
 | none or `expired` | Yes | Record as `active` with Spotify's creation time, no email |
 | `pending`, `queued` or `failed` | Yes, added after `requested_at` | Mark `active` |
 | `pending`, `queued` or `failed` | Yes, added before `requested_at` | Leftover access: remove from Spotify, keep the row as it is |
@@ -127,7 +127,7 @@ The risk is checking Spotify's list, then popping a user based on a list that is
 
 To fill one slot, the worker:
 
-1. In one transaction, counts occupied slots and moves the first eligible `queued` row to `activating` only if a slot is free. It then commits.
+1. In one transaction, counts occupied slots and moves the first eligible `queued` row to `activating` only if a slot is free. Users still on Spotify's list are skipped until their leftover access is removed. It then commits.
 2. Calls Spotify.
 3. Records the result.
 
@@ -149,13 +149,13 @@ After an unknown outcome the worker schedules another cycle shortly after, rathe
 
 ### Failures
 
-No failure drops a user from the queue. Testing found no response that means "this user can't be added", so there is no retry limit for activations.
+No failure drops a user from the queue. Testing found no response that means "this user can't be added", so there is no retry limit for activations. Ten or more users who are always refused could still hold up the line.
 
 | Response | Handling |
 |---|---|
 | 401, 403, 429 | Back to `queued`; filling stops for this cycle |
 | 409, 5xx, timeout, connection error, unreadable success | Outcome unknown: stays `activating` until the next list |
-| Any other 4xx | Back to `queued`, deferred for two poll intervals so others can go first; filling stops |
+| Any other 4xx | Back to `queued`, deferred for two poll intervals so others can go first; filling continues, up to one such error per slot in a cycle |
 
 ## Spotify user management API
 
@@ -176,6 +176,7 @@ A second loop in the worker sends due jobs, so slow email delivery does not hold
 
 - The idempotency key covers a crash after Resend accepts an email but before we record it. Resend keeps keys for a limited time, so retries stop within that window. A rare duplicate remains possible outside it.
 - The 15-minute link lifetime starts when the email is marked sent. A link clicked before then is still valid.
+- A job created before its user's latest request is out of date and is not sent.
 - When a verification job runs out of retries, its request becomes `failed` so the user can try again.
 
 ## Scaling
