@@ -1,5 +1,6 @@
 from typing import Protocol
 
+from aiohttp import ClientResponse, ClientSession
 from loguru import logger
 
 from src.core.config import SpotifyConfig
@@ -9,7 +10,6 @@ from src.services.queue.errors import (
     SpotifyUnrecognizedError,
     SpotifyUserManagementError,
 )
-from src.services.queue.spotify.http import SpotifyHttpClient, SpotifyHttpResponse
 from src.services.queue.spotify.models import SpotifyUser, SpotifyUsersResponse
 
 
@@ -24,7 +24,7 @@ class SpotifyUserClient:
 
     def __init__(
         self,
-        http: SpotifyHttpClient,
+        http: ClientSession,
         tokens: SpotifyAccessTokenProvider,
         app_client_id: str,
         *,
@@ -98,7 +98,7 @@ class SpotifyUserClient:
         logger.debug(f"Removed user: {user_id}")
 
     async def _classify_add_failure(
-        self, email: str, response: SpotifyHttpResponse
+        self, email: str, response: ClientResponse
     ) -> SpotifyUserManagementError:
         """Turn a refused addition into the error that says whether it was applied."""
         status = response.status
@@ -120,7 +120,7 @@ def _is_success(status: int) -> bool:
     return 200 <= status < 300
 
 
-async def _read_body(response: SpotifyHttpResponse) -> str:
+async def _read_body(response: ClientResponse) -> str:
     try:
         return await response.text()
     except Exception as e:
@@ -128,7 +128,7 @@ async def _read_body(response: SpotifyHttpResponse) -> str:
 
 
 def build_spotify_user_client(
-    http: SpotifyHttpClient,
+    http: ClientSession,
     tokens: SpotifyAccessTokenProvider,
     spotify: SpotifyConfig,
 ) -> SpotifyUserClient:

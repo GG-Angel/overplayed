@@ -1,16 +1,17 @@
+from aiohttp import ClientSession
+
 from src.services.queue.errors import SpotifyValidationError
-from src.services.queue.spotify.http import SpotifyHttpClient
 
 
 class SpotifyUserValidator:
     """A class to validate if a Spotify user exists by checking their email address."""
 
-    def __init__(self, http_client: SpotifyHttpClient, signup_form_key: str):
+    def __init__(self, http_client: ClientSession, signup_form_key: str):
         self._http = http_client
         self._signup_form_key = signup_form_key
 
     @staticmethod
-    async def get_signup_form_key(http: SpotifyHttpClient) -> str:
+    async def get_signup_form_key(http: ClientSession) -> str:
         """Fetch the signup form key from Spotify's signup page."""
         async with http.get("https://www.spotify.com/us/signup") as response:
             text = await response.text()
@@ -55,7 +56,7 @@ class SpotifyUserValidator:
 
 
 async def build_spotify_user_validator(
-    http_client: SpotifyHttpClient,
+    http_client: ClientSession,
 ) -> SpotifyUserValidator:
     """Build a SpotifyUserValidator with a current signup form key."""
     signup_form_key = await SpotifyUserValidator.get_signup_form_key(http_client)

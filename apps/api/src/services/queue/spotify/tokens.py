@@ -1,12 +1,12 @@
 from typing import Protocol
 
+from aiohttp import ClientSession
 from cryptography.fernet import Fernet
 from loguru import logger
 from redis.asyncio import Redis
 
 from src.core.config import RedisConfig, SpotifyConfig
 from src.services.queue.errors import SpotifyTokenError
-from src.services.queue.spotify.http import SpotifyHttpClient
 from src.services.queue.spotify.models import SpotifyTokenResponse
 
 
@@ -36,7 +36,7 @@ class SpotifyTokenProvider:
 
     def __init__(
         self,
-        http: SpotifyHttpClient,
+        http: ClientSession,
         redis: Redis,
         crypto: TokenCipher,
         auth_client_id: str,
@@ -120,7 +120,7 @@ class SpotifyTokenProvider:
 
 
 def build_spotify_token_provider(
-    http: SpotifyHttpClient,
+    http: ClientSession,
     redis: Redis,
     spotify: SpotifyConfig,
     redis_config: RedisConfig,
