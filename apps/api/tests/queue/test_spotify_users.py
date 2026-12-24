@@ -30,7 +30,7 @@ class FakeTokens:
     def __init__(self, error: BaseException | None = None):
         self._error = error
 
-    async def get_token(self) -> str:
+    async def get_access_token(self) -> str:
         if self._error:
             raise self._error
         return "access-token"

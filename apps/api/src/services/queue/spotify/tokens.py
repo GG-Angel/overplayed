@@ -10,8 +10,8 @@ from src.core.config import RedisConfig, SpotifyConfig
 from src.database.schemas import SpotifyCredentialRow
 from src.services.queue.spotify.models import SpotifyTokenResponse
 
-_CREDENTIAL_ID = 1
-_EXPIRY_MARGIN = timedelta(minutes=1)
+_CREDENTIAL_ROW_ID = 1
+_RENEWAL_LEAD_TIME = timedelta(minutes=1)
 
 
 class SpotifyTokenProvider:
@@ -19,41 +19,49 @@ class SpotifyTokenProvider:
 
     def __init__(
         self,
-        http: ClientSession,
-        sessions: async_sessionmaker[AsyncSession],
-        fernet: Fernet,
+        http_session: ClientSession,
+        db_sessionmaker: async_sessionmaker[AsyncSession],
+        cipher: Fernet,
         *,
         auth_client_id: str,
         initial_refresh_token: str,
         now_factory: Callable[[], datetime],
         token_url: str = "https://accounts.spotify.com/api/token",
     ):
-        self._http = http
-        self._sessions = sessions
-        self._fernet = fernet
+        self._http_session = http_session
+        self._db_sessionmaker = db_sessionmaker
+        self._cipher = cipher
         self._auth_client_id = auth_client_id
         self._initial_refresh_token = initial_refresh_token
         self._now_factory = now_factory
         self._token_url = token_url
-        self._access_token = ""
-        self._expires_at: datetime | None = None
 
-    async def get_token(self) -> str:
+        self._access_token = ""
+        self._renew_at: datetime | None = None
+
+    async def get_access_token(self) -> str:
         """Get a valid access token, renewing it if needed."""
-        if self._expires_at is None or self._expires_at <= self._now_factory():
-            token = await self._renew(await self._load_refresh_token())
-            await self._save_refresh_token(token.refresh_token)
-            self._access_token = token.access_token
-            self._expires_at = (
-                self._now_factory()
-                + timedelta(seconds=token.expires_in)
-                - _EXPIRY_MARGIN
-            )
-            logger.debug("Renewed the Spotify access token.")
+        if self._needs_renewal():
+            await self._renew_access_token()
+
         return self._access_token
 
-    async def _renew(self, refresh_token: str) -> SpotifyTokenResponse:
-        async with self._http.post(
+    def _needs_renewal(self) -> bool:
+        return self._renew_at is None or self._renew_at <= self._now_factory()
+
+    async def _renew_access_token(self) -> None:
+        refresh_token = await self._load_refresh_token()
+        tokens = await self._request_tokens(refresh_token)
+        await self._save_refresh_token(tokens.refresh_token)
+
+        lifetime = timedelta(seconds=tokens.expires_in)
+        self._access_token = tokens.access_token
+        self._renew_at = self._now_factory() + lifetime - _RENEWAL_LEAD_TIME
+
+        logger.debug("Renewed the Spotify access token.")
+
+    async def _request_tokens(self, refresh_token: str) -> SpotifyTokenResponse:
+        async with self._http_session.post(
             self._token_url,
             raise_for_status=True,
             data={
@@ -66,32 +74,35 @@ class SpotifyTokenProvider:
 
     async def _load_refresh_token(self) -> str:
         """Load the latest refresh token, or the configured one before any renewal."""
-        async with self._sessions() as session:
-            credential = await session.get(SpotifyCredentialRow, _CREDENTIAL_ID)
+        async with self._db_sessionmaker() as db_session:
+            credential = await db_session.get(SpotifyCredentialRow, _CREDENTIAL_ROW_ID)
+
         if credential is None:
             return self._initial_refresh_token
-        return self._fernet.decrypt(credential.refresh_token).decode()
+
+        return self._cipher.decrypt(credential.refresh_token).decode()
 
     async def _save_refresh_token(self, refresh_token: str) -> None:
-        encrypted = self._fernet.encrypt(refresh_token.encode()).decode()
-        async with self._sessions.begin() as session:
-            await session.merge(
-                SpotifyCredentialRow(id=_CREDENTIAL_ID, refresh_token=encrypted)
+        encrypted = self._cipher.encrypt(refresh_token.encode()).decode()
+
+        async with self._db_sessionmaker.begin() as db_session:
+            await db_session.merge(
+                SpotifyCredentialRow(id=_CREDENTIAL_ROW_ID, refresh_token=encrypted)
             )
 
 
 def build_spotify_token_provider(
-    http: ClientSession,
+    http_session: ClientSession,
     db_sessionmaker: async_sessionmaker[AsyncSession],
-    spotify: SpotifyConfig,
-    redis: RedisConfig,
+    spotify_config: SpotifyConfig,
+    redis_config: RedisConfig,
 ) -> SpotifyTokenProvider:
     """Build a SpotifyTokenProvider wired to real encryption and config."""
     return SpotifyTokenProvider(
-        http,
+        http_session,
         db_sessionmaker,
-        Fernet(redis.key.get_secret_value()),
-        auth_client_id=spotify.auth_client_id,
-        initial_refresh_token=spotify.refresh_token.get_secret_value(),
+        cipher=Fernet(redis_config.key.get_secret_value()),
+        auth_client_id=spotify_config.auth_client_id,
+        initial_refresh_token=spotify_config.refresh_token.get_secret_value(),
         now_factory=lambda: datetime.now(UTC),
     )

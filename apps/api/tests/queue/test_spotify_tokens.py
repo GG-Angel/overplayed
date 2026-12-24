@@ -64,7 +64,7 @@ async def env(sessions):
 
 
 async def test_first_renewal_uses_the_configured_token(env):
-    assert await env.new_provider().get_token() == "access-1"
+    assert await env.new_provider().get_access_token() == "access-1"
     assert env.received == [
         {
             "grant_type": "refresh_token",
@@ -75,7 +75,7 @@ async def test_first_renewal_uses_the_configured_token(env):
 
 
 async def test_refresh_token_is_stored_encrypted(env):
-    await env.new_provider().get_token()
+    await env.new_provider().get_access_token()
     [stored] = await env.stored()
     assert stored != "refresh-1"
     assert FERNET.decrypt(stored).decode() == "refresh-1"
@@ -83,30 +83,30 @@ async def test_refresh_token_is_stored_encrypted(env):
 
 async def test_access_token_is_reused_until_just_before_it_expires(env):
     provider = env.new_provider()
-    await provider.get_token()
+    await provider.get_access_token()
     env.now += timedelta(seconds=3539)
-    assert await provider.get_token() == "access-1"
+    assert await provider.get_access_token() == "access-1"
     env.now += timedelta(seconds=1)
-    assert await provider.get_token() == "access-2"
+    assert await provider.get_access_token() == "access-2"
     assert env.received[1]["refresh_token"] == "refresh-1"
     [stored] = await env.stored()
     assert FERNET.decrypt(stored).decode() == "refresh-2"
 
 
 async def test_restart_continues_from_the_stored_token(env):
-    await env.new_provider().get_token()
-    assert await env.new_provider().get_token() == "access-2"
+    await env.new_provider().get_access_token()
+    assert await env.new_provider().get_access_token() == "access-2"
     assert env.received[1]["refresh_token"] == "refresh-1"
 
 
 async def test_failed_renewal_keeps_the_stored_token(env):
-    await env.new_provider().get_token()
+    await env.new_provider().get_access_token()
     provider = env.new_provider()
     env.status = 503
     with pytest.raises(ClientResponseError):
-        await provider.get_token()
+        await provider.get_access_token()
     env.status = 200
-    await provider.get_token()
+    await provider.get_access_token()
     assert [r["refresh_token"] for r in env.received] == [
         "initial",
         "refresh-1",
