@@ -5,15 +5,14 @@ import pytest
 import resend
 from sqlalchemy import text
 
+from src.core.config import EmailConfig
 from src.database.schemas import (
     AccessRequestRow,
     AccessStatus,
     EmailJobRow,
     EmailJobStatus,
 )
-from src.services.queue import dispatcher as dispatcher_module
 from src.services.queue.dispatcher import (
-    EMAIL_POLL_SECONDS,
     EmailDispatcher,
     ResendEmailSender,
 )
@@ -27,6 +26,7 @@ from tests.queue.helpers import (
 )
 
 LINK_TTL = timedelta(minutes=15)
+EMAIL_CONFIG = EmailConfig()
 
 
 class Env:
@@ -36,7 +36,11 @@ class Env:
         self.now = NOW
         self.sender = RecordingSender()
         self.dispatcher = EmailDispatcher(
-            sessions, self.sender, link_ttl=LINK_TTL, now_factory=lambda: self.now
+            sessions,
+            self.sender,
+            EMAIL_CONFIG,
+            link_ttl=LINK_TTL,
+            now_factory=lambda: self.now,
         )
         self._tokens_given = 0
 
@@ -89,7 +93,7 @@ async def test_sending_starts_the_link_timer(env):
         env.later(timedelta(seconds=10))
 
     env.sender.during_send = take_ten_seconds
-    assert await env.dispatcher.send_due() == EMAIL_POLL_SECONDS
+    assert await env.dispatcher.send_due() == EMAIL_CONFIG.poll_interval
     assert (await env.row("a@x.com")).token_expires_at == env.now + LINK_TTL
 
 
@@ -145,11 +149,17 @@ async def test_retries_back_off_up_to_an_hour(env):
     assert delays == [30, 60, 120, 240, 480, 960, 1920, 3600, 3600]
 
 
-async def test_slow_send_counts_as_a_failed_attempt(env, monkeypatch):
-    monkeypatch.setattr(dispatcher_module, "_SEND_TIMEOUT_SECONDS", 0.01)
+async def test_slow_send_counts_as_a_failed_attempt(env):
+    dispatcher = EmailDispatcher(
+        env.sessions,
+        env.sender,
+        EmailConfig(send_timeout=0.01),
+        link_ttl=LINK_TTL,
+        now_factory=lambda: env.now,
+    )
     await env.request("a@x.com")
     env.sender.during_send = asyncio.Event().wait
-    await env.dispatcher.send_due()
+    await dispatcher.send_due()
     (job,) = await env.jobs()
     assert (job.status, job.attempts) == (EmailJobStatus.PENDING, 1)
 

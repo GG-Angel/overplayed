@@ -41,6 +41,7 @@ class Env:
             FERNET,
             auth_client_id="auth-client-id",
             initial_refresh_token="initial",
+            renewal_lead_time=timedelta(minutes=1),
             now_factory=lambda: self.now,
             token_url=self.token_url,
         )

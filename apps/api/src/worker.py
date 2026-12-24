@@ -25,13 +25,12 @@ from src.services.queue.spotify.tokens import build_spotify_token_provider
 from src.services.queue.spotify.users import build_spotify_user_client
 from src.services.spotify.cache import build_spotify_cache
 
-_ERROR_DELAY_SECONDS = 30.0
-_HTTP_TIMEOUT_SECONDS = 15.0
-
 type Step = Callable[[], Awaitable[float]]
 
 
-async def run_repeatedly(step: Step, wake_event: asyncio.Event) -> None:
+async def run_repeatedly(
+    step: Step, wake_event: asyncio.Event, *, error_delay: float
+) -> None:
     """Run a step forever, after each delay it returns or as soon as it is woken."""
     while True:
         wake_event.clear()
@@ -40,14 +39,18 @@ async def run_repeatedly(step: Step, wake_event: asyncio.Event) -> None:
             delay_seconds = await step()
         except Exception as e:
             logger.exception(f"Worker step failed: {e!r}")
-            delay_seconds = _ERROR_DELAY_SECONDS
+            delay_seconds = error_delay
 
         with suppress(TimeoutError):
             await asyncio.wait_for(wake_event.wait(), delay_seconds)
 
 
 async def run_worker(
-    postgres_config: PostgresConfig, run_queue_cycle: Step, send_due_emails: Step
+    postgres_config: PostgresConfig,
+    run_queue_cycle: Step,
+    send_due_emails: Step,
+    *,
+    error_delay: float,
 ) -> None:
     """Run both steps repeatedly until the notification connection is lost."""
     queue_wake_event = asyncio.Event()
@@ -62,10 +65,14 @@ async def run_worker(
 
         async with asyncio.TaskGroup() as loops:
             queue_loop = loops.create_task(
-                run_repeatedly(run_queue_cycle, queue_wake_event)
+                run_repeatedly(
+                    run_queue_cycle, queue_wake_event, error_delay=error_delay
+                )
             )
             email_loop = loops.create_task(
-                run_repeatedly(send_due_emails, email_wake_event)
+                run_repeatedly(
+                    send_due_emails, email_wake_event, error_delay=error_delay
+                )
             )
 
             await connection_lost.wait()
@@ -95,7 +102,7 @@ async def main() -> None:
         async with (
             Redis.from_pool(build_redis_pool(config.redis)) as redis,
             ClientSession(
-                timeout=ClientTimeout(total=_HTTP_TIMEOUT_SECONDS)
+                timeout=ClientTimeout(total=config.worker.http_timeout)
             ) as http_session,
         ):
             access_token_provider = build_spotify_token_provider(
@@ -113,17 +120,24 @@ async def main() -> None:
                 daily_add_limit=config.queue.daily_add_limit,
                 access_duration=timedelta(seconds=config.queue.user_ttl),
                 poll_interval=config.queue.poll_interval,
+                recheck_delay=config.queue.recheck_delay,
                 now_factory=_utc_now,
             )
             dispatcher = EmailDispatcher(
                 db_sessionmaker,
                 ResendEmailSender(config.resend.api_key.get_secret_value()),
+                config.email,
                 link_ttl=timedelta(seconds=config.queue.verification_ttl),
                 now_factory=_utc_now,
             )
 
             await run_until_stopped(
-                run_worker(config.postgres, processor.run_cycle, dispatcher.send_due)
+                run_worker(
+                    config.postgres,
+                    processor.run_cycle,
+                    dispatcher.send_due,
+                    error_delay=config.worker.error_delay,
+                )
             )
     finally:
         await db_engine.dispose()

@@ -13,8 +13,6 @@ from src.services.queue.errors import (
 from src.services.queue.requests import IN_LINE_STATUSES, AccessRequestRepository
 from src.services.queue.spotify.models import SpotifyUser
 
-RECHECK_DELAY_SECONDS = 30.0
-
 _UNFULFILLED_STATUSES = (
     AccessStatus.PENDING,
     AccessStatus.QUEUED,
@@ -51,6 +49,7 @@ class QueueProcessor:
         daily_add_limit: int,
         access_duration: timedelta,
         poll_interval: float,
+        recheck_delay: float,
         now_factory: Callable[[], datetime],
     ):
         self._requests = requests
@@ -60,6 +59,7 @@ class QueueProcessor:
         self._daily_add_limit = daily_add_limit
         self._access_duration = access_duration
         self._poll_interval = poll_interval
+        self._recheck_delay = recheck_delay
         self._unrecognized_error_deferral = timedelta(seconds=2 * poll_interval)
         self._now_factory = now_factory
 
@@ -161,7 +161,7 @@ class QueueProcessor:
                 continue
             except SpotifyOutcomeUnknownError as e:
                 logger.warning(f"Unknown whether {request.email} was added: {e}")
-                return RECHECK_DELAY_SECONDS
+                return self._recheck_delay
 
             await self._requests.activate(
                 user,

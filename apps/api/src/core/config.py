@@ -3,6 +3,7 @@ from typing import Annotated
 from pydantic import (
     Field,
     HttpUrl,
+    PositiveFloat,
     PositiveInt,
     PostgresDsn,
     RedisDsn,
@@ -42,6 +43,7 @@ class SpotifyConfig(BaseSettings):
 
     auth_client_id: str = Field(init=False)
     refresh_token: SecretStr = Field(init=False)
+    token_renewal_lead_time: PositiveInt = 60
 
     session_ttl: PositiveInt = 60 * 60 * 24 * 2
     user_ttl: PositiveInt = 60 * 60 * 2
@@ -80,8 +82,42 @@ class QueueConfig(BaseSettings):
     user_limit: PositiveInt = 5
     daily_add_limit: PositiveInt = 5
     poll_interval: PositiveInt = 60 * 5
+    recheck_delay: PositiveInt = 30
     user_ttl: PositiveInt = 60 * 60 * 24
     verification_ttl: PositiveInt = 60 * 15
+
+
+class EmailConfig(BaseSettings):
+    """Access email settings, read from `EMAIL_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="EMAIL_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    verification_template_id: str = "email-verification"
+    onboarded_template_id: str = "onboarded-email"
+
+    poll_interval: PositiveInt = 30
+    send_timeout: PositiveFloat = 15
+    first_retry_delay: PositiveInt = 30
+    max_retry_delay: PositiveInt = 60 * 60
+    verification_retry_window: PositiveInt = 60 * 15
+    onboarded_retry_window: PositiveInt = 60 * 60 * 20
+
+
+class WorkerConfig(BaseSettings):
+    """Worker process settings, read from `WORKER_*` env vars."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="WORKER_",
+        env_file=".env",
+        extra="ignore",
+    )
+
+    error_delay: PositiveInt = 30
+    http_timeout: PositiveInt = 15
 
 
 class PostgresConfig(BaseSettings):
@@ -169,6 +205,8 @@ class Config(BaseSettings):
     spotify: SpotifyConfig = Field(default_factory=SpotifyConfig)
     previews: PreviewsConfig = Field(default_factory=PreviewsConfig)
     queue: QueueConfig = Field(default_factory=QueueConfig)
+    email: EmailConfig = Field(default_factory=EmailConfig)
+    worker: WorkerConfig = Field(default_factory=WorkerConfig)
     postgres: PostgresConfig = Field(default_factory=PostgresConfig)
     redis: RedisConfig = Field(default_factory=RedisConfig)
     turnstile: TurnstileConfig = Field(default_factory=TurnstileConfig)

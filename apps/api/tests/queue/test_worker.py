@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from src import worker as worker_module
+from src.core.config import EmailConfig
 from src.database.schemas import AccessStatus
 from src.services.queue.dispatcher import EmailDispatcher
 from src.services.queue.notifications import listen_for_notifications
@@ -83,11 +83,13 @@ async def test_link_clicked_while_worker_is_down(postgres_config, sessions, repo
         daily_add_limit=5,
         access_duration=timedelta(hours=24),
         poll_interval=300,
+        recheck_delay=30,
         now_factory=lambda: NOW,
     )
     dispatcher = EmailDispatcher(
         sessions,
         RecordingSender(),
+        EmailConfig(),
         link_ttl=timedelta(minutes=15),
         now_factory=lambda: NOW,
     )
@@ -96,13 +98,14 @@ async def test_link_clicked_while_worker_is_down(postgres_config, sessions, repo
         return (await repo.get_by_email("a@x.com")).status == AccessStatus.ACTIVE
 
     async with running(
-        run_worker(postgres_config, processor.run_cycle, dispatcher.send_due)
+        run_worker(
+            postgres_config, processor.run_cycle, dispatcher.send_due, error_delay=30
+        )
     ):
         await eventually(is_active)
 
 
-async def test_loop_continues_after_an_error(monkeypatch):
-    monkeypatch.setattr(worker_module, "_ERROR_DELAY_SECONDS", 0.1)
+async def test_loop_continues_after_an_error():
     loop = asyncio.get_running_loop()
     called_at = []
 
@@ -112,7 +115,7 @@ async def test_loop_continues_after_an_error(monkeypatch):
             raise RuntimeError("Spotify is down")
         return 300.0
 
-    async with running(run_repeatedly(step, asyncio.Event())):
+    async with running(run_repeatedly(step, asyncio.Event(), error_delay=0.1)):
         await eventually(lambda: len(called_at) == 2)
 
     assert called_at[1] - called_at[0] >= 0.09
@@ -128,7 +131,7 @@ async def test_wake_during_a_step_is_not_lost():
             wake.set()
         return 300.0
 
-    async with running(run_repeatedly(step, wake)):
+    async with running(run_repeatedly(step, wake, error_delay=300)):
         await eventually(lambda: len(calls) == 2)
         await asyncio.sleep(0.05)
         assert len(calls) == 2
@@ -144,7 +147,9 @@ async def test_loops_do_not_wait_for_each_other(postgres_config, repo, blocked):
 
     steps = {"queue": step, "emails": step, blocked: block}
 
-    async with running(run_worker(postgres_config, steps["queue"], steps["emails"])):
+    async with running(
+        run_worker(postgres_config, steps["queue"], steps["emails"], error_delay=30)
+    ):
         await eventually(lambda: len(calls) == 1)
         await queue_user(repo, "a@x.com", NOW)
         await eventually(lambda: len(calls) == 2)
@@ -166,7 +171,9 @@ async def test_lost_connection_stops_both_loops(postgres_config, sessions):
         return step
 
     async with running(
-        run_worker(postgres_config, build_step("queue"), build_step("emails"))
+        run_worker(
+            postgres_config, build_step("queue"), build_step("emails"), error_delay=30
+        )
     ) as worker:
         await eventually(lambda: len(started) == 2)
         await kill_listening_connection(sessions)
@@ -183,7 +190,7 @@ async def test_worker_stops_on_sigterm(postgres_config):
         return await block()
 
     async with running(
-        run_until_stopped(run_worker(postgres_config, step, step))
+        run_until_stopped(run_worker(postgres_config, step, step, error_delay=30))
     ) as worker:
         await asyncio.wait_for(started.wait(), timeout=5)
         signal.raise_signal(signal.SIGTERM)

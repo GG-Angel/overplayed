@@ -3,6 +3,7 @@ from datetime import timedelta
 
 import pytest
 
+from src.core.config import EmailConfig
 from src.database.schemas import AccessStatus, EmailKind
 from src.services.queue.dispatcher import EmailDispatcher
 from src.services.queue.errors import (
@@ -11,7 +12,7 @@ from src.services.queue.errors import (
     SpotifyUnrecognizedError,
     SpotifyUserManagementError,
 )
-from src.services.queue.processor import RECHECK_DELAY_SECONDS, QueueProcessor
+from src.services.queue.processor import QueueProcessor
 from src.services.queue.requests import AccessRequestRepository
 from tests.queue.helpers import (
     NOW,
@@ -24,6 +25,7 @@ from tests.queue.helpers import (
 )
 
 POLL_INTERVAL = 300.0
+RECHECK_DELAY = 30.0
 
 
 class ProcessorEnv:
@@ -47,6 +49,7 @@ class ProcessorEnv:
             daily_add_limit=daily_add_limit,
             access_duration=timedelta(hours=24),
             poll_interval=POLL_INTERVAL,
+            recheck_delay=RECHECK_DELAY,
             now_factory=lambda: self.spotify.now,
         )
 
@@ -104,6 +107,7 @@ async def test_user_who_joins_during_a_cycle_gets_the_onboarded_email(env, monke
     dispatcher = EmailDispatcher(
         env.sessions,
         sender,
+        EmailConfig(),
         link_ttl=timedelta(minutes=15),
         now_factory=lambda: env.spotify.now,
     )
@@ -133,7 +137,7 @@ async def test_crash_during_activation_recovers(env, applied):
 async def test_unknown_outcome_waits_for_a_new_list(env):
     await env.queue("a@x.com")
     env.spotify.errors["a@x.com"] = SpotifyOutcomeUnknownError()
-    assert await env.processor.run_cycle() == RECHECK_DELAY_SECONDS
+    assert await env.processor.run_cycle() == RECHECK_DELAY
     assert await env.status_of("a@x.com") is AccessStatus.ACTIVATING
 
 

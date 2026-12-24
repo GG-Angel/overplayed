@@ -12,7 +12,6 @@ from src.database.schemas import SpotifyCredentialRow
 from src.services.queue.spotify.models import SpotifyTokenResponse
 
 _CREDENTIAL_ROW_ID = 1
-_RENEWAL_LEAD_TIME = timedelta(minutes=1)
 
 
 class SpotifyTokenProvider:
@@ -26,6 +25,7 @@ class SpotifyTokenProvider:
         *,
         auth_client_id: str,
         initial_refresh_token: str,
+        renewal_lead_time: timedelta,
         now_factory: Callable[[], datetime],
         token_url: str = "https://accounts.spotify.com/api/token",
     ):
@@ -34,6 +34,7 @@ class SpotifyTokenProvider:
         self._cipher = cipher
         self._auth_client_id = auth_client_id
         self._initial_refresh_token = initial_refresh_token
+        self._renewal_lead_time = renewal_lead_time
         self._now_factory = now_factory
         self._token_url = token_url
 
@@ -57,7 +58,7 @@ class SpotifyTokenProvider:
 
         lifetime = timedelta(seconds=tokens.expires_in)
         self._access_token = tokens.access_token
-        self._renew_at = self._now_factory() + lifetime - _RENEWAL_LEAD_TIME
+        self._renew_at = self._now_factory() + lifetime - self._renewal_lead_time
 
         logger.debug("Renewed the Spotify access token.")
 
@@ -105,5 +106,6 @@ def build_spotify_token_provider(
         cipher=Fernet(encryption_key.get_secret_value()),
         auth_client_id=spotify_config.auth_client_id,
         initial_refresh_token=spotify_config.refresh_token.get_secret_value(),
+        renewal_lead_time=timedelta(seconds=spotify_config.token_renewal_lead_time),
         now_factory=lambda: datetime.now(UTC),
     )

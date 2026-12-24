@@ -8,6 +8,7 @@ from loguru import logger
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.core.config import EmailConfig
 from src.database.schemas import (
     AccessRequestRow,
     AccessStatus,
@@ -15,21 +16,6 @@ from src.database.schemas import (
     EmailJobStatus,
     EmailKind,
 )
-
-EMAIL_POLL_SECONDS = 30.0
-
-_SEND_TIMEOUT_SECONDS = 15.0
-_FIRST_RETRY_DELAY_SECONDS = 30
-_MAX_RETRY_DELAY_SECONDS = 3600
-
-_TEMPLATE_IDS = {
-    EmailKind.VERIFICATION: "email-verification",
-    EmailKind.ONBOARDED: "onboarded-email",
-}
-_GIVE_UP_AFTER = {
-    EmailKind.VERIFICATION: timedelta(minutes=15),
-    EmailKind.ONBOARDED: timedelta(hours=20),
-}
 
 
 class EmailSender(Protocol):
@@ -78,14 +64,27 @@ class EmailDispatcher:
         self,
         db_sessionmaker: async_sessionmaker[AsyncSession],
         sender: EmailSender,
+        email_config: EmailConfig,
         *,
         link_ttl: timedelta,
         now_factory: Callable[[], datetime],
     ):
         self._db_sessionmaker = db_sessionmaker
         self._sender = sender
+        self._email_config = email_config
         self._link_ttl = link_ttl
         self._now_factory = now_factory
+
+        self._template_ids = {
+            EmailKind.VERIFICATION: email_config.verification_template_id,
+            EmailKind.ONBOARDED: email_config.onboarded_template_id,
+        }
+        self._retry_windows = {
+            EmailKind.VERIFICATION: timedelta(
+                seconds=email_config.verification_retry_window
+            ),
+            EmailKind.ONBOARDED: timedelta(seconds=email_config.onboarded_retry_window),
+        }
 
     async def send_due(self) -> float:
         """Send every due email and return the seconds until the next run."""
@@ -93,7 +92,7 @@ class EmailDispatcher:
         while may_have_more:
             may_have_more = await self._send_next_due_email()
 
-        return EMAIL_POLL_SECONDS
+        return self._email_config.poll_interval
 
     async def _send_next_due_email(self) -> bool:
         """Try to send one due email. Returns False if none was due."""
@@ -125,10 +124,10 @@ class EmailDispatcher:
         self, db_session: AsyncSession, job: EmailJobRow, recipient: str
     ) -> None:
         try:
-            async with asyncio.timeout(_SEND_TIMEOUT_SECONDS):
+            async with asyncio.timeout(self._email_config.send_timeout):
                 await self._sender.send_async(
                     to=recipient,
-                    template_id=_TEMPLATE_IDS[job.kind],
+                    template_id=self._template_ids[job.kind],
                     variables=job.variables,
                     idempotency_key=_build_idempotency_key(job),
                 )
@@ -153,7 +152,7 @@ class EmailDispatcher:
         now = self._now_factory()
         job.attempts += 1
 
-        if now - job.created_at >= _GIVE_UP_AFTER[job.kind]:
+        if now - job.created_at >= self._retry_windows[job.kind]:
             await self._give_up(db_session, job, error)
         else:
             self._schedule_retry(job, error, now=now)
@@ -176,8 +175,8 @@ class EmailDispatcher:
         self, job: EmailJobRow, error: Exception, *, now: datetime
     ) -> None:
         delay_seconds = min(
-            _FIRST_RETRY_DELAY_SECONDS * 2 ** (job.attempts - 1),
-            _MAX_RETRY_DELAY_SECONDS,
+            self._email_config.first_retry_delay * 2 ** (job.attempts - 1),
+            self._email_config.max_retry_delay,
         )
         job.next_attempt_at = now + timedelta(seconds=delay_seconds)
 
