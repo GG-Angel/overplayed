@@ -31,8 +31,8 @@ from src.services.queue.spotify.tokens import build_spotify_token_provider
 from src.services.queue.spotify.users import build_spotify_user_client
 from src.services.spotify.cache import build_spotify_cache
 
-_ERROR_DELAY = 30.0
-_HTTP_TIMEOUT = 15.0
+_ERROR_DELAY_SECONDS = 30.0
+_HTTP_TIMEOUT_SECONDS = 15.0
 
 
 class QueueCycleRunner(Protocol):
@@ -48,55 +48,74 @@ class DueEmailSender(Protocol):
 
 
 async def run_repeatedly(
-    step: Callable[[], Awaitable[float]], wake: asyncio.Event, *, error_delay: float
+    step: Callable[[], Awaitable[float]],
+    wake_event: asyncio.Event,
+    *,
+    error_delay_seconds: float,
 ) -> None:
     """Run a step forever, after each delay it returns or as soon as it is woken."""
     while True:
-        wake.clear()
+        wake_event.clear()
+
         try:
-            delay = await step()
+            delay_seconds = await step()
         except Exception as e:
-            logger.exception(f"Worker step failed, retrying in {error_delay}s: {e!r}")
-            delay = error_delay
+            logger.exception(
+                f"Worker step failed, retrying in {error_delay_seconds}s: {e!r}"
+            )
+            delay_seconds = error_delay_seconds
+
         with suppress(TimeoutError):
-            async with asyncio.timeout(delay):
-                await wake.wait()
+            async with asyncio.timeout(delay_seconds):
+                await wake_event.wait()
 
 
 async def run_worker(
-    config: PostgresConfig,
+    postgres_config: PostgresConfig,
     processor: QueueCycleRunner,
     dispatcher: DueEmailSender,
 ) -> None:
     """Wait to become the only worker, then run both loops until the lease is lost."""
-    queue_wake = asyncio.Event()
-    email_wake = asyncio.Event()
-    listeners = {QUEUE_CHANNEL: queue_wake.set, EMAIL_CHANNEL: email_wake.set}
+    queue_wake_event = asyncio.Event()
+    email_wake_event = asyncio.Event()
+    listeners = {
+        QUEUE_CHANNEL: queue_wake_event.set,
+        EMAIL_CHANNEL: email_wake_event.set,
+    }
 
     logger.info("Waiting for the worker lease.")
-    async with hold_worker_lease(config, listeners) as lease_lost:
+    async with hold_worker_lease(postgres_config, listeners) as lease_lost:
         logger.info("Took the worker lease.")
-        await _run_while_leased(
-            lease_lost,
-            run_repeatedly(processor.run_cycle, queue_wake, error_delay=_ERROR_DELAY),
-            run_repeatedly(dispatcher.send_due, email_wake, error_delay=_ERROR_DELAY),
+
+        queue_loop = run_repeatedly(
+            processor.run_cycle,
+            queue_wake_event,
+            error_delay_seconds=_ERROR_DELAY_SECONDS,
         )
+        email_loop = run_repeatedly(
+            dispatcher.send_due,
+            email_wake_event,
+            error_delay_seconds=_ERROR_DELAY_SECONDS,
+        )
+        await _run_while_leased(lease_lost, queue_loop, email_loop)
 
 
 async def run_until_stopped(worker: Coroutine[Any, Any, None]) -> int:
     """Run a worker until it ends or a signal stops it, and return the exit code."""
-    task = asyncio.create_task(worker)
-    loop = asyncio.get_running_loop()
+    worker_task = asyncio.create_task(worker)
+
+    event_loop = asyncio.get_running_loop()
     for stop_signal in (signal.SIGTERM, signal.SIGINT):
-        loop.add_signal_handler(stop_signal, task.cancel)
+        event_loop.add_signal_handler(stop_signal, worker_task.cancel)
 
     try:
-        await task
+        await worker_task
     except asyncio.CancelledError:
         logger.info("Stopped the worker.")
     except WorkerLeaseLostError:
         logger.error("Lost the worker lease, exiting.")
         return 1
+
     return 0
 
 
@@ -104,22 +123,27 @@ async def main() -> int:
     return await run_until_stopped(_run_configured_worker(Config()))
 
 
-async def _run_while_leased(lease_lost: asyncio.Event, *work: Awaitable[None]) -> None:
-    """Run until any of the work ends, and stop all of it if the lease is lost."""
-    tasks = [asyncio.ensure_future(awaitable) for awaitable in work]
-    lease_watch = asyncio.create_task(lease_lost.wait())
+async def _run_while_leased(
+    lease_lost: asyncio.Event, *loops: Coroutine[Any, Any, None]
+) -> None:
+    """Run until any of the loops ends, and stop all of them if the lease is lost."""
+    loop_tasks = [asyncio.create_task(loop) for loop in loops]
+    lease_lost_task = asyncio.create_task(lease_lost.wait())
+    all_tasks = [*loop_tasks, lease_lost_task]
+
     try:
-        ended, _ = await asyncio.wait(
-            [*tasks, lease_watch], return_when=asyncio.FIRST_COMPLETED
+        ended_tasks, _ = await asyncio.wait(
+            all_tasks, return_when=asyncio.FIRST_COMPLETED
         )
     finally:
-        for task in (*tasks, lease_watch):
+        for task in all_tasks:
             task.cancel()
-        await asyncio.gather(*tasks, lease_watch, return_exceptions=True)
+        await asyncio.gather(*all_tasks, return_exceptions=True)
 
     if lease_lost.is_set():
         raise WorkerLeaseLostError
-    for task in ended:
+
+    for task in ended_tasks:
         task.result()
 
 
@@ -128,24 +152,25 @@ async def _run_configured_worker(config: Config) -> None:
     db_sessionmaker = build_sessionmaker(db_engine)
     redis_pool = build_redis_pool(config.redis)
     redis = Redis(connection_pool=redis_pool)
+    http_timeout = ClientTimeout(total=_HTTP_TIMEOUT_SECONDS)
 
     try:
-        async with ClientSession(timeout=ClientTimeout(total=_HTTP_TIMEOUT)) as http:
-            token_provider = build_spotify_token_provider(
-                http, db_sessionmaker, config.spotify, config.encryption_key
+        async with ClientSession(timeout=http_timeout) as http_session:
+            access_token_provider = build_spotify_token_provider(
+                http_session, db_sessionmaker, config.spotify, config.encryption_key
             )
-            await run_worker(
-                config.postgres,
-                _build_processor(
-                    db_sessionmaker,
-                    build_spotify_user_client(http, token_provider, config.spotify),
-                    build_spotify_cache(
-                        RedisClient(redis), config.spotify, config.encryption_key
-                    ),
-                    config.queue,
-                ),
-                _build_dispatcher(db_sessionmaker, config.queue, config.resend),
+            spotify_users = build_spotify_user_client(
+                http_session, access_token_provider, config.spotify
             )
+            spotify_cache = build_spotify_cache(
+                RedisClient(redis), config.spotify, config.encryption_key
+            )
+
+            processor = _build_processor(
+                db_sessionmaker, spotify_users, spotify_cache, config.queue
+            )
+            dispatcher = _build_dispatcher(db_sessionmaker, config.queue, config.resend)
+            await run_worker(config.postgres, processor, dispatcher)
     finally:
         await redis.aclose()
         await db_engine.dispose()
@@ -154,31 +179,31 @@ async def _run_configured_worker(config: Config) -> None:
 
 def _build_processor(
     db_sessionmaker: async_sessionmaker[AsyncSession],
-    spotify: SpotifyUserDirectory,
-    sessions: SessionTerminator,
-    config: QueueConfig,
+    spotify_users: SpotifyUserDirectory,
+    session_terminator: SessionTerminator,
+    queue_config: QueueConfig,
 ) -> QueueProcessor:
     return QueueProcessor(
         AccessRequestRepository(db_sessionmaker),
-        spotify,
-        sessions,
-        user_limit=config.user_limit,
-        daily_add_limit=config.daily_add_limit,
-        access_duration=timedelta(seconds=config.user_ttl),
-        poll_interval=config.poll_interval,
+        spotify_users,
+        session_terminator,
+        user_limit=queue_config.user_limit,
+        daily_add_limit=queue_config.daily_add_limit,
+        access_duration=timedelta(seconds=queue_config.user_ttl),
+        poll_interval=queue_config.poll_interval,
         now_factory=_utc_now,
     )
 
 
 def _build_dispatcher(
     db_sessionmaker: async_sessionmaker[AsyncSession],
-    config: QueueConfig,
-    resend: ResendConfig,
+    queue_config: QueueConfig,
+    resend_config: ResendConfig,
 ) -> EmailDispatcher:
     return EmailDispatcher(
         db_sessionmaker,
-        ResendEmailSender(resend.api_key.get_secret_value()),
-        link_ttl=timedelta(seconds=config.verification_ttl),
+        ResendEmailSender(resend_config.api_key.get_secret_value()),
+        link_ttl=timedelta(seconds=queue_config.verification_ttl),
         now_factory=_utc_now,
     )
 

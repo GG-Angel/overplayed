@@ -228,7 +228,7 @@ async def test_loop_continues_after_an_error():
             raise RuntimeError("Spotify is down")
         return 300.0
 
-    async with running(run_repeatedly(step, asyncio.Event(), error_delay=0.1)):
+    async with running(run_repeatedly(step, asyncio.Event(), error_delay_seconds=0.1)):
         await eventually(lambda: len(called_at) == 2)
 
     assert called_at[1] - called_at[0] >= 0.09
@@ -244,7 +244,7 @@ async def test_wake_during_a_step_is_not_lost():
             wake.set()
         return 300.0
 
-    async with running(run_repeatedly(step, wake, error_delay=300)):
+    async with running(run_repeatedly(step, wake, error_delay_seconds=300)):
         await eventually(lambda: len(calls) == 2)
         await asyncio.sleep(0.05)
         assert len(calls) == 2
