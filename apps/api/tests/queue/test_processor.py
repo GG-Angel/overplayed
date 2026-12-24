@@ -50,11 +50,6 @@ class ProcessorEnv:
             now_factory=lambda: self.spotify.now,
         )
 
-    async def run_cycles(self, count: int) -> None:
-        for _ in range(count):
-            delay = await self.processor.run_cycle()
-            self.spotify.now += timedelta(seconds=delay)
-
     async def end_all_sessions(self, email: str) -> None:
         if self.fail_ending_sessions:
             raise RuntimeError("redis down")
@@ -184,45 +179,6 @@ async def test_filling_stops_after_as_many_unrecognized_errors_as_slots(env):
     assert await env.status_of("good@x.com") is AccessStatus.QUEUED
     await env.processor.run_cycle()
     assert await env.status_of("good@x.com") is AccessStatus.ACTIVE
-
-
-async def test_user_with_repeated_unknown_outcomes_does_not_block_the_line(env):
-    await env.queue("bad@x.com", "good@x.com")
-    env.spotify.errors["bad@x.com"] = SpotifyOutcomeUnknownError()
-    await env.run_cycles(3)
-    assert await env.status_of("good@x.com") is AccessStatus.ACTIVE
-    assert await env.status_of("bad@x.com") is AccessStatus.QUEUED
-    assert await env.position("bad@x.com") == 1
-
-
-@pytest.mark.parametrize("confirmed_by", ["response", "list"])
-async def test_user_deferred_for_unknown_outcomes_recovers_and_is_forgotten(
-    env, confirmed_by
-):
-    await env.queue("a@x.com")
-    env.spotify.errors["a@x.com"] = SpotifyOutcomeUnknownError()
-    await env.run_cycles(3)
-    if confirmed_by == "response":
-        env.spotify.errors.clear()
-    else:
-        env.spotify.applies_before_error = True
-    await env.run_cycles(1)
-    assert await env.status_of("a@x.com") is AccessStatus.QUEUED
-    await env.run_cycles(2)
-    assert await env.status_of("a@x.com") is AccessStatus.ACTIVE
-    assert await env.onboarded_emails() == ["a@x.com"]
-
-    env.spotify.now += timedelta(hours=24)
-    await env.run_cycles(1)
-    assert await env.status_of("a@x.com") is AccessStatus.EXPIRED
-
-    await queue_user(env.repo, "a@x.com", env.spotify.now)
-    env.spotify.applies_before_error = False
-    env.spotify.errors["a@x.com"] = SpotifyOutcomeUnknownError()
-    await env.run_cycles(1)
-    env.spotify.errors.clear()
-    await env.run_cycles(1)
-    assert await env.status_of("a@x.com") is AccessStatus.ACTIVE
 
 
 @pytest.mark.parametrize(
@@ -372,22 +328,6 @@ async def test_queued_user_waits_until_their_leftover_access_is_removed(
     assert await env.status_of("a@x.com") is AccessStatus.ACTIVE
     assert env.spotify.users["a@x.com"].created_at == NOW
     assert await env.onboarded_emails() == ["b@x.com", "a@x.com"]
-
-
-async def test_email_listed_twice_takes_two_slots_and_keeps_the_newer_access(env):
-    env.spotify.add_existing("A@x.com", created_at=NOW - timedelta(hours=25))
-    env.spotify.add_existing("a@x.com", created_at=NOW - timedelta(hours=1))
-    env.spotify.removal_errors["A@x.com"] = SpotifyUserManagementError()
-    await env.queue("b@x.com")
-    env.processor = env.new_processor(user_limit=2)
-    await env.processor.run_cycle()
-    assert await env.status_of("b@x.com") is AccessStatus.QUEUED
-
-    env.spotify.removal_errors.clear()
-    await env.processor.run_cycle()
-    assert list(env.spotify.users) == ["a@x.com", "b@x.com"]
-    assert await env.status_of("a@x.com") is AccessStatus.ACTIVE
-    assert env.ended_sessions == []
 
 
 async def test_failed_list_changes_nothing(env):

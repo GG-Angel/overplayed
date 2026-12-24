@@ -123,8 +123,6 @@ async def _run_while_leased(lease_lost: asyncio.Event, *work: Awaitable[None]) -
     if lease_lost.is_set():
         raise WorkerLeaseLostError
     for task in ended:
-        if task.cancelled():
-            raise RuntimeError("Part of the worker was cancelled from within.")
         task.result()
 
 

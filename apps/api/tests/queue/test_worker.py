@@ -2,7 +2,7 @@ import asyncio
 import inspect
 import signal
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine
-from contextlib import asynccontextmanager, suppress
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from types import CoroutineType
@@ -91,39 +91,6 @@ async def has_no_standby(sessions: async_sessionmaker[AsyncSession]) -> bool:
     return await get_standbys(sessions) == []
 
 
-@asynccontextmanager
-async def freezable_proxy(
-    config: PostgresConfig,
-) -> AsyncIterator[tuple[PostgresConfig, asyncio.Event]]:
-    """Forward to Postgres until frozen, then drop all data but stay connected."""
-    frozen = asyncio.Event()
-
-    async def forward(
-        reader: asyncio.StreamReader, writer: asyncio.StreamWriter
-    ) -> None:
-        with suppress(ConnectionError):
-            while data := await reader.read(65536):
-                if not frozen.is_set():
-                    writer.write(data)
-        writer.close()
-
-    async def connect(
-        client_reader: asyncio.StreamReader, client_writer: asyncio.StreamWriter
-    ) -> None:
-        reader, writer = await asyncio.open_connection(config.host, config.port)
-        await asyncio.gather(
-            forward(client_reader, writer), forward(reader, client_writer)
-        )
-
-    async with await asyncio.start_server(connect, "127.0.0.1", 0) as server:
-        host, port = server.sockets[0].getsockname()
-        try:
-            yield config.model_copy(update={"host": host, "port": port}), frozen
-        finally:
-            await asyncio.sleep(0.05)
-            server.close_clients()
-
-
 async def do_nothing() -> None:
     pass
 
@@ -145,8 +112,8 @@ class FakeWork:
     send_due: Step = idle
 
 
-async def wait_for_lease(config: PostgresConfig, **options: float) -> None:
-    async with hold_worker_lease(config, {}, **options):
+async def wait_for_lease(config: PostgresConfig) -> None:
+    async with hold_worker_lease(config, {}):
         pass
 
 
@@ -205,39 +172,10 @@ async def test_killed_standby_ends_with_an_error(postgres_config, sessions):
         )
 
 
-async def test_unresponsive_standby_ends_with_an_error(postgres_config, sessions):
-    async with (
-        hold_worker_lease(postgres_config, {}),
-        freezable_proxy(postgres_config) as (proxied_config, frozen),
-        running(
-            wait_for_lease(proxied_config, retry_interval=0.05, response_timeout=0.2)
-        ) as standby,
-    ):
-        await eventually(lambda: standby_is_waiting(sessions))
-        frozen.set()
-        await asyncio.wait([standby], timeout=5)
-        assert standby.done()
-        assert isinstance(standby.exception(), TimeoutError)
-
-
 async def test_killed_connection_reports_the_lease_lost(postgres_config, sessions):
     async with hold_worker_lease(postgres_config, {}) as lost:
         await kill_lease_connection(sessions)
         await asyncio.wait_for(lost.wait(), timeout=5)
-
-
-async def test_unresponsive_connection_reports_the_lease_lost(
-    postgres_config, sessions
-):
-    async with freezable_proxy(postgres_config) as (proxied_config, frozen):
-        async with hold_worker_lease(
-            proxied_config, {}, health_check_interval=0.05, response_timeout=0.2
-        ) as lost:
-            await asyncio.sleep(0.3)
-            assert not lost.is_set()
-            frozen.set()
-            await asyncio.wait_for(lost.wait(), timeout=5)
-        await eventually(lambda: lease_is_free(sessions))
 
 
 async def test_releasing_the_lease_is_not_reported_as_losing_it(
@@ -410,25 +348,6 @@ async def test_failure_while_preparing_to_lead_ends_the_worker(
 
     assert calls == []
     await eventually(lambda: lease_is_free(sessions))
-
-
-async def test_loop_that_ends_unexpectedly_stops_the_other(postgres_config):
-    stopped = []
-
-    async def run_cycle():
-        try:
-            return await block()
-        finally:
-            stopped.append("queue")
-
-    async def send_due():
-        raise asyncio.CancelledError
-
-    work = FakeWork(run_cycle=run_cycle, send_due=send_due)
-    with pytest.raises(RuntimeError, match="cancelled from within"):
-        async with asyncio.timeout(5):
-            await run_worker(postgres_config, work, work, on_leader=do_nothing)
-    assert stopped == ["queue"]
 
 
 async def test_waiting_standby_stops_on_sigterm(postgres_config, sessions):

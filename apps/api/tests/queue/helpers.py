@@ -97,7 +97,7 @@ class RecordingSender:
 
 
 class FakeSpotify:
-    """Spotify's user management, keyed by email in the case it was added with."""
+    """Spotify's user management, keyed by email."""
 
     def __init__(self, *, limit: int = 5, now: datetime = NOW):
         self.users: dict[str, SpotifyUser] = {}
