@@ -4,15 +4,15 @@ import Skeleton from "@/components/ui/Skeleton";
 import { cn, formatCount, formatDateTime, pluralize } from "@/lib/utils";
 
 type AvailabilityMeterProps = {
-  status: QueueOverviewResponse | undefined;
+  overview: QueueOverviewResponse | undefined;
 };
 
-const AvailabilityMeter = ({ status }: AvailabilityMeterProps) => {
-  if (!status) {
+const AvailabilityMeter = ({ overview }: AvailabilityMeterProps) => {
+  if (!overview) {
     return <Skeleton radius="lg" className="w-full max-w-sm self-center h-18" />;
   }
 
-  const { total_slots, filled_slots, open_slots, num_waiting } = status;
+  const { total_slots, filled_slots, open_slots, num_waiting, next_available_time } = overview;
   const slots = Array.from({ length: total_slots }, (_, index) => ({
     number: index + 1,
     isFilled: index < filled_slots,
@@ -40,9 +40,9 @@ const AvailabilityMeter = ({ status }: AvailabilityMeterProps) => {
             No slots are available. {formatCount(num_waiting)} {pluralize("user", num_waiting)}{" "}
             {num_waiting === 1 ? "is" : "are"} in line.
           </p>
-          {status.next_available_time && (
+          {next_available_time && (
             <p className="text-xs text-muted">
-              Earliest available time: {formatDateTime(status.next_available_time)}
+              Earliest available time: {formatDateTime(next_available_time)}
             </p>
           )}
         </div>

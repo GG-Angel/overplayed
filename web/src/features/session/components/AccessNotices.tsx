@@ -43,7 +43,7 @@ export const EmailCollectionModal = ({ onClose }: Pick<ModalProps, "onClose">) =
 };
 
 // keyed by the ?error= param the server redirects back with
-const authErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undefined> = {
+const redirectErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undefined> = {
   no_access: {
     title: "You don't have access yet",
     dismissLabel: "Understood.",
@@ -88,9 +88,9 @@ const authErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undef
   },
 };
 
-export const AuthErrorModal = ({ error }: { error: string | null }) => {
+export const RedirectErrorModal = ({ errorCode }: { errorCode: string | null }) => {
   const [isDismissed, setIsDismissed] = useState(false);
-  const notice = authErrorNotices[error ?? ""];
+  const notice = redirectErrorNotices[errorCode ?? ""];
 
   if (!notice || isDismissed) return null;
   return <NoticeModal {...notice} onClose={() => setIsDismissed(true)} />;

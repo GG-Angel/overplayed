@@ -6,12 +6,12 @@ import useAccessCountdown from "../hooks/useAccessCountdown";
 
 const describeAccess = (
   access: GetAccessStatusQueryResult,
-  label: string | null,
+  timeLeft: string | null,
   isExpired: boolean
 ) => {
   switch (access.status) {
     case "active":
-      return isExpired ? "Access expired" : `Access · ${label} left`;
+      return isExpired ? "Access expired" : `Access · ${timeLeft} left`;
     case "in_queue":
       return `#${access.position_in_queue} in line`;
     case "confirmation_pending":
@@ -24,15 +24,15 @@ const describeAccess = (
 };
 
 const DropdownAccessStatusItem = () => {
-  const { access, isLoading, label, isLow, isExpired } = useAccessCountdown();
+  const { access, isLoading, timeLeft, isEndingSoon, isExpired } = useAccessCountdown();
 
   if (isLoading || !access) return null;
 
   return (
     <DropdownMenuItem className="text-xs text-muted">
-      <Hourglass className={cn("size-3.5 shrink-0", isLow && "text-destructive")} />
-      <span className={cn("truncate", isLow && "text-destructive font-medium")}>
-        {describeAccess(access, label, isExpired)}
+      <Hourglass className={cn("size-3.5 shrink-0", isEndingSoon && "text-destructive")} />
+      <span className={cn("truncate", isEndingSoon && "text-destructive font-medium")}>
+        {describeAccess(access, timeLeft, isExpired)}
       </span>
     </DropdownMenuItem>
   );
