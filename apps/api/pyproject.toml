@@ -52,4 +52,4 @@ build-backend = "hatchling.build"
 packages = ["src"]
 
 [tool.ruff.lint]
-ignore = ["B008", "BLE001"]
+ignore = ["BLE001"]

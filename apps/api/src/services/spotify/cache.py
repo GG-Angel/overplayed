@@ -68,7 +68,9 @@ class SpotifyCache:
             logger.warning(f"No sessions found for email: {email}")
             return
 
-        session_keys = [self._build_session_key_from_id(session_id) for session_id in session_ids]  # fmt: skip
+        session_keys = [
+            self._build_session_key_from_id(session_id) for session_id in session_ids
+        ]
         user_keys = []
 
         for session_id in session_ids:

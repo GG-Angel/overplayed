@@ -47,9 +47,15 @@ class DatabaseService:
         try:
             self.db.add(session)
             await self.db.commit()
-            logger.info(f"Recorded swipe session for user {session.user_id} with {session.tracks_swiped} swipes")  # fmt: skip
+            logger.info(
+                f"Recorded swipe session for user {session.user_id} "
+                f"with {session.tracks_swiped} swipes"
+            )
         except IntegrityError:
-            logger.warning(f"Ignoring swipe session record for user {session.user_id} due to integrity error")  # fmt: skip
+            logger.warning(
+                f"Ignoring swipe session record for user {session.user_id} "
+                "due to integrity error"
+            )
 
     async def get_global_swipe_stats(self) -> GlobalSwipeAggregates:
         result = await self.db.execute(

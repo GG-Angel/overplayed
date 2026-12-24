@@ -5,10 +5,9 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-import src.database.schemas  # noqa: F401
 from alembic import context
 from src.core.config import PostgresConfig
-from src.database.base import Base
+from src.database.schemas import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
