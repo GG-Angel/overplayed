@@ -75,8 +75,17 @@ jobs:
       - name: Type check
         run: bun run typecheck
 
+      - name: Unit tests
+        run: bun run test
+
       - name: Build
         run: bun run build
+
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: bun run test:e2e
 
   build-images:
     name: Build ${{ matrix.name }} image
