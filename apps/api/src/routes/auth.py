@@ -99,7 +99,8 @@ async def oauth_callback(
     "/logout",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
-        401: {"model": ErrorResponse, "description": "Missing or expired session."}
+        401: {"model": ErrorResponse, "description": "Missing or expired session."},
+        500: {"model": ErrorResponse, "description": "Session could not be ended."},
     },
 )
 @limiter.limit("15/minute")

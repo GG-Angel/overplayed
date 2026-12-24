@@ -178,6 +178,16 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Session could not be ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
