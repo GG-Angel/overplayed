@@ -123,7 +123,7 @@ const RequestAccessPage = () => {
       } as const;
     }
     if (accessStatus.error?.status === 404) return { kind: "unregistered" } as const;
-    if (accessStatus.isError) {
+    if (accessStatus.isError && !accessStatus.data) {
       return { kind: "error", message: `Failed to load the status for ${checkedEmail}.` } as const;
     }
 
