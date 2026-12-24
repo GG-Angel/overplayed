@@ -278,7 +278,7 @@ async def test_daily_limit_counts_users_who_already_left(repo, sessions):
 - [ ] **Step 2: Run** `uv run pytest tests/queue/test_worker_transitions.py`. Expected: FAIL, methods missing.
 
 - [ ] **Step 3: Implement.**
-  - `claim_next`: occupied is `len(listed)` plus the `activating` and `active` rows whose email is not in `listed`. Recent additions are the `user_additions` rows with `added_at` later than `now` minus 24 hours, plus the `activating` rows. If either reaches its limit, return `None`. Otherwise select the first `queued` row by `(queued_at, id)` whose `next_attempt_at` is null or not after `now`, `FOR UPDATE SKIP LOCKED`, and set `activating`. Commit before returning.
+  - `claim_next`: occupied is `len(listed)` plus the `activating` and `active` rows whose email is not in `listed`. Recent additions are the `user_additions` rows with `added_at` later than `now` minus 24 hours, plus the `activating` rows. If either reaches its limit, return `None`. Otherwise select the first `queued` row by `(queued_at, id)` whose `next_attempt_at` is null or not after `now`, `FOR UPDATE`, and set `activating`. Commit before returning.
   - `activate`: conditional on email and `from_status`. Sets `activated_at = user.created_at` and inserts a `user_additions` row with the same time. With `notify`, inserts an `onboarded` job with `{"email": email}` and notifies `EMAIL_CHANNEL`, in the same transaction and only if the row changed.
   - `adopt`: inserts an `active` row with `requested_at = user.created_at`, doing nothing on conflict. If it inserts, it also adds a `user_additions` row.
   - `requeue`: conditional on `activating`.

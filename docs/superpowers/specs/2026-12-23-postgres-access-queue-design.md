@@ -113,7 +113,7 @@ The token stays on the row after use, so a repeated click redirects to the user'
 | Our row | On Spotify's list | Action |
 |---|---|---|
 | `activating` | Yes | Mark `active` and save the onboarded email |
-| `activating` | No | Return to `queued`. If this happens twice in a row, also defer the user for two poll intervals so others can go first |
+| `activating` | No | Return to `queued` |
 | `active` | No | Mark `expired`, but only if missing in two consecutive cycles, since the list may lag. Their app sessions are left to run out |
 | none or `expired` | Yes | Record as `active` with Spotify's creation time, no email |
 | `pending`, `queued` or `failed` | Yes, added after `requested_at` | Mark `active` |
@@ -208,6 +208,6 @@ Module layout, backoff timings, HTTP timeout values and index choices.
 
 ## Decisions made without asking
 
-- Users may see "in queue" for a few seconds after clicking the link, because the API no longer activates them directly.
+- Users may see "in queue" for a few seconds after clicking the link, because the API no longer activates them directly. The access page refreshes itself while they are in the queue.
 - Users added by hand in Spotify's dashboard are evicted after 24 hours, as they are today.
 - Session lookups by email are lowercased, so eviction finds a user's sessions regardless of case.
