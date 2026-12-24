@@ -7,7 +7,7 @@ from fastapi.security import APIKeyCookie
 from spotipy import Spotify, SpotifyOAuth
 
 from src.cache.client import RedisClient, get_redis_client
-from src.core.exceptions import UnauthorizedException
+from src.core.problems import SessionExpiredError
 from src.services.spotify.cache import SpotifyCache, build_spotify_cache
 from src.services.spotify.client import SpotifyClient
 from src.services.spotify.models import (
@@ -34,7 +34,7 @@ session_cookie = APIKeyCookie(
 
 def get_session_id(session_id: Annotated[str | None, Security(session_cookie)]) -> str:
     if not session_id:
-        raise UnauthorizedException()
+        raise SessionExpiredError()
     return session_id
 
 
@@ -53,7 +53,7 @@ async def get_spotify_service(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> SpotifyService:
     if not (session_info := await cache.get_session(session_id)):
-        raise UnauthorizedException()
+        raise SessionExpiredError()
 
     if _is_token_expired(session_info.expires_at):
         new_token_info = await _refresh_token(oauth, session_info)

@@ -105,7 +105,8 @@ const RequestAccessPage = () => {
       return { kind: "pending", message: "Checking your status..." } as const;
 
     if (requestAccess.isError) {
-      const detail = requestAccess.error.info?.detail;
+      const problem = requestAccess.error.info;
+      const detail = problem && "detail" in problem ? problem.detail : undefined;
       return {
         kind: "error",
         message:

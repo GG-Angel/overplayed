@@ -2,13 +2,18 @@ import asyncio
 from typing import Annotated, Any, cast
 from urllib.parse import urlsplit, urlunsplit
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.responses import RedirectResponse
 from loguru import logger
 from spotipy import Spotify, SpotifyOAuth
 
 from src.core.limiter import limiter
-from src.routes.schemas import ErrorResponse
+from src.core.problems import (
+    InvalidRedirectError,
+    LogoutFailedError,
+    SessionExpiredError,
+    eh,
+)
 from src.services.spotify.cache import SpotifyCache
 from src.services.spotify.dependencies import (
     get_session_id,
@@ -29,9 +34,7 @@ router = APIRouter()
     response_class=RedirectResponse,
     status_code=status.HTTP_307_TEMPORARY_REDIRECT,
     response_description="Redirect to Spotify.",
-    responses={
-        400: {"model": ErrorResponse, "description": "Redirect path is not relative."}
-    },
+    responses={400: eh.generate_swagger_response(InvalidRedirectError)},
 )
 @limiter.limit("15/minute")
 def login(
@@ -41,7 +44,7 @@ def login(
 ) -> RedirectResponse:
     """Redirects to the Spotify OAuth page for this application."""
     if not _is_valid_redirect_path(redirect_to):
-        raise HTTPException(status_code=400, detail="Invalid redirect path.")
+        raise InvalidRedirectError()
     return RedirectResponse(url=oauth.get_authorize_url(state=redirect_to))
 
 
@@ -99,8 +102,8 @@ async def oauth_callback(
     "/logout",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
-        401: {"model": ErrorResponse, "description": "Missing or expired session."},
-        500: {"model": ErrorResponse, "description": "Session could not be ended."},
+        401: eh.generate_swagger_response(SessionExpiredError),
+        500: eh.generate_swagger_response(LogoutFailedError),
     },
 )
 @limiter.limit("15/minute")
@@ -120,7 +123,7 @@ async def logout(
         )
     except Exception as e:
         logger.error(f"Failed to log out user: {e}")
-        raise HTTPException(detail="Failed to log out.", status_code=500)
+        raise LogoutFailedError() from e
 
     response.delete_cookie(
         key="session_id",

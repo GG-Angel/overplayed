@@ -19,10 +19,6 @@ class _Schema(BaseModel):
     )
 
 
-class ErrorResponse(_Schema):
-    detail: str
-
-
 class ExternalUrlsResponse(_Schema):
     spotify: str
 

@@ -3,10 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 
 from src.core.limiter import limiter
+from src.core.problems import SessionExpiredError, eh
 from src.database.service import DatabaseService, get_database_service
 from src.routes.schemas import (
     CurrentUserResponse,
-    ErrorResponse,
     LeaderboardResponse,
 )
 from src.services.spotify.dependencies import get_spotify_service
@@ -19,9 +19,7 @@ router = APIRouter()
 @router.get(
     "/me",
     response_model=CurrentUserResponse,
-    responses={
-        401: {"model": ErrorResponse, "description": "Missing or expired session."}
-    },
+    responses={401: eh.generate_swagger_response(SessionExpiredError)},
 )
 @limiter.limit("30/minute")
 async def get_current_user(

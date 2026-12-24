@@ -1,6 +1,6 @@
 from fastapi import BackgroundTasks
 
-from src.core.exceptions import BadRequestException
+from src.core.problems import InvalidSwipesError
 from src.database.schemas import SwipeSession, User
 from src.database.service import DatabaseService
 from src.services.spotify.models import LIKED_SONGS_ID, Playlist
@@ -22,7 +22,7 @@ class SwipeService:
     ) -> Playlist | None:
         source = await self.spotify.get_playlist(playlist_id)
         if not (len(form.uris) <= form.tracks_swiped <= source.tracks.total):
-            raise BadRequestException()
+            raise InvalidSwipesError()
 
         backup = None
         if form.options.backup_enabled:

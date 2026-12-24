@@ -1,16 +1,21 @@
 from typing import Annotated
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import RedirectResponse
 from loguru import logger
 
 from src.core.limiter import limiter
+from src.core.problems import (
+    AccessNotRequestedError,
+    TurnstileFailedError,
+    UnknownSpotifyUserError,
+    eh,
+)
 from src.routes.schemas import (
     AccessStatusResponse,
     ActiveUserStatusResponse,
     ConfirmationPendingResponse,
-    ErrorResponse,
     QueuedUserStatusResponse,
     QueueOverviewResponse,
 )
@@ -49,9 +54,7 @@ async def get_queue_overview(
 
 @router.get(
     "/users/{email}",
-    responses={
-        404: {"model": ErrorResponse, "description": "Email has not requested access."}
-    },
+    responses={404: eh.generate_swagger_response(AccessNotRequestedError)},
 )
 @limiter.limit("60/minute")
 async def get_access_status(
@@ -61,7 +64,7 @@ async def get_access_status(
 ) -> AccessStatusResponse:
     user_status = await service.get_user_status(email)
     if user_status is None:
-        raise HTTPException(status_code=404, detail=f"{email} has not been registered.")
+        raise AccessNotRequestedError(f"{email} has not been registered.")
     match user_status.status:
         case "active":
             return ActiveUserStatusResponse(
@@ -81,11 +84,8 @@ async def get_access_status(
     "/requests",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
-        400: {
-            "model": ErrorResponse,
-            "description": "No Spotify account uses this email.",
-        },
-        403: {"model": ErrorResponse, "description": "Turnstile verification failed."},
+        400: eh.generate_swagger_response(UnknownSpotifyUserError),
+        403: eh.generate_swagger_response(TurnstileFailedError),
     },
 )
 @limiter.limit("5/hour")
@@ -99,9 +99,8 @@ async def request_access(
     try:
         await service.register_user(form.email)
     except UnknownUserError as e:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Spotify user with email {form.email} does not exist.",
+        raise UnknownSpotifyUserError(
+            f"Spotify user with email {form.email} does not exist."
         ) from e
 
 

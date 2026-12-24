@@ -5,8 +5,13 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Path, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from src.core.limiter import limiter
+from src.core.problems import (
+    InvalidSwipesError,
+    PlaylistNotFoundError,
+    SessionExpiredError,
+    eh,
+)
 from src.routes.schemas import (
-    ErrorResponse,
     PlaylistResponse,
     SwipesResponse,
     TrackResponse,
@@ -28,9 +33,7 @@ class NDJSONResponse(StreamingResponse, JSONResponse):
 @router.get(
     "",
     response_model=list[PlaylistResponse],
-    responses={
-        401: {"model": ErrorResponse, "description": "Missing or expired session."}
-    },
+    responses={401: eh.generate_swagger_response(SessionExpiredError)},
 )
 @limiter.limit("30/minute")
 async def list_playlists(
@@ -44,11 +47,8 @@ async def list_playlists(
     "/{playlist_id}",
     response_model=PlaylistResponse,
     responses={
-        401: {"model": ErrorResponse, "description": "Missing or expired session."},
-        404: {
-            "model": ErrorResponse,
-            "description": "Playlist not found or not owned by the user.",
-        },
+        401: eh.generate_swagger_response(SessionExpiredError),
+        404: eh.generate_swagger_response(PlaylistNotFoundError),
     },
 )
 @limiter.limit("60/minute")
@@ -65,30 +65,8 @@ async def get_playlist(
     response_class=NDJSONResponse,
     responses={
         200: {"model": TrackResponse, "description": "One track per line."},
-        401: {
-            "description": "Missing or expired session.",
-            "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
-                }
-            },
-        },
-        404: {
-            "description": "Playlist not found or not owned by the user.",
-            "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
-                }
-            },
-        },
-        429: {
-            "description": "Rate limit exceeded.",
-            "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/ErrorResponse"}
-                }
-            },
-        },
+        401: eh.generate_swagger_response(SessionExpiredError),
+        404: eh.generate_swagger_response(PlaylistNotFoundError),
     },
 )
 @limiter.limit("30/minute")
@@ -104,15 +82,9 @@ async def stream_playlist_tracks(
 @router.post(
     "/{playlist_id}/swipes",
     responses={
-        400: {
-            "model": ErrorResponse,
-            "description": "Swipe counts do not fit the playlist.",
-        },
-        401: {"model": ErrorResponse, "description": "Missing or expired session."},
-        404: {
-            "model": ErrorResponse,
-            "description": "Playlist not found or not owned by the user.",
-        },
+        400: eh.generate_swagger_response(InvalidSwipesError),
+        401: eh.generate_swagger_response(SessionExpiredError),
+        404: eh.generate_swagger_response(PlaylistNotFoundError),
     },
 )
 @limiter.limit("10/minute")

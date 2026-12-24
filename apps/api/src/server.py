@@ -5,16 +5,16 @@ from typing import Literal
 from aiohttp import ClientSession
 from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
+from fastapi_problem.handler import add_exception_handler
 from redis.asyncio import Redis
-from slowapi.errors import RateLimitExceeded
 
 from src.cache.client import RedisClient
 from src.core.database import build_engine, build_sessionmaker
-from src.core.limiter import handle_rate_limit_exceeded, limiter
+from src.core.limiter import limiter
 from src.core.oauth import build_spotify_oauth
+from src.core.problems import RateLimitedError, eh
 from src.core.redis import build_redis_pool
 from src.routes import auth, playlists, previews, queue, stats, users
-from src.routes.schemas import ErrorResponse
 from src.services.queue import (
     build_email_service,
     build_queue_repository,
@@ -90,12 +90,11 @@ def build_app() -> FastAPI:
         generate_unique_id_function=_operation_id,
     )
 
-    # rate limiting
     app.state.limiter = limiter
-    app.add_exception_handler(RateLimitExceeded, handle_rate_limit_exceeded)  # pyright: ignore[reportArgumentType] # ty:ignore[invalid-argument-type]
+    add_exception_handler(app, eh)
 
     rate_limited = APIRouter(
-        responses={429: {"model": ErrorResponse, "description": "Rate limit exceeded."}}
+        responses={429: eh.generate_swagger_response(RateLimitedError)}
     )
 
     rate_limited.include_router(auth.router, prefix="/auth", tags=["auth"])

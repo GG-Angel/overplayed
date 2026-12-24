@@ -1,7 +1,8 @@
 from aiohttp import ClientSession
-from fastapi import HTTPException, Request
+from fastapi import Request
 from loguru import logger
 
+from src.core.problems import TurnstileFailedError
 from src.services.queue.models import AccessRequest
 
 SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
@@ -36,14 +37,11 @@ class TurnstileVerifier:
         return True
 
     async def validate_request(self, request: Request, form: AccessRequest) -> None:
-        """Validate the Turnstile token in the request form. Raises HTTPException on failure."""
+        """Validate the Turnstile token in the request form. Raises TurnstileFailedError on failure."""
         forwarded_for = request.headers.get("x-forwarded-for", "")
         client_ip = forwarded_for.split(",")[0].strip() or (
             request.client.host if request.client else None
         )
 
         if not await self._verify_token(form.turnstile_token, client_ip):
-            raise HTTPException(
-                status_code=403,
-                detail="Cloudflare verification failed.",
-            )
+            raise TurnstileFailedError()

@@ -2,16 +2,13 @@ import json
 from http import HTTPStatus
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
 
 import pytest
-from slowapi.errors import RateLimitExceeded
 
-from src.core.limiter import handle_rate_limit_exceeded
 from src.server import build_app
 from src.settings import settings
 
-ERROR_REF = "#/components/schemas/ErrorResponse"
+ERROR_REF = "#/components/schemas/Problem"
 
 COMMITTED_SPEC = Path(__file__).resolve().parents[3] / "web" / "openapi.json"
 
@@ -42,9 +39,9 @@ def operations(spec: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def error_ref(operation: dict[str, Any], status: str) -> str:
-    return operation["responses"][status]["content"]["application/json"]["schema"][
-        "$ref"
-    ]
+    return operation["responses"][status]["content"]["application/problem+json"][
+        "schema"
+    ]["$ref"]
 
 
 def test_metadata(spec: dict[str, Any]) -> None:
@@ -157,8 +154,9 @@ def test_documented_errors(spec: dict[str, Any]) -> None:
 def test_errors_have_reasons(spec: dict[str, Any]) -> None:
     for operation_id, operation in operations(spec).items():
         for status, response in operation["responses"].items():
-            if status.startswith("4") and status != "422":
-                assert response["description"] != HTTPStatus(int(status)).phrase, (
+            if status in {"400", "401", "403", "404", "429"}:
+                example = response["content"]["application/problem+json"]["example"]
+                assert example["title"] != HTTPStatus(int(status)).phrase, (
                     f"{operation_id} {status} has no reason"
                 )
 
@@ -209,14 +207,14 @@ def test_docs_are_hidden_outside_debug(monkeypatch: pytest.MonkeyPatch) -> None:
     assert app.openapi()["paths"]
 
 
-def test_rate_limit_error_matches_error_response() -> None:
-    limit = MagicMock(error_message=None)
-    limit.limit = "5 per 1 hour"
-    response = handle_rate_limit_exceeded(MagicMock(), RateLimitExceeded(limit))
-    assert response.status_code == 429
-    assert json.loads(bytes(response.body)) == {
-        "detail": "Rate limit exceeded: 5 per 1 hour"
+def test_validation_errors_are_problems(spec: dict[str, Any]) -> None:
+    response = operations(spec)["get_playlist"]["responses"]["422"]
+    assert response["content"] == {
+        "application/problem+json": {
+            "schema": {"$ref": "#/components/schemas/HTTPValidationError"}
+        }
     }
+    assert "errors" in spec["components"]["schemas"]["HTTPValidationError"]["required"]
 
 
 def test_committed_spec_is_current(spec: dict[str, Any]) -> None:

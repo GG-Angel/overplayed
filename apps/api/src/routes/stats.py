@@ -3,9 +3,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 
 from src.core.limiter import limiter
+from src.core.problems import SessionExpiredError, eh
 from src.database.service import DatabaseService, get_database_service
 from src.routes.schemas import (
-    ErrorResponse,
     GlobalSwipeMetricsResponse,
     UserSwipeMetricsResponse,
 )
@@ -26,9 +26,7 @@ async def get_global_swipe_stats(
 
 @router.get(
     "/me",
-    responses={
-        401: {"model": ErrorResponse, "description": "Missing or expired session."}
-    },
+    responses={401: eh.generate_swagger_response(SessionExpiredError)},
 )
 @limiter.limit("120/minute")
 async def get_user_swipe_stats(

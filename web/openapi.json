@@ -30,21 +30,33 @@
             "description": "Redirect to Spotify."
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "400": {
-            "description": "Redirect path is not relative.",
+            "description": "Bad Request",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "invalid-redirect",
+                  "title": "Redirect path is not relative.",
+                  "status": 400,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -52,9 +64,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -125,11 +169,17 @@
             "description": "Redirect to the frontend."
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -137,9 +187,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -160,31 +242,81 @@
             "description": "Successful Response"
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "401": {
-            "description": "Missing or expired session.",
+            "description": "Unauthorized",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "500": {
-            "description": "Session could not be ended.",
+            "description": "Internal Server Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "logout-failed",
+                  "title": "Session could not be ended.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -216,21 +348,65 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "401": {
-            "description": "Missing or expired session.",
+            "description": "Unauthorized",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -266,11 +442,49 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -301,21 +515,65 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "401": {
-            "description": "Missing or expired session.",
+            "description": "Unauthorized",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -364,31 +622,49 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "401": {
-            "description": "Missing or expired session.",
+            "description": "Unauthorized",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "404": {
-            "description": "Playlist not found or not owned by the user.",
+            "description": "Not Found",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "playlist-not-found",
+                  "title": "Playlist not found or not owned by the user.",
+                  "status": 404,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -396,9 +672,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -442,31 +750,49 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "401": {
-            "description": "Missing or expired session.",
+            "description": "Unauthorized",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "404": {
-            "description": "Playlist not found or not owned by the user.",
+            "description": "Not Found",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "playlist-not-found",
+                  "title": "Playlist not found or not owned by the user.",
+                  "status": 404,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -474,9 +800,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -530,41 +888,65 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "400": {
-            "description": "Swipe counts do not fit the playlist.",
+            "description": "Bad Request",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "invalid-swipes",
+                  "title": "Swipe counts do not fit the playlist.",
+                  "status": 400,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "401": {
-            "description": "Missing or expired session.",
+            "description": "Unauthorized",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "404": {
-            "description": "Playlist not found or not owned by the user.",
+            "description": "Not Found",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "playlist-not-found",
+                  "title": "Playlist not found or not owned by the user.",
+                  "status": 404,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -572,9 +954,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -613,11 +1027,17 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -625,9 +1045,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -654,11 +1106,49 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -685,21 +1175,65 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "401": {
-            "description": "Missing or expired session.",
+            "description": "Unauthorized",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -731,11 +1265,49 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -792,21 +1364,33 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "404": {
-            "description": "Email has not requested access.",
+            "description": "Not Found",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "access-not-requested",
+                  "title": "Email has not requested access.",
+                  "status": 404,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -814,9 +1398,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -846,31 +1462,49 @@
             "description": "Successful Response"
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "400": {
-            "description": "No Spotify account uses this email.",
+            "description": "Bad Request",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "unknown-spotify-user",
+                  "title": "No Spotify account uses this email.",
+                  "status": 400,
+                  "detail": "Additional error context."
                 }
               }
             }
           },
           "403": {
-            "description": "Turnstile verification failed.",
+            "description": "Forbidden",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "turnstile-failed",
+                  "title": "Turnstile verification failed.",
+                  "status": 403,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -878,9 +1512,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -912,11 +1578,17 @@
             "description": "Redirect to the access page."
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Too Many Requests",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -924,9 +1596,41 @@
           "422": {
             "description": "Validation Error",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -950,6 +1654,38 @@
                   "type": "string",
                   "const": "ok!",
                   "title": "Response Health Check"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
                 }
               }
             }
@@ -1156,19 +1892,6 @@
         ],
         "title": "CurrentUserResponse"
       },
-      "ErrorResponse": {
-        "properties": {
-          "detail": {
-            "type": "string",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "required": [
-          "detail"
-        ],
-        "title": "ErrorResponse"
-      },
       "ExternalIdsResponse": {
         "properties": {
           "isrc": {
@@ -1230,15 +1953,32 @@
       },
       "HTTPValidationError": {
         "properties": {
-          "detail": {
+          "title": {
+            "type": "string",
+            "title": "Problem title"
+          },
+          "type": {
+            "type": "string",
+            "title": "Problem type"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status code"
+          },
+          "errors": {
+            "type": "array",
             "items": {
               "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
+            }
           }
         },
         "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "errors"
+        ],
         "title": "HTTPValidationError"
       },
       "ImageResponse": {
@@ -1794,6 +2534,40 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Problem": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Problem title"
+          },
+          "type": {
+            "type": "string",
+            "title": "Problem type"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status code"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "title": "Problem"
       }
     },
     "securitySchemes": {

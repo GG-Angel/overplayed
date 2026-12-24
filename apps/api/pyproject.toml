@@ -10,6 +10,7 @@ dependencies = [
     "asyncpg>=0.31.0",
     "asyncpg-stubs>=0.31.2",
     "cryptography>=50.0.0",
+    "fastapi-problem>=0.13.0",
     "fastapi[standard]>=0.140.7",
     "loguru>=0.7.3",
     "prometheus-fastapi-instrumentator>=8.1.0",

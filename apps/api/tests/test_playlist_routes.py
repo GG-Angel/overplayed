@@ -3,8 +3,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
+from slowapi.errors import RateLimitExceeded
 
-from src.core.exceptions import NotFoundException
+from src.core.problems import PlaylistNotFoundError
 from src.server import build_app
 from src.services.spotify.dependencies import get_spotify_service
 from src.services.spotify.models import Track
@@ -70,9 +71,58 @@ def test_stream_playlist_tracks(service: MagicMock) -> None:
 def test_stream_playlist_tracks_returns_404_for_unknown_playlist(
     service: MagicMock,
 ) -> None:
-    service.get_playlist = AsyncMock(side_effect=NotFoundException())
+    service.get_playlist = AsyncMock(side_effect=PlaylistNotFoundError())
 
     response = build_client(service).get(f"/api/playlists/{PLAYLIST_ID}/tracks")
 
     assert response.status_code == 404
-    assert response.json() == {"detail": "Resource not found"}
+    assert response.headers["content-type"] == "application/problem+json"
+    assert response.json() == {
+        "type": "playlist-not-found",
+        "title": "Playlist not found or not owned by the user.",
+        "status": 404,
+    }
+
+
+def test_rate_limit_is_a_problem(service: MagicMock) -> None:
+    limit = MagicMock(error_message=None)
+    limit.limit = "30 per 1 minute"
+    service.get_playlist = AsyncMock(side_effect=RateLimitExceeded(limit))
+
+    response = build_client(service).get(f"/api/playlists/{PLAYLIST_ID}")
+
+    assert response.status_code == 429
+    assert response.json() == {
+        "type": "rate-limited",
+        "title": "Rate limit exceeded.",
+        "status": 429,
+        "detail": "30 per 1 minute",
+    }
+
+
+def test_validation_error_is_a_problem(service: MagicMock) -> None:
+    response = build_client(service).get("/api/playlists/not-a-playlist")
+
+    assert response.status_code == 422
+    assert response.headers["content-type"] == "application/problem+json"
+    body = response.json()
+    assert body["type"] == "request-validation-failed"
+    assert body["status"] == 422
+    assert body["errors"][0]["loc"] == ["path", "playlist_id"]
+
+
+def test_unhandled_error_hides_detail(service: MagicMock) -> None:
+    service.get_playlist = AsyncMock(side_effect=RuntimeError("secret"))
+    app = build_app()
+    app.dependency_overrides[get_spotify_service] = lambda: service
+
+    response = TestClient(app, raise_server_exceptions=False).get(
+        f"/api/playlists/{PLAYLIST_ID}"
+    )
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "type": "unhandled-exception",
+        "title": "Unhandled exception occurred.",
+        "status": 500,
+    }
