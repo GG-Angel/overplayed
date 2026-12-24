@@ -4,6 +4,7 @@ from datetime import timedelta
 import pytest
 
 from src.database.schemas import AccessStatus, EmailKind
+from src.services.queue.dispatcher import EmailDispatcher
 from src.services.queue.errors import (
     SpotifyOutcomeUnknownError,
     SpotifyUnavailableError,
@@ -15,6 +16,7 @@ from src.services.queue.requests import AccessRequestRepository
 from tests.queue.helpers import (
     NOW,
     FakeSpotify,
+    RecordingSender,
     all_jobs,
     queue_user,
     request,
@@ -88,6 +90,34 @@ class ProcessorEnv:
 @pytest.fixture
 def env(repo, sessions):
     return ProcessorEnv(repo, sessions)
+
+
+async def test_user_who_joins_during_a_cycle_gets_the_onboarded_email(env, monkeypatch):
+    await env.queue("first@x.com")
+    add_user = env.spotify.add_user
+
+    async def add_user_while_another_joins(email):
+        if email == "first@x.com":
+            env.spotify.now += timedelta(seconds=5)
+            await request(env.repo, "late@x.com", "late", now=env.spotify.now)
+            env.spotify.now += timedelta(seconds=20)
+            await env.repo.verify("late", now=env.spotify.now)
+        return await add_user(email)
+
+    monkeypatch.setattr(env.spotify, "add_user", add_user_while_another_joins)
+    sender = RecordingSender()
+    dispatcher = EmailDispatcher(
+        env.sessions,
+        sender,
+        link_ttl=timedelta(minutes=15),
+        now_factory=lambda: env.spotify.now,
+    )
+
+    await env.processor.run_cycle()
+    await dispatcher.send_due()
+
+    onboarded = [e.to for e in sender.delivered if e.template_id == "onboarded-email"]
+    assert sorted(onboarded) == ["first@x.com", "late@x.com"]
 
 
 @pytest.mark.parametrize("applied", [True, False])

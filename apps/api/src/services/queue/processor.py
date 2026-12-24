@@ -77,18 +77,14 @@ class QueueProcessor:
         listed_emails = {user.email for user in listed}
         unlisted = [row for row in rows.values() if row.email not in listed_emails]
 
-        await self._reconcile_listed(listed, rows, now=now)
+        await self._reconcile_listed(listed, rows)
         await self._reconcile_unlisted(unlisted, now=now)
         await self._evict_listed(listed, now=now)
         await self._evict_unlisted(unlisted, now=now)
         return await self._fill(listed, now=now)
 
     async def _reconcile_listed(
-        self,
-        listed: list[SpotifyUser],
-        rows: dict[str, AccessRequestRow],
-        *,
-        now: datetime,
+        self, listed: list[SpotifyUser], rows: dict[str, AccessRequestRow]
     ) -> None:
         """Record who has access, and remove access left over from before a request."""
         newest_first = sorted(listed, key=lambda user: user.created_at, reverse=True)
@@ -106,7 +102,7 @@ class QueueProcessor:
                     user,
                     from_status=row.status,
                     notify=row.status in _IN_LINE_STATUSES,
-                    now=now,
+                    now=self._now_factory(),
                 )
                 self._retried_additions.discard(user.email)
 
@@ -182,7 +178,10 @@ class QueueProcessor:
                 logger.warning(f"Unknown whether {row.email} was added: {e}")
                 return RECHECK_DELAY
             await self._requests.activate(
-                user, from_status=AccessStatus.ACTIVATING, notify=True, now=now
+                user,
+                from_status=AccessStatus.ACTIVATING,
+                notify=True,
+                now=self._now_factory(),
             )
             self._retried_additions.discard(row.email)
         return self._poll_interval
