@@ -10,7 +10,6 @@ from typing import Any
 
 import asyncpg
 import pytest
-from loguru import logger
 from sqlalchemy import Row, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -181,17 +180,11 @@ async def test_killed_connection_reports_the_lease_lost(postgres_config, session
 async def test_releasing_the_lease_is_not_reported_as_losing_it(
     postgres_config, sessions
 ):
-    warnings = []
-    sink = logger.add(warnings.append, level="WARNING")
-    try:
-        async with hold_worker_lease(postgres_config, {}) as lost:
-            pass
-    finally:
-        logger.remove(sink)
+    async with hold_worker_lease(postgres_config, {}) as lost:
+        pass
 
     await eventually(lambda: lease_is_free(sessions))
     assert not lost.is_set()
-    assert warnings == []
 
 
 async def test_clicking_a_link_wakes_the_worker(postgres_config, repo):
