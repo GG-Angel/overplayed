@@ -3,7 +3,6 @@ from typing import Annotated
 from pydantic import (
     Field,
     HttpUrl,
-    NonNegativeInt,
     PositiveInt,
     PostgresDsn,
     RedisDsn,
@@ -80,11 +79,9 @@ class QueueConfig(BaseSettings):
 
     user_limit: PositiveInt = 5
     daily_add_limit: PositiveInt = 5
-    retry_limit: NonNegativeInt = 3
     poll_interval: PositiveInt = 60 * 5
     user_ttl: PositiveInt = 60 * 60 * 24
     verification_ttl: PositiveInt = 60 * 15
-    spotify_users_ttl: PositiveInt = 60 * 5
 
 
 class PostgresConfig(BaseSettings):

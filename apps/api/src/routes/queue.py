@@ -99,7 +99,7 @@ async def request_access(
 ) -> None:
     await turnstile.validate_request(request, form)
     try:
-        await service.register_user(form.email)
+        await service.request_access(form.email)
     except UnknownUserError as e:
         raise UnknownSpotifyUserError(
             f"Spotify user with email {form.email} does not exist."
@@ -121,13 +121,10 @@ async def verify_email(
 ) -> RedirectResponse:
     """Verify a one-time token and enqueue the user if valid."""
     try:
-        email = await service.verify_and_enqueue_user(token)
+        email = await service.verify_access(token)
     except InvalidTokenError as e:
         logger.info(f"Rejected verification token: {e}")
         return access_redirect(app, error="invalid_token")
-    except UnknownUserError as e:
-        logger.info(f"Rejected verified user: {e}")
-        return access_redirect(app, error="unknown_user")
     except Exception as e:
         logger.error(f"Failed to verify token: {e}")
         return access_redirect(app, error="verification_failed")

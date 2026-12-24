@@ -69,16 +69,6 @@ const authErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undef
       </p>
     ),
   },
-  unknown_user: {
-    title: "We couldn't find that Spotify account",
-    dismissLabel: "Got it.",
-    children: (
-      <p>
-        That email doesn't belong to a Spotify account. Request access again using the exact email
-        on your account, and we'll send you a fresh link.
-      </p>
-    ),
-  },
   verification_failed: {
     title: "Something went wrong on our end",
     dismissLabel: "Got it.",

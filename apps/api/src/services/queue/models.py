@@ -10,21 +10,6 @@ from pydantic import (
     PositiveInt,
 )
 
-from src.services.queue.spotify.models import SpotifyUser
-
-
-class QueuedUser(BaseModel):
-    email: EmailStr
-    retries: NonNegativeInt
-    created_at: datetime
-
-
-class QueuedUserPosition(BaseModel):
-    """A queued user together with their 1-based position in the queue."""
-
-    user: QueuedUser
-    position: PositiveInt
-
 
 class PendingUserStatus(BaseModel):
     status: Literal["confirmation_pending"] = "confirmation_pending"
@@ -33,13 +18,11 @@ class PendingUserStatus(BaseModel):
 class QueuedUserStatus(BaseModel):
     status: Literal["in_queue"] = "in_queue"
     position: PositiveInt
-    user: QueuedUser
     start_time: datetime
 
 
 class ActiveUserStatus(BaseModel):
     status: Literal["active"] = "active"
-    user: SpotifyUser
     end_time: datetime
 
 
@@ -47,29 +30,33 @@ QueueUserStatus = QueuedUserStatus | ActiveUserStatus | PendingUserStatus
 
 
 class QueueOverview(BaseModel):
-    """Overview of the queue: active users, queued users, and next available time."""
+    """Overview of the queue: its users, its limits and when the next slot opens."""
 
-    active_users: list[SpotifyUser]
-    queued_users: list[QueuedUser]
+    num_active: NonNegativeInt
+    num_queued: NonNegativeInt
     user_limit: PositiveInt
+    additions_left: NonNegativeInt
     next_available_time: datetime | None
 
     @property
     def filled_slots(self) -> int:
-        """Slots that are spoken for, counting anyone already waiting on one."""
-        claimed = len(self.active_users) + len(self.queued_users)
-        return min(claimed, self.user_limit)
+        """Slots that a new user could not claim right now."""
+        return self.user_limit - self.open_slots
 
     @property
     def open_slots(self) -> int:
         """Slots a new user could claim right now."""
-        return self.user_limit - self.filled_slots
+        return max(0, self._openings - self.num_queued)
 
     @property
     def num_waiting(self) -> int:
         """Users waiting on a slot that does not exist yet."""
-        claimed = len(self.active_users) + len(self.queued_users)
-        return max(0, claimed - self.user_limit)
+        return max(0, self.num_queued - self._openings)
+
+    @property
+    def _openings(self) -> int:
+        """Users that both limits allow to be added right now."""
+        return max(0, min(self.user_limit - self.num_active, self.additions_left))
 
 
 class AccessRequest(BaseModel):

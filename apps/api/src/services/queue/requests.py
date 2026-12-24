@@ -21,7 +21,7 @@ from src.services.queue.spotify.models import SpotifyUser
 QUEUE_CHANNEL = "access_queue"
 EMAIL_CHANNEL = "email_jobs"
 
-_ADDITION_WINDOW = timedelta(hours=24)
+ADDITION_WINDOW = timedelta(hours=24)
 
 
 @dataclass(frozen=True)
@@ -164,7 +164,7 @@ class AccessRequestRepository:
             )
             recent_additions = await session.scalars(
                 select(UserAdditionRow.added_at)
-                .where(UserAdditionRow.added_at > now - _ADDITION_WINDOW)
+                .where(UserAdditionRow.added_at > now - ADDITION_WINDOW)
                 .order_by(UserAdditionRow.added_at)
             )
             return QueueSnapshot(
@@ -350,7 +350,7 @@ class AccessRequestRepository:
         added = await session.execute(
             select(func.count())
             .select_from(UserAdditionRow)
-            .where(UserAdditionRow.added_at > now - _ADDITION_WINDOW)
+            .where(UserAdditionRow.added_at > now - ADDITION_WINDOW)
         )
         reserved = await session.execute(
             select(func.count())

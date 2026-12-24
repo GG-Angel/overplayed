@@ -143,7 +143,7 @@ class SpotifyCache:
     @staticmethod
     def _build_session_key_from_email(email: str) -> str:
         """sessions:from_email:{email}"""
-        return RedisClient.key("sessions", "from_email", email)
+        return RedisClient.key("sessions", "from_email", email.lower())
 
     @staticmethod
     def _build_user_key(user_id: str) -> str:
