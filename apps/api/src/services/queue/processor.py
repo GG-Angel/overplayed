@@ -86,7 +86,7 @@ class QueueProcessor:
         requests_by_email: dict[str, AccessRequestRow],
     ) -> None:
         """Record who has access, and remove access left over from before a request."""
-        for user in list(users_on_spotify):
+        for user in users_on_spotify.copy():
             request = requests_by_email.get(user.email)
 
             if request is None:

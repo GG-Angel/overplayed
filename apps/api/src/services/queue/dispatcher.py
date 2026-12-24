@@ -89,8 +89,9 @@ class EmailDispatcher:
 
     async def send_due(self) -> float:
         """Send every due email and return the seconds until the next run."""
-        while await self._send_next_due_email():
-            pass
+        may_have_more = True
+        while may_have_more:
+            may_have_more = await self._send_next_due_email()
 
         return EMAIL_POLL_SECONDS
 

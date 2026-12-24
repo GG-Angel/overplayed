@@ -53,9 +53,13 @@ async def _connect(config: PostgresConfig) -> asyncpg.Connection:
 
 
 async def _wait_for_lock(connection: asyncpg.Connection) -> None:
-    while not await connection.fetchval(
-        "SELECT pg_try_advisory_lock($1)", _ADVISORY_LOCK_KEY
-    ):
+    while True:
+        has_lock = await connection.fetchval(
+            "SELECT pg_try_advisory_lock($1)", _ADVISORY_LOCK_KEY
+        )
+        if has_lock:
+            return
+
         await asyncio.sleep(_LOCK_RETRY_SECONDS)
 
 
