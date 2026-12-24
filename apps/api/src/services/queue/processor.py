@@ -61,8 +61,10 @@ class QueueProcessor:
         self._daily_add_limit = daily_add_limit
         self._access_duration = access_duration
         self._poll_interval = poll_interval
+        self._deferral = timedelta(seconds=2 * poll_interval)
         self._now_factory = now_factory
         self._missing_last_cycle: set[str] = set()
+        self._retried_additions: set[str] = set()
 
     async def run_cycle(self) -> float:
         """Reconcile, evict and fill once. Returns the seconds until the next cycle."""
@@ -106,6 +108,7 @@ class QueueProcessor:
                     notify=row.status in _IN_LINE_STATUSES,
                     now=now,
                 )
+                self._retried_additions.discard(user.email)
 
     async def _reconcile_unlisted(
         self, unlisted: list[AccessRequestRow], *, now: datetime
@@ -113,7 +116,12 @@ class QueueProcessor:
         """Requeue additions that never happened, and expire users missing twice."""
         for row in unlisted:
             if row.status == AccessStatus.ACTIVATING:
-                await self._requests.requeue(row.email)
+                is_repeat = row.email in self._retried_additions
+                await self._requests.requeue(
+                    row.email,
+                    next_attempt_at=now + self._deferral if is_repeat else None,
+                )
+                self._retried_additions.add(row.email)
 
         missing = {
             row.email
@@ -146,13 +154,16 @@ class QueueProcessor:
                 await self._end_access(row.email)
 
     async def _fill(self, listed: list[SpotifyUser], *, now: datetime) -> float:
-        """Add users from the queue until no slot is free or an addition fails."""
+        """Add users from the queue until no slot is free or Spotify stops us."""
         listed_emails = [user.email for user in listed]
-        while row := await self._requests.claim_next(
-            listed=listed_emails,
-            user_limit=self._user_limit,
-            daily_add_limit=self._daily_add_limit,
-            now=now,
+        unrecognized_errors = 0
+        while unrecognized_errors < self._user_limit and (
+            row := await self._requests.claim_next(
+                listed=listed_emails,
+                user_limit=self._user_limit,
+                daily_add_limit=self._daily_add_limit,
+                now=now,
+            )
         ):
             try:
                 user = await self._spotify.add_user(row.email)
@@ -163,16 +174,17 @@ class QueueProcessor:
             except SpotifyUnrecognizedError as e:
                 logger.warning(f"Failed to add user {row.email}, deferring: {e}")
                 await self._requests.requeue(
-                    row.email,
-                    next_attempt_at=now + timedelta(seconds=2 * self._poll_interval),
+                    row.email, next_attempt_at=now + self._deferral
                 )
-                return self._poll_interval
+                unrecognized_errors += 1
+                continue
             except SpotifyOutcomeUnknownError as e:
                 logger.warning(f"Unknown whether {row.email} was added: {e}")
                 return RECHECK_DELAY
             await self._requests.activate(
                 user, from_status=AccessStatus.ACTIVATING, notify=True, now=now
             )
+            self._retried_additions.discard(row.email)
         return self._poll_interval
 
     async def _remove_from_spotify(
