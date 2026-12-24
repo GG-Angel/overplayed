@@ -83,6 +83,13 @@ async def test_simultaneous_clicks_queue_once_and_both_succeed(repo):
     assert (await repo.snapshot(now=NOW)).waiting == 1
 
 
+async def test_link_clicked_after_its_email_was_sent_queues_the_user(repo, sessions):
+    await request(repo, "a@x.com", "t1")
+    await set_row(sessions, "a@x.com", token_expires_at=NOW + timedelta(minutes=15))
+    assert await repo.verify("t1", now=NOW) == "a@x.com"
+    assert (await repo.get("a@x.com")).status is AccessStatus.QUEUED
+
+
 async def test_expired_link_is_rejected_and_can_be_requested_again(repo, sessions):
     await request(repo, "a@x.com", "t1")
     await set_row(sessions, "a@x.com", token_expires_at=NOW)
