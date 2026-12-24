@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 
 from src.server import build_app
-from src.settings import settings
 
 ERROR_REF = "#/components/schemas/Problem"
 
@@ -189,18 +188,14 @@ def test_schema_names_are_specific(spec: dict[str, Any]) -> None:
     } <= schemas
 
 
-def test_docs_are_served_under_api_prefix_in_debug(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(settings, "app_debug", True)
-    app = build_app()
+def test_docs_are_served_under_api_prefix_in_debug() -> None:
+    app = build_app(debug=True)
     assert app.openapi_url == "/api/openapi.json"
     assert app.docs_url == "/api/docs"
     assert app.redoc_url is None
 
 
-def test_docs_are_hidden_outside_debug(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(settings, "app_debug", False)
+def test_docs_are_hidden_outside_debug() -> None:
     app = build_app()
     assert app.openapi_url is None
     assert app.docs_url is None
@@ -220,5 +215,5 @@ def test_validation_errors_are_problems(spec: dict[str, Any]) -> None:
 def test_committed_spec_is_current(spec: dict[str, Any]) -> None:
     assert json.loads(COMMITTED_SPEC.read_text()) == spec, (
         "web/openapi.json is stale: run "
-        "`uv run --env-file ../../.env python -m src.openapi > ../../web/openapi.json`"
+        "`uv run python -m src.openapi > ../../web/openapi.json`"
     )

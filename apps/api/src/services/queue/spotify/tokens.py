@@ -7,7 +7,7 @@ from redis.asyncio import Redis
 from src.services.queue.errors import SpotifyTokenError
 from src.services.queue.spotify.http import SpotifyHttpClient
 from src.services.queue.spotify.models import SpotifyTokenResponse
-from src.settings import settings
+from src.settings import Settings
 
 
 class TokenCipher(Protocol):
@@ -122,6 +122,7 @@ class SpotifyTokenProvider:
 def build_spotify_token_provider(
     http: SpotifyHttpClient,
     redis: Redis,
+    settings: Settings,
 ) -> SpotifyTokenProvider:
     """Build a SpotifyTokenProvider wired to real encryption and app settings."""
     return SpotifyTokenProvider(

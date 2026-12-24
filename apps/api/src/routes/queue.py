@@ -24,12 +24,13 @@ from src.services.queue.dependencies import get_queue_service, get_turnstile_ver
 from src.services.queue.errors import InvalidTokenError, UnknownUserError
 from src.services.queue.models import AccessRequest
 from src.services.turnstile import TurnstileVerifier
-from src.settings import settings
+from src.settings import Settings
+from src.state import get_settings
 
 router = APIRouter()
 
 
-def access_redirect(**params: str) -> RedirectResponse:
+def access_redirect(settings: Settings, **params: str) -> RedirectResponse:
     """Redirect to the frontend access page with the given query parameters."""
     return RedirectResponse(
         url=f"{settings.app_frontend_url}/access?{urlencode(params)}"
@@ -115,17 +116,18 @@ async def verify_email(
     request: Request,
     token: str,
     service: Annotated[QueueService, Depends(get_queue_service)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> RedirectResponse:
     """Verify a one-time token and enqueue the user if valid."""
     try:
         email = await service.verify_and_enqueue_user(token)
     except InvalidTokenError as e:
         logger.info(f"Rejected verification token: {e}")
-        return access_redirect(error="invalid_token")
+        return access_redirect(settings, error="invalid_token")
     except UnknownUserError as e:
         logger.info(f"Rejected verified user: {e}")
-        return access_redirect(error="unknown_user")
+        return access_redirect(settings, error="unknown_user")
     except Exception as e:
         logger.error(f"Failed to verify token: {e}")
-        return access_redirect(error="verification_failed")
-    return access_redirect(email=email)
+        return access_redirect(settings, error="verification_failed")
+    return access_redirect(settings, email=email)

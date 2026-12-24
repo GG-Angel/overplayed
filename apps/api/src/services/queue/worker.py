@@ -4,7 +4,7 @@ from typing import Protocol
 
 from loguru import logger
 
-from src.settings import settings
+from src.settings import Settings
 
 
 class QueueProcessor(Protocol):
@@ -53,7 +53,9 @@ class QueueWorker:
         logger.info("Stopped queue worker.")
 
 
-def build_queue_worker(queue_service: QueueProcessor) -> QueueWorker:
+def build_queue_worker(
+    queue_service: QueueProcessor, settings: Settings
+) -> QueueWorker:
     """Build a QueueWorker for the queue service."""
     return QueueWorker(
         queue_service,

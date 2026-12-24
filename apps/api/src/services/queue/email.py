@@ -6,7 +6,7 @@ import resend
 from loguru import logger
 from redis.asyncio import Redis
 
-from src.settings import settings
+from src.settings import Settings
 
 
 class EmailSender(Protocol):
@@ -137,7 +137,7 @@ class EmailService:
         return email.strip().lower()
 
 
-def build_email_service(redis: Redis) -> EmailService:
+def build_email_service(redis: Redis, settings: Settings) -> EmailService:
     """Build an EmailService wired to the real Resend client and app settings."""
     return EmailService(
         redis=redis,

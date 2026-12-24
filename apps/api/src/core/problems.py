@@ -8,8 +8,6 @@ from fastapi_problem.error import (
 )
 from fastapi_problem.handler import StripExtrasPostHook, new_exception_handler
 
-from src.settings import settings
-
 
 class InvalidRedirectError(BadRequestProblem):
     title = "Redirect path is not relative."
@@ -54,7 +52,7 @@ eh = new_exception_handler(
         StripExtrasPostHook(
             mandatory_fields=["type", "title", "status"],
             include=["type:unhandled-exception"],
-            enabled=not settings.app_debug,
+            enabled=True,
         )
     ],
 )

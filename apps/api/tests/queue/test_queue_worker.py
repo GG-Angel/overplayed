@@ -1,7 +1,7 @@
 import asyncio
 
 from src.services.queue import QueueWorker, build_queue_worker
-from src.settings import settings
+from src.settings import load_settings
 
 
 class RecordingQueueProcessor:
@@ -69,7 +69,8 @@ async def test_start_does_not_create_a_second_worker() -> None:
 
 
 def test_build_queue_worker() -> None:
-    worker = build_queue_worker(RecordingQueueProcessor())
+    settings = load_settings()
+    worker = build_queue_worker(RecordingQueueProcessor(), settings)
 
     assert isinstance(worker, QueueWorker)
     assert worker._poll_interval == settings.queue_poll_interval

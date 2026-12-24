@@ -28,31 +28,33 @@ from src.services.queue.spotify import (
 )
 from src.services.spotify.cache import build_spotify_cache
 from src.services.turnstile import TurnstileVerifier
-from src.settings import APP_STATE_KEY, settings
+from src.settings import APP_STATE_KEY, load_settings
 from src.state import State
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings = load_settings()
     db_engine = build_engine(settings)
     db_sessionmaker = build_sessionmaker(db_engine)
     redis_pool = build_redis_pool(settings)
-    oauth = build_spotify_oauth()
+    oauth = build_spotify_oauth(settings)
 
     redis = Redis(connection_pool=redis_pool)
 
     try:
         async with ClientSession() as session:
-            token_provider = build_spotify_token_provider(session, redis)
+            token_provider = build_spotify_token_provider(session, redis, settings)
             queue_service = build_queue_service(
-                build_spotify_user_manager(session, redis, token_provider),
+                build_spotify_user_manager(session, redis, token_provider, settings),
                 await build_spotify_user_validator(session),
-                build_email_service(redis),
+                build_email_service(redis, settings),
                 build_queue_repository(redis),
                 build_spotify_cache(RedisClient(redis), settings),
                 redis,
+                settings,
             )
-            queue_worker = build_queue_worker(queue_service)
+            queue_worker = build_queue_worker(queue_service, settings)
 
             app.state[APP_STATE_KEY] = State(
                 settings=settings,
@@ -79,17 +81,18 @@ async def lifespan(app: FastAPI):
         await redis_pool.disconnect()
 
 
-def build_app() -> FastAPI:
+def build_app(debug: bool = False) -> FastAPI:
     app = FastAPI(
         title="Overplayed API",
         version=version("api"),
         lifespan=lifespan,
-        openapi_url="/api/openapi.json" if settings.app_debug else None,
-        docs_url="/api/docs" if settings.app_debug else None,
+        openapi_url="/api/openapi.json" if debug else None,
+        docs_url="/api/docs" if debug else None,
         redoc_url=None,
         generate_unique_id_function=_operation_id,
     )
 
+    limiter.enabled = not debug
     app.state.limiter = limiter
     add_exception_handler(app, eh)
 

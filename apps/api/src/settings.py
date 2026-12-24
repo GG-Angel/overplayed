@@ -1,3 +1,5 @@
+from functools import cache
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -72,4 +74,6 @@ class Settings(BaseSettings):
     )
 
 
-settings = Settings()  # pyright: ignore[reportCallIssue]
+@cache
+def load_settings() -> Settings:
+    return Settings()  # pyright: ignore[reportCallIssue]

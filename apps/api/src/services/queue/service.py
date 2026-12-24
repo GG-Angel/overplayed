@@ -20,7 +20,7 @@ from src.services.queue.models import (
 )
 from src.services.queue.spotify import SpotifyUserManager, SpotifyUserValidator
 from src.services.queue.spotify.models import SpotifyUser, SpotifyUserCreationRequest
-from src.settings import settings
+from src.settings import Settings
 
 
 def utc_now() -> datetime:
@@ -238,6 +238,7 @@ def build_queue_service(
     queue: QueueRepository,
     sessions: SessionTerminator,
     redis: Redis,
+    settings: Settings,
 ) -> QueueService:
     """Build a QueueService wired to Redis and the real app settings."""
     return QueueService(

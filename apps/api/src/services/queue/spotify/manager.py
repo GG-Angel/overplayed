@@ -10,7 +10,7 @@ from src.services.queue.spotify.models import (
     SpotifyUserCreationRequest,
     SpotifyUsersResponse,
 )
-from src.settings import settings
+from src.settings import Settings
 
 
 class SpotifyAccessTokenProvider(Protocol):
@@ -121,6 +121,7 @@ def build_spotify_user_manager(
     http: SpotifyHttpClient,
     redis: Redis,
     tokens: SpotifyAccessTokenProvider,
+    settings: Settings,
 ) -> SpotifyUserManager:
     """Build a SpotifyUserManager wired to the real app settings."""
     return SpotifyUserManager(

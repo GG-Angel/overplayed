@@ -1,7 +1,7 @@
 from spotipy import SpotifyOAuth
 from spotipy.cache_handler import CacheHandler
 
-from src.settings import settings
+from src.settings import Settings
 
 
 class NoOpCacheHandler(CacheHandler):
@@ -12,7 +12,7 @@ class NoOpCacheHandler(CacheHandler):
         return None
 
 
-def build_spotify_oauth() -> SpotifyOAuth:
+def build_spotify_oauth(settings: Settings) -> SpotifyOAuth:
     return SpotifyOAuth(
         client_id=settings.spotify_client_id,
         client_secret=settings.spotify_client_secret,
