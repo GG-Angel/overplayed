@@ -1,5 +1,5 @@
 from collections.abc import Mapping
-from typing import TypeVar, cast
+from typing import Annotated, TypeVar, cast
 
 from fastapi import Depends
 from loguru import logger
@@ -88,5 +88,5 @@ class RedisClient:
         return ":".join(parts)
 
 
-def get_redis_client(redis: Redis = Depends(get_redis)) -> RedisClient:
+def get_redis_client(redis: Annotated[Redis, Depends(get_redis)]) -> RedisClient:
     return RedisClient(redis=redis)

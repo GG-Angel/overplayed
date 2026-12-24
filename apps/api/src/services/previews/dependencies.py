@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from aiohttp import ClientSession
 from fastapi import Depends
 
@@ -10,9 +12,9 @@ from src.state import get_session, get_settings
 
 
 def get_deezer_service(
-    session: ClientSession = Depends(get_session),
-    redis: RedisClient = Depends(get_redis_client),
-    settings: Settings = Depends(get_settings),
+    session: Annotated[ClientSession, Depends(get_session)],
+    redis: Annotated[RedisClient, Depends(get_redis_client)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> DeezerService:
     return DeezerService(
         deezer=DeezerClient(session=session),

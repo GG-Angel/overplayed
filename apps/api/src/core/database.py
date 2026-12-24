@@ -1,4 +1,5 @@
 from collections.abc import AsyncGenerator
+from typing import Annotated
 
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import (
@@ -23,7 +24,9 @@ def build_sessionmaker(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
     return async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
-async def get_db(state: State = Depends(get_state)) -> AsyncGenerator[AsyncSession]:
+async def get_db(
+    state: Annotated[State, Depends(get_state)],
+) -> AsyncGenerator[AsyncSession]:
     async with state.db_sessionmaker() as session:
         try:
             yield session

@@ -41,41 +41,42 @@ async def lifespan(app: FastAPI):
 
     redis = Redis(connection_pool=redis_pool)
 
-    async with ClientSession() as session:
-        token_provider = build_spotify_token_provider(session, redis)
-        queue_service = build_queue_service(
-            build_spotify_user_manager(session, redis, token_provider),
-            await build_spotify_user_validator(session),
-            build_email_service(redis),
-            build_queue_repository(redis),
-            build_spotify_cache(RedisClient(redis), settings),
-            redis,
-        )
-        queue_worker = build_queue_worker(queue_service)
+    try:
+        async with ClientSession() as session:
+            token_provider = build_spotify_token_provider(session, redis)
+            queue_service = build_queue_service(
+                build_spotify_user_manager(session, redis, token_provider),
+                await build_spotify_user_validator(session),
+                build_email_service(redis),
+                build_queue_repository(redis),
+                build_spotify_cache(RedisClient(redis), settings),
+                redis,
+            )
+            queue_worker = build_queue_worker(queue_service)
 
-        app.state[APP_STATE_KEY] = State(
-            settings=settings,
-            session=session,
-            db_engine=db_engine,
-            db_sessionmaker=db_sessionmaker,
-            redis_pool=redis_pool,
-            oauth=oauth,
-            queue_service=queue_service,
-            turnstile_verifier=TurnstileVerifier(
-                session, settings.cloudflare_turnstile_secret
-            ),
-        )
+            app.state[APP_STATE_KEY] = State(
+                settings=settings,
+                session=session,
+                db_engine=db_engine,
+                db_sessionmaker=db_sessionmaker,
+                redis_pool=redis_pool,
+                oauth=oauth,
+                queue_service=queue_service,
+                turnstile_verifier=TurnstileVerifier(
+                    session, settings.cloudflare_turnstile_secret
+                ),
+            )
 
-        await token_provider.seed_token(settings.spotify_refresh_token)
-        queue_worker.start()
-
-        yield
-
-        await queue_worker.stop()
-
-    await redis.aclose()
-    await db_engine.dispose()
-    await redis_pool.disconnect()
+            await token_provider.seed_token(settings.spotify_refresh_token)
+            queue_worker.start()
+            try:
+                yield
+            finally:
+                await queue_worker.stop()
+    finally:
+        await redis.aclose()
+        await db_engine.dispose()
+        await redis_pool.disconnect()
 
 
 def build_app() -> FastAPI:

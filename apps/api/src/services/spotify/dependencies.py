@@ -32,25 +32,25 @@ session_cookie = APIKeyCookie(
 )
 
 
-def get_session_id(session_id: str | None = Security(session_cookie)) -> str:
+def get_session_id(session_id: Annotated[str | None, Security(session_cookie)]) -> str:
     if not session_id:
         raise UnauthorizedException()
     return session_id
 
 
 def get_spotify_cache(
-    redis: RedisClient = Depends(get_redis_client),
-    settings: Settings = Depends(get_settings),
+    redis: Annotated[RedisClient, Depends(get_redis_client)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> SpotifyCache:
     return build_spotify_cache(redis, settings)
 
 
 async def get_spotify_service(
-    session_id: str = Depends(get_session_id),
-    state: State = Depends(get_state),
-    oauth: SpotifyOAuth = Depends(get_oauth),
-    cache: SpotifyCache = Depends(get_spotify_cache),
-    settings: Settings = Depends(get_settings),
+    session_id: Annotated[str, Depends(get_session_id)],
+    state: Annotated[State, Depends(get_state)],
+    oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
+    cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> SpotifyService:
     if not (session_info := await cache.get_session(session_id)):
         raise UnauthorizedException()
@@ -84,7 +84,7 @@ async def get_spotify_service(
 
 async def get_user_playlist(
     playlist_id: Annotated[str, Path(pattern=PlaylistIdRegex)],
-    spotify: SpotifyService = Depends(get_spotify_service),
+    spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> Playlist:
     return await spotify.get_playlist(playlist_id)
 

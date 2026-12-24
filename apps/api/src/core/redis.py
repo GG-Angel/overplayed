@@ -1,4 +1,5 @@
 from collections.abc import AsyncGenerator
+from typing import Annotated
 
 from fastapi import Depends
 from redis.asyncio import ConnectionPool, Redis
@@ -15,7 +16,9 @@ def build_redis_pool(settings: Settings) -> ConnectionPool:
     )
 
 
-async def get_redis(state: State = Depends(get_state)) -> AsyncGenerator[Redis]:
+async def get_redis(
+    state: Annotated[State, Depends(get_state)],
+) -> AsyncGenerator[Redis]:
     redis = Redis(connection_pool=state.redis_pool)
     try:
         yield redis

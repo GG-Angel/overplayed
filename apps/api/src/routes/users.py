@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Request
 
 from src.core.limiter import limiter
@@ -24,7 +26,7 @@ router = APIRouter()
 @limiter.limit("30/minute")
 async def get_current_user(
     request: Request,
-    spotify: SpotifyService = Depends(get_spotify_service),
+    spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> CurrentUser:
     return await spotify.get_current_user()
 
@@ -33,7 +35,7 @@ async def get_current_user(
 @limiter.limit("30/minute")
 async def get_swipe_leaderboard(
     request: Request,
-    db: DatabaseService = Depends(get_database_service),
+    db: Annotated[DatabaseService, Depends(get_database_service)],
 ) -> list[LeaderboardResponse]:
     entries = await db.get_swipe_leaderboard()
     return [LeaderboardResponse.from_entry(entry) for entry in entries]

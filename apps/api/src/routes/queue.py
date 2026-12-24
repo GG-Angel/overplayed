@@ -1,3 +1,4 @@
+from typing import Annotated
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -34,7 +35,7 @@ def access_redirect(**params: str) -> RedirectResponse:
 @limiter.limit("60/minute")
 async def get_queue_overview(
     request: Request,
-    service: QueueService = Depends(get_queue_service),
+    service: Annotated[QueueService, Depends(get_queue_service)],
 ) -> QueueOverviewResponse:
     overview = await service.get_queue_overview()
     return QueueOverviewResponse(
@@ -56,7 +57,7 @@ async def get_queue_overview(
 async def get_access_status(
     request: Request,
     email: str,
-    service: QueueService = Depends(get_queue_service),
+    service: Annotated[QueueService, Depends(get_queue_service)],
 ) -> AccessStatusResponse:
     user_status = await service.get_user_status(email)
     if user_status is None:
@@ -91,8 +92,8 @@ async def get_access_status(
 async def request_access(
     request: Request,
     form: AccessRequest,
-    service: QueueService = Depends(get_queue_service),
-    turnstile: TurnstileVerifier = Depends(get_turnstile_verifier),
+    service: Annotated[QueueService, Depends(get_queue_service)],
+    turnstile: Annotated[TurnstileVerifier, Depends(get_turnstile_verifier)],
 ) -> None:
     await turnstile.validate_request(request, form)
     try:
@@ -114,7 +115,7 @@ async def request_access(
 async def verify_email(
     request: Request,
     token: str,
-    service: QueueService = Depends(get_queue_service),
+    service: Annotated[QueueService, Depends(get_queue_service)],
 ) -> RedirectResponse:
     """Verify a one-time token and enqueue the user if valid."""
     try:

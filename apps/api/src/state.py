@@ -1,4 +1,5 @@
 from asyncio import Task
+from typing import Annotated
 
 from aiohttp import ClientSession
 from fastapi import Depends, Request
@@ -42,13 +43,13 @@ def get_state(request: Request) -> State:
     return request.app.state[APP_STATE_KEY]
 
 
-def get_settings(state: State = Depends(get_state)) -> Settings:
+def get_settings(state: Annotated[State, Depends(get_state)]) -> Settings:
     return state.settings
 
 
-def get_oauth(state: State = Depends(get_state)) -> SpotifyOAuth:
+def get_oauth(state: Annotated[State, Depends(get_state)]) -> SpotifyOAuth:
     return state.oauth
 
 
-def get_session(state: State = Depends(get_state)) -> ClientSession:
+def get_session(state: Annotated[State, Depends(get_state)]) -> ClientSession:
     return state.session

@@ -35,7 +35,7 @@ class NDJSONResponse(StreamingResponse, JSONResponse):
 @limiter.limit("30/minute")
 async def list_playlists(
     request: Request,
-    spotify: SpotifyService = Depends(get_spotify_service),
+    spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> list[Playlist]:
     return await spotify.get_user_playlists()
 
@@ -55,7 +55,7 @@ async def list_playlists(
 async def get_playlist(
     request: Request,
     playlist_id: Annotated[str, Path(pattern=PlaylistIdRegex)],
-    spotify: SpotifyService = Depends(get_spotify_service),
+    spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> Playlist:
     return await spotify.get_playlist(playlist_id)
 
@@ -94,8 +94,8 @@ async def get_playlist(
 @limiter.limit("30/minute")
 async def stream_playlist_tracks(
     request: Request,
-    playlist: Playlist = Depends(get_user_playlist),
-    spotify: SpotifyService = Depends(get_spotify_service),
+    playlist: Annotated[Playlist, Depends(get_user_playlist)],
+    spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> AsyncIterable[str]:
     async for track in spotify.get_playlist_tracks(playlist.id):
         yield TrackResponse.model_validate(track).model_dump_json() + "\n"
@@ -121,7 +121,7 @@ async def submit_swipes(
     background_tasks: BackgroundTasks,
     playlist_id: Annotated[str, Path(pattern=PlaylistIdRegex)],
     form: SwipesForm,
-    swipe: SwipeService = Depends(get_swipe_service),
+    swipe: Annotated[SwipeService, Depends(get_swipe_service)],
 ) -> SwipesResponse:
     backup = await swipe.apply_swipes(playlist_id, form, background_tasks)
     return SwipesResponse(

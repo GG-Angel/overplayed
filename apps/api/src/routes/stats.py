@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, Request
 
 from src.core.limiter import limiter
@@ -17,7 +19,7 @@ router = APIRouter()
 @limiter.limit("120/minute")
 async def get_global_swipe_stats(
     request: Request,
-    db: DatabaseService = Depends(get_database_service),
+    db: Annotated[DatabaseService, Depends(get_database_service)],
 ) -> GlobalSwipeMetricsResponse:
     return GlobalSwipeMetricsResponse.from_aggregates(await db.get_global_swipe_stats())
 
@@ -31,8 +33,8 @@ async def get_global_swipe_stats(
 @limiter.limit("120/minute")
 async def get_user_swipe_stats(
     request: Request,
-    db: DatabaseService = Depends(get_database_service),
-    spotify: SpotifyService = Depends(get_spotify_service),
+    db: Annotated[DatabaseService, Depends(get_database_service)],
+    spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> UserSwipeMetricsResponse:
     return UserSwipeMetricsResponse.from_aggregates(
         await db.get_user_swipe_stats(user_id=spotify.user_id)

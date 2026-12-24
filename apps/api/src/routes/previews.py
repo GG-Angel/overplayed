@@ -16,6 +16,6 @@ router = APIRouter()
 async def get_track_preview(
     request: Request,
     isrc: Annotated[str, Path(pattern=IsrcPattern)],
-    service: DeezerService = Depends(get_deezer_service),
+    service: Annotated[DeezerService, Depends(get_deezer_service)],
 ) -> TrackPreviewResponse:
     return TrackPreviewResponse.model_validate(await service.get_track_preview(isrc))

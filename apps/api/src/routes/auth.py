@@ -1,5 +1,5 @@
 import asyncio
-from typing import Any, cast
+from typing import Annotated, Any, cast
 from urllib.parse import urlsplit, urlunsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -36,8 +36,8 @@ router = APIRouter()
 @limiter.limit("15/minute")
 def login(
     request: Request,
+    oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
     redirect_to: str = "/",
-    oauth: SpotifyOAuth = Depends(get_oauth),
 ) -> RedirectResponse:
     """Redirects to the Spotify OAuth page for this application."""
     if not _is_valid_redirect_path(redirect_to):
@@ -54,12 +54,12 @@ def login(
 @limiter.limit("15/minute")
 async def oauth_callback(
     request: Request,
+    oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
+    cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
+    settings: Annotated[Settings, Depends(get_settings)],
     code: str | None = None,
     error: str | None = None,
     state: str | None = None,
-    oauth: SpotifyOAuth = Depends(get_oauth),
-    cache: SpotifyCache = Depends(get_spotify_cache),
-    settings: Settings = Depends(get_settings),
 ) -> RedirectResponse:
     """Exchanges the OAuth code for an access token and starts a new session."""
 
@@ -106,10 +106,10 @@ async def oauth_callback(
 async def logout(
     request: Request,
     response: Response,
-    session_id: str = Depends(get_session_id),
-    cache: SpotifyCache = Depends(get_spotify_cache),
-    service: SpotifyService = Depends(get_spotify_service),
-    settings: Settings = Depends(get_settings),
+    session_id: Annotated[str, Depends(get_session_id)],
+    cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
+    service: Annotated[SpotifyService, Depends(get_spotify_service)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> None:
     """Revoke the session token and delete the cookie on the client."""
     try:
