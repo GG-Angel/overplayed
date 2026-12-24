@@ -212,7 +212,7 @@ async def test_link_clicked_while_worker_is_down(postgres_config, sessions, repo
     )
 
     async def is_active():
-        return (await repo.get("a@x.com")).status == AccessStatus.ACTIVE
+        return (await repo.get_by_email("a@x.com")).status == AccessStatus.ACTIVE
 
     async with running(run_worker(postgres_config, processor, dispatcher)):
         await eventually(is_active)

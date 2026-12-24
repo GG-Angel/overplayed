@@ -10,17 +10,16 @@ from src.services.queue.errors import (
     SpotifyUnavailableError,
     SpotifyUnrecognizedError,
 )
-from src.services.queue.requests import AccessRequestRepository
+from src.services.queue.requests import IN_LINE_STATUSES, AccessRequestRepository
 from src.services.queue.spotify.models import SpotifyUser
 
-RECHECK_DELAY = 30.0
+RECHECK_DELAY_SECONDS = 30.0
 
 _UNFULFILLED_STATUSES = (
     AccessStatus.PENDING,
     AccessStatus.QUEUED,
     AccessStatus.FAILED,
 )
-_IN_LINE_STATUSES = (AccessStatus.QUEUED, AccessStatus.ACTIVATING)
 
 
 class SpotifyUserDirectory(Protocol):
@@ -46,7 +45,7 @@ class QueueProcessor:
         self,
         requests: AccessRequestRepository,
         spotify: SpotifyUserDirectory,
-        sessions: SessionTerminator,
+        session_terminator: SessionTerminator,
         *,
         user_limit: int,
         daily_add_limit: int,
@@ -56,121 +55,148 @@ class QueueProcessor:
     ):
         self._requests = requests
         self._spotify = spotify
-        self._sessions = sessions
+        self._session_terminator = session_terminator
         self._user_limit = user_limit
         self._daily_add_limit = daily_add_limit
         self._access_duration = access_duration
         self._poll_interval = poll_interval
-        self._deferral = timedelta(seconds=2 * poll_interval)
+        self._unrecognized_error_deferral = timedelta(seconds=2 * poll_interval)
         self._now_factory = now_factory
 
     async def run_cycle(self) -> float:
         """Reconcile, evict and fill once. Returns the seconds until the next cycle."""
-        listed = await self._spotify.list_users()
+        users_on_spotify = await self._spotify.list_users()
         now = self._now_factory()
-        rows = {
-            row.email: row
-            for row in await self._requests.get_tracked([user.email for user in listed])
-        }
-        listed_emails = {user.email for user in listed}
-        unlisted = [row for row in rows.values() if row.email not in listed_emails]
 
-        await self._reconcile_listed(listed, rows)
-        await self._reconcile_unlisted(unlisted)
-        await self._evict(listed, now=now)
-        return await self._fill(listed, now=now)
+        emails_on_spotify = {user.email for user in users_on_spotify}
+        requests = await self._requests.get_by_emails_or_holding_slot(emails_on_spotify)
+        requests_by_email = {request.email: request for request in requests}
+        requests_missing_from_spotify = [
+            request for request in requests if request.email not in emails_on_spotify
+        ]
 
-    async def _reconcile_listed(
-        self, listed: list[SpotifyUser], rows: dict[str, AccessRequestRow]
+        await self._reconcile_users_on_spotify(users_on_spotify, requests_by_email)
+        await self._reconcile_missing_from_spotify(requests_missing_from_spotify)
+        await self._evict_overdue_users(users_on_spotify, now=now)
+        return await self._fill_open_slots(users_on_spotify, now=now)
+
+    async def _reconcile_users_on_spotify(
+        self,
+        users_on_spotify: list[SpotifyUser],
+        requests_by_email: dict[str, AccessRequestRow],
     ) -> None:
         """Record who has access, and remove access left over from before a request."""
-        for user in list(listed):
-            row = rows.get(user.email)
-            if row is None:
+        for user in list(users_on_spotify):
+            request = requests_by_email.get(user.email)
+
+            if request is None:
                 await self._requests.adopt(user)
-            elif (
-                row.status in _UNFULFILLED_STATUSES
-                and user.created_at < row.requested_at
-            ):
-                await self._remove_from_spotify(user, listed)
-            elif row.status != AccessStatus.ACTIVE:
+            elif _is_leftover_access(user, request):
+                await self._remove_from_spotify(user, users_on_spotify)
+            elif request.status != AccessStatus.ACTIVE:
                 await self._requests.activate(
                     user,
-                    from_status=row.status,
-                    notify=row.status in _IN_LINE_STATUSES,
+                    from_status=request.status,
+                    send_onboarded_email=request.status in IN_LINE_STATUSES,
                     now=self._now_factory(),
                 )
 
-    async def _reconcile_unlisted(self, unlisted: list[AccessRequestRow]) -> None:
+    async def _reconcile_missing_from_spotify(
+        self, requests: list[AccessRequestRow]
+    ) -> None:
         """Requeue additions that never happened, and end access that is gone."""
-        for row in unlisted:
-            if row.status == AccessStatus.ACTIVATING:
-                await self._requests.requeue(row.email)
+        for request in requests:
+            if request.status == AccessStatus.ACTIVATING:
+                await self._requests.requeue(request.email)
             else:
-                await self._end_access(row.email)
+                await self._end_access(request.email)
 
-    async def _evict(self, listed: list[SpotifyUser], *, now: datetime) -> None:
+    async def _evict_overdue_users(
+        self, users_on_spotify: list[SpotifyUser], *, now: datetime
+    ) -> None:
         """Remove users whose time is over from Spotify, then end their access."""
-        overdue = [user for user in listed if self._is_over(user.created_at, now=now)]
-        for user in overdue:
-            if await self._remove_from_spotify(user, listed):
+        overdue_users = [
+            user
+            for user in users_on_spotify
+            if user.created_at + self._access_duration <= now
+        ]
+
+        for user in overdue_users:
+            if await self._remove_from_spotify(user, users_on_spotify):
                 await self._end_access(user.email)
 
-    async def _fill(self, listed: list[SpotifyUser], *, now: datetime) -> float:
-        """Add users from the queue until no slot is free or Spotify stops us."""
-        listed_emails = [user.email for user in listed]
-        unrecognized_errors = 0
-        while unrecognized_errors < self._user_limit and (
-            row := await self._requests.claim_next(
-                listed=listed_emails,
+    async def _fill_open_slots(
+        self, users_on_spotify: list[SpotifyUser], *, now: datetime
+    ) -> float:
+        """Add users from the queue until no slot is free or Spotify stops us.
+
+        Returns the seconds until the next cycle.
+        """
+        emails_on_spotify = [user.email for user in users_on_spotify]
+        num_unrecognized_errors = 0
+
+        while num_unrecognized_errors < self._user_limit:
+            request = await self._requests.claim_next(
+                emails_on_spotify=emails_on_spotify,
                 user_limit=self._user_limit,
                 daily_add_limit=self._daily_add_limit,
                 now=now,
             )
-        ):
+            if request is None:
+                break
+
             try:
-                user = await self._spotify.add_user(row.email)
+                user = await self._spotify.add_user(request.email)
             except SpotifyUnavailableError as e:
                 logger.warning(f"Spotify is not accepting users, requeueing: {e}")
-                await self._requests.requeue(row.email)
-                return self._poll_interval
+                await self._requests.requeue(request.email)
+                break
             except SpotifyUnrecognizedError as e:
-                logger.warning(f"Failed to add user {row.email}, deferring: {e}")
+                logger.warning(f"Failed to add user {request.email}, deferring: {e}")
                 await self._requests.requeue(
-                    row.email, next_attempt_at=now + self._deferral
+                    request.email,
+                    next_attempt_at=now + self._unrecognized_error_deferral,
                 )
-                unrecognized_errors += 1
+                num_unrecognized_errors += 1
                 continue
             except SpotifyOutcomeUnknownError as e:
-                logger.warning(f"Unknown whether {row.email} was added: {e}")
-                return RECHECK_DELAY
+                logger.warning(f"Unknown whether {request.email} was added: {e}")
+                return RECHECK_DELAY_SECONDS
+
             await self._requests.activate(
                 user,
                 from_status=AccessStatus.ACTIVATING,
-                notify=True,
+                send_onboarded_email=True,
                 now=self._now_factory(),
             )
+
         return self._poll_interval
 
     async def _remove_from_spotify(
-        self, user: SpotifyUser, listed: list[SpotifyUser]
+        self, user: SpotifyUser, users_on_spotify: list[SpotifyUser]
     ) -> bool:
-        """Remove a user from Spotify and, if that worked, from the working list."""
+        """Remove a user from Spotify and, if that worked, from the given list."""
         try:
             await self._spotify.remove_user(user.id)
         except Exception as e:
             logger.warning(f"Failed to remove user {user.email}, skipping: {e}")
             return False
-        listed.remove(user)
+
+        users_on_spotify.remove(user)
         return True
 
     async def _end_access(self, email: str) -> None:
         """End the sessions of a user who left Spotify, then expire their request."""
         try:
-            await self._sessions.end_all_sessions(email)
+            await self._session_terminator.end_all_sessions(email)
             await self._requests.expire(email)
         except Exception as e:
             logger.warning(f"Failed to end access of {email}, skipping: {e}")
 
-    def _is_over(self, since: datetime, *, now: datetime) -> bool:
-        return since + self._access_duration <= now
+
+def _is_leftover_access(user: SpotifyUser, request: AccessRequestRow) -> bool:
+    """Whether a user was added to Spotify before making their current request."""
+    return (
+        request.status in _UNFULFILLED_STATUSES
+        and user.created_at < request.requested_at
+    )

@@ -11,7 +11,7 @@ from src.services.queue.errors import (
     SpotifyUnrecognizedError,
     SpotifyUserManagementError,
 )
-from src.services.queue.processor import RECHECK_DELAY, QueueProcessor
+from src.services.queue.processor import RECHECK_DELAY_SECONDS, QueueProcessor
 from src.services.queue.requests import AccessRequestRepository
 from tests.queue.helpers import (
     NOW,
@@ -67,7 +67,7 @@ class ProcessorEnv:
         return (await self._get_row(email)).status
 
     async def position(self, email: str) -> int:
-        return await self.repo.position(await self._get_row(email))
+        return await self.repo.get_position_in_line(await self._get_row(email))
 
     async def onboarded_emails(self) -> list[str]:
         return [
@@ -77,7 +77,7 @@ class ProcessorEnv:
         ]
 
     async def _get_row(self, email: str):
-        row = await self.repo.get(email)
+        row = await self.repo.get_by_email(email)
         assert row is not None
         return row
 
@@ -96,7 +96,7 @@ async def test_user_who_joins_during_a_cycle_gets_the_onboarded_email(env, monke
             env.spotify.now += timedelta(seconds=5)
             await request(env.repo, "late@x.com", "late", now=env.spotify.now)
             env.spotify.now += timedelta(seconds=20)
-            await env.repo.verify("late", now=env.spotify.now)
+            await env.repo.queue_by_token("late", now=env.spotify.now)
         return await add_user(email)
 
     monkeypatch.setattr(env.spotify, "add_user", add_user_while_another_joins)
@@ -133,7 +133,7 @@ async def test_crash_during_activation_recovers(env, applied):
 async def test_unknown_outcome_waits_for_a_new_list(env):
     await env.queue("a@x.com")
     env.spotify.errors["a@x.com"] = SpotifyOutcomeUnknownError()
-    assert await env.processor.run_cycle() == RECHECK_DELAY
+    assert await env.processor.run_cycle() == RECHECK_DELAY_SECONDS
     assert await env.status_of("a@x.com") is AccessStatus.ACTIVATING
 
 

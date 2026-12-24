@@ -16,11 +16,12 @@ from src.database.schemas import (
     EmailKind,
 )
 
-EMAIL_POLL_INTERVAL = 30.0
+EMAIL_POLL_SECONDS = 30.0
 
-_SEND_TIMEOUT = 15.0
-_FIRST_RETRY_DELAY = 30
-_MAX_RETRY_DELAY = 3600
+_SEND_TIMEOUT_SECONDS = 15.0
+_FIRST_RETRY_DELAY_SECONDS = 30
+_MAX_RETRY_DELAY_SECONDS = 3600
+
 _TEMPLATE_IDS = {
     EmailKind.VERIFICATION: "email-verification",
     EmailKind.ONBOARDED: "onboarded-email",
@@ -75,25 +76,27 @@ class EmailDispatcher:
 
     def __init__(
         self,
-        sessions: async_sessionmaker[AsyncSession],
+        db_sessionmaker: async_sessionmaker[AsyncSession],
         sender: EmailSender,
         *,
         link_ttl: timedelta,
         now_factory: Callable[[], datetime],
     ):
-        self._sessions = sessions
+        self._db_sessionmaker = db_sessionmaker
         self._sender = sender
         self._link_ttl = link_ttl
         self._now_factory = now_factory
 
     async def send_due(self) -> float:
         """Send every due email and return the seconds until the next run."""
-        while await self._process_next_job():
+        while await self._send_next_due_email():
             pass
-        return EMAIL_POLL_INTERVAL
 
-    async def _process_next_job(self) -> bool:
-        next_due = (
+        return EMAIL_POLL_SECONDS
+
+    async def _send_next_due_email(self) -> bool:
+        """Try to send one due email. Returns False if none was due."""
+        next_due_job = (
             select(EmailJobRow, AccessRequestRow.email)
             .join(
                 AccessRequestRow, AccessRequestRow.id == EmailJobRow.access_request_id
@@ -107,66 +110,83 @@ class EmailDispatcher:
             .with_for_update(of=EmailJobRow, skip_locked=True)
         )
 
-        async with self._sessions.begin() as session:
-            due = (await session.execute(next_due)).first()
-            if due is None:
+        async with self._db_sessionmaker.begin() as db_session:
+            job_and_recipient = (await db_session.execute(next_due_job)).first()
+            if job_and_recipient is None:
                 return False
 
-            job, recipient = due
-            await self._send(session, job, recipient)
+            job, recipient = job_and_recipient
+            await self._attempt_delivery(db_session, job, recipient)
+
         return True
 
-    async def _send(
-        self, session: AsyncSession, job: EmailJobRow, recipient: str
+    async def _attempt_delivery(
+        self, db_session: AsyncSession, job: EmailJobRow, recipient: str
     ) -> None:
         try:
-            async with asyncio.timeout(_SEND_TIMEOUT):
+            async with asyncio.timeout(_SEND_TIMEOUT_SECONDS):
                 await self._sender.send_async(
                     to=recipient,
                     template_id=_TEMPLATE_IDS[job.kind],
                     variables=job.variables,
-                    idempotency_key=(
-                        f"access-email-{job.id}-{int(job.created_at.timestamp())}"
-                    ),
+                    idempotency_key=_build_idempotency_key(job),
                 )
         except Exception as e:
-            await self._record_failure(session, job, e)
+            await self._record_failure(db_session, job, e)
         else:
-            await self._record_success(session, job)
+            await self._record_success(db_session, job)
 
-    async def _record_success(self, session: AsyncSession, job: EmailJobRow) -> None:
+    async def _record_success(self, db_session: AsyncSession, job: EmailJobRow) -> None:
         job.status = EmailJobStatus.SENT
+
         if job.kind == EmailKind.VERIFICATION:
             await self._update_pending_request(
-                session, job, token_expires_at=self._now_factory() + self._link_ttl
+                db_session, job, token_expires_at=self._now_factory() + self._link_ttl
             )
+
         logger.info(f"Sent email job {job.id}")
 
     async def _record_failure(
-        self, session: AsyncSession, job: EmailJobRow, error: Exception
+        self, db_session: AsyncSession, job: EmailJobRow, error: Exception
     ) -> None:
         now = self._now_factory()
         job.attempts += 1
 
         if now - job.created_at >= _GIVE_UP_AFTER[job.kind]:
-            job.status = EmailJobStatus.FAILED
-            if job.kind == EmailKind.VERIFICATION:
-                await self._update_pending_request(
-                    session, job, status=AccessStatus.FAILED
-                )
-            logger.error(
-                f"Gave up on email job {job.id} after {job.attempts} attempts: {error!r}"
-            )
-            return
+            await self._give_up(db_session, job, error)
+        else:
+            self._schedule_retry(job, error, now=now)
 
-        delay = min(_FIRST_RETRY_DELAY * 2 ** (job.attempts - 1), _MAX_RETRY_DELAY)
-        job.next_attempt_at = now + timedelta(seconds=delay)
-        logger.warning(f"Retrying email job {job.id} in {delay}s: {error!r}")
+    async def _give_up(
+        self, db_session: AsyncSession, job: EmailJobRow, error: Exception
+    ) -> None:
+        job.status = EmailJobStatus.FAILED
+
+        if job.kind == EmailKind.VERIFICATION:
+            await self._update_pending_request(
+                db_session, job, status=AccessStatus.FAILED
+            )
+
+        logger.error(
+            f"Gave up on email job {job.id} after {job.attempts} attempts: {error!r}"
+        )
+
+    def _schedule_retry(
+        self, job: EmailJobRow, error: Exception, *, now: datetime
+    ) -> None:
+        delay_seconds = min(
+            _FIRST_RETRY_DELAY_SECONDS * 2 ** (job.attempts - 1),
+            _MAX_RETRY_DELAY_SECONDS,
+        )
+        job.next_attempt_at = now + timedelta(seconds=delay_seconds)
+
+        logger.warning(f"Retrying email job {job.id} in {delay_seconds}s: {error!r}")
 
     async def _update_pending_request(
-        self, session: AsyncSession, job: EmailJobRow, **values: Any
+        self, db_session: AsyncSession, job: EmailJobRow, **values: Any
     ) -> None:
-        await session.execute(
+        """Update the request behind a job, unless it has moved on from pending."""
+        await db_session.execute(
             update(AccessRequestRow)
             .where(
                 AccessRequestRow.id == job.access_request_id,
@@ -174,3 +194,7 @@ class EmailDispatcher:
             )
             .values(**values)
         )
+
+
+def _build_idempotency_key(job: EmailJobRow) -> str:
+    return f"access-email-{job.id}-{int(job.created_at.timestamp())}"

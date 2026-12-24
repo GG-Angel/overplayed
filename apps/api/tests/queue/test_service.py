@@ -47,7 +47,7 @@ class ServiceEnv:
         return await self.service.get_user_status(email)
 
     async def row(self, email: str) -> AccessRequestRow | None:
-        return await self.repo.get(email)
+        return await self.repo.get_by_email(email)
 
     async def set_row(self, email: str, **values: Any) -> None:
         await set_row(self.sessions, email, **values)

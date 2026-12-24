@@ -23,14 +23,14 @@ async def request(
     return await repo.request_access(
         email,
         token=token,
-        variables={"email": email, "verification_url": token},
+        email_variables={"email": email, "verification_url": token},
         now=now,
     )
 
 
 async def queue_user(repo: AccessRequestRepository, email: str, at: datetime) -> None:
     await request(repo, email, email, now=at)
-    await repo.verify(email, now=at)
+    await repo.queue_by_token(email, now=at)
 
 
 def spotify_user(email: str, created_at: datetime = NOW) -> SpotifyUser:

@@ -1,13 +1,13 @@
 class SpotifyError(Exception):
-    """Raised when a error occurs in the Spotify process."""
+    """Raised when an error occurs in the Spotify process."""
 
 
 class SpotifyValidationError(SpotifyError):
-    """Raised when a error occurs in the Spotify user validation process."""
+    """Raised when an error occurs in the Spotify user validation process."""
 
 
 class SpotifyUserManagementError(SpotifyError):
-    """Raised when a error occurs in the Spotify user management process."""
+    """Raised when an error occurs in the Spotify user management process."""
 
 
 class SpotifyUnavailableError(SpotifyUserManagementError):
@@ -23,7 +23,7 @@ class SpotifyOutcomeUnknownError(SpotifyUserManagementError):
 
 
 class QueueError(Exception):
-    """Raised when a error occurs in the queue process."""
+    """Raised when an error occurs in the queue process."""
 
 
 class UnknownUserError(QueueError):

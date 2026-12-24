@@ -13,7 +13,7 @@ from src.database.schemas import (
 )
 from src.services.queue import dispatcher as dispatcher_module
 from src.services.queue.dispatcher import (
-    EMAIL_POLL_INTERVAL,
+    EMAIL_POLL_SECONDS,
     EmailDispatcher,
     ResendEmailSender,
 )
@@ -56,12 +56,12 @@ class Env:
         await self.repo.activate(
             spotify_user(email, self.now),
             from_status=AccessStatus.QUEUED,
-            notify=True,
+            send_onboarded_email=True,
             now=self.now,
         )
 
     async def row(self, email: str) -> AccessRequestRow:
-        row = await self.repo.get(email)
+        row = await self.repo.get_by_email(email)
         assert row is not None
         return row
 
@@ -89,7 +89,7 @@ async def test_sending_starts_the_link_timer(env):
         env.later(timedelta(seconds=10))
 
     env.sender.during_send = take_ten_seconds
-    assert await env.dispatcher.send_due() == EMAIL_POLL_INTERVAL
+    assert await env.dispatcher.send_due() == EMAIL_POLL_SECONDS
     assert (await env.row("a@x.com")).token_expires_at == env.now + LINK_TTL
 
 
@@ -146,7 +146,7 @@ async def test_retries_back_off_up_to_an_hour(env):
 
 
 async def test_slow_send_counts_as_a_failed_attempt(env, monkeypatch):
-    monkeypatch.setattr(dispatcher_module, "_SEND_TIMEOUT", 0.01)
+    monkeypatch.setattr(dispatcher_module, "_SEND_TIMEOUT_SECONDS", 0.01)
     await env.request("a@x.com")
     env.sender.during_send = asyncio.Event().wait
     await env.dispatcher.send_due()
@@ -177,7 +177,7 @@ async def test_onboarded_email_is_retried_for_twenty_hours(env):
 
 async def test_sent_verification_leaves_a_verified_request_alone(env):
     await env.request("a@x.com")
-    await env.repo.verify("token-1", now=env.now)
+    await env.repo.queue_by_token("token-1", now=env.now)
     await env.dispatcher.send_due()
     row = await env.row("a@x.com")
     assert (row.status, row.token_expires_at) == (AccessStatus.QUEUED, None)
