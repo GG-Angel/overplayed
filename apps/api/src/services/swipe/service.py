@@ -20,10 +20,10 @@ class SwipeService:
         form: SwipesForm,
         background_tasks: BackgroundTasks,
     ) -> Playlist | None:
-        source = await self.spotify.get_playlist(playlist_id)
-        if not (len(form.uris) <= form.tracks_swiped <= source.tracks.total):
+        if len(form.uris) > form.tracks_swiped:
             raise InvalidSwipesError()
 
+        source = await self.spotify.get_playlist(playlist_id)
         backup = None
         if form.options.backup_enabled:
             backup = await self.spotify.create_playlist(
@@ -36,7 +36,8 @@ class SwipeService:
         if form.options.remove_from_likes and playlist_id != LIKED_SONGS_ID:
             await self.spotify.remove_playlist_tracks(LIKED_SONGS_ID, form.uris)
 
-        background_tasks.add_task(self._record_swipes, source, form)
+        if form.tracks_swiped <= source.tracks.total:
+            background_tasks.add_task(self._record_swipes, source, form)
         return backup
 
     async def _record_swipes(self, source: Playlist, form: SwipesForm) -> None:

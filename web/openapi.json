@@ -912,7 +912,7 @@
                 },
                 "example": {
                   "type": "invalid-swipes",
-                  "title": "Swipe counts do not fit the playlist.",
+                  "title": "More tracks were cut than swiped.",
                   "status": 400,
                   "detail": "Additional error context."
                 }

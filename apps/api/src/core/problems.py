@@ -14,7 +14,7 @@ class InvalidRedirectError(BadRequestProblem):
 
 
 class InvalidSwipesError(BadRequestProblem):
-    title = "Swipe counts do not fit the playlist."
+    title = "More tracks were cut than swiped."
 
 
 class UnknownSpotifyUserError(BadRequestProblem):
