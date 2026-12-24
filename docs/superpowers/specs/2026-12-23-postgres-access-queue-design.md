@@ -149,7 +149,7 @@ After an unknown outcome the worker schedules another cycle shortly after, rathe
 
 ### Failures
 
-No failure drops a user from the queue. Testing found no response that means "this user can't be added", so there is no retry limit for activations. Ten or more users who are always refused could still hold up the line.
+No failure drops a user from the queue. Testing found no response that means "this user can't be added", so there is no retry limit for activations. Ten or more users who are always refused could still hold up the line. So could one user whose attempts always end in an unknown outcome. Neither has been seen, so both are accepted.
 
 | Response | Handling |
 |---|---|
