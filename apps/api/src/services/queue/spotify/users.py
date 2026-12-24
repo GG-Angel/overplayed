@@ -37,21 +37,16 @@ class SpotifyUserClient:
 
     async def list_users(self) -> list[SpotifyUser]:
         """List the users of the Spotify app."""
-        try:
-            async with self._http.get(
-                self._read_url,
-                headers=await self._build_headers(),
-                allow_redirects=False,
-            ) as response:
-                if not _is_success(response.status):
-                    raise SpotifyUserManagementError(
-                        f"Listing users returned status {response.status}."
-                    )
-                return SpotifyUsersResponse.model_validate(await response.json()).users
-        except SpotifyUserManagementError:
-            raise
-        except Exception as e:
-            raise SpotifyUserManagementError("Failed to list users.") from e
+        async with self._http.get(
+            self._read_url,
+            headers=await self._build_headers(),
+            allow_redirects=False,
+        ) as response:
+            if not _is_success(response.status):
+                raise SpotifyUserManagementError(
+                    f"Listing users returned status {response.status}."
+                )
+            return SpotifyUsersResponse.model_validate(await response.json()).users
 
     async def add_user(self, email: str) -> SpotifyUser:
         """Add a user to the Spotify app. The returned user has no usable id."""
@@ -80,20 +75,15 @@ class SpotifyUserClient:
 
     async def remove_user(self, user_id: str) -> None:
         """Remove a user from the Spotify app. A missing user counts as removed."""
-        try:
-            async with self._http.delete(
-                f"{self._write_url}/id/{user_id}",
-                headers=await self._build_headers(),
-                allow_redirects=False,
-            ) as response:
-                if not _is_success(response.status) and response.status != 404:
-                    raise SpotifyUserManagementError(
-                        f"Removing user {user_id} returned status {response.status}."
-                    )
-        except SpotifyUserManagementError:
-            raise
-        except Exception as e:
-            raise SpotifyUserManagementError(f"Failed to remove user {user_id}.") from e
+        async with self._http.delete(
+            f"{self._write_url}/id/{user_id}",
+            headers=await self._build_headers(),
+            allow_redirects=False,
+        ) as response:
+            if not _is_success(response.status) and response.status != 404:
+                raise SpotifyUserManagementError(
+                    f"Removing user {user_id} returned status {response.status}."
+                )
 
         logger.debug(f"Removed user: {user_id}")
 

@@ -209,22 +209,20 @@ async def test_list_returns_no_users_for_an_empty_list(spotify_server):
     assert await client.list_users() == []
 
 
-@pytest.mark.parametrize(
-    ("status", "body"),
-    [
-        (401, ""),
-        (500, '{"users": []}'),
-        (302, '{"users": []}'),
-        (200, "not json"),
-        (200, "{}"),
-        (200, "[]"),
-        (200, '{"users": null}'),
-        (200, '{"users": [{"id": "user-id"}]}'),
-    ],
-)
-async def test_list_failures_raise(spotify_server, status, body):
-    client = spotify_server(status=status, body=body)
+@pytest.mark.parametrize("status", [302, 401, 500])
+async def test_list_failures_raise(spotify_server, status):
+    client = spotify_server(status=status, body='{"users": []}')
     with pytest.raises(SpotifyUserManagementError):
+        await client.list_users()
+
+
+@pytest.mark.parametrize(
+    "body",
+    ["not json", "{}", "[]", '{"users": null}', '{"users": [{"id": "user-id"}]}'],
+)
+async def test_unreadable_list_raises(spotify_server, body):
+    client = spotify_server(body=body)
+    with pytest.raises(ValueError):
         await client.list_users()
 
 
@@ -257,7 +255,7 @@ async def test_remove_failures_raise(spotify_server, status):
 )
 async def test_token_failure_raises_for_list_and_remove(spotify_server, call):
     client = spotify_server(tokens=FakeTokens(SpotifyTokenError("no token")))
-    with pytest.raises(SpotifyUserManagementError):
+    with pytest.raises(SpotifyTokenError):
         await call(client)
     assert spotify_server.requests == []
 

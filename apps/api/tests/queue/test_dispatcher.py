@@ -214,51 +214,6 @@ async def test_job_being_sent_is_skipped_by_another_run(env):
     assert len(env.sender.calls) == 1
 
 
-async def test_superseded_job_is_not_sent(env):
-    await env.request("a@x.com")
-    await set_row(env.sessions, "a@x.com", status=AccessStatus.FAILED)
-    env.later(timedelta(minutes=1))
-    await env.request("a@x.com")
-    rows_during_send = []
-
-    async def read_row():
-        rows_during_send.append(await env.row("a@x.com"))
-
-    env.sender.during_send = read_row
-    await env.dispatcher.send_due()
-
-    assert [c.variables["verification_url"] for c in env.sender.calls] == ["token-2"]
-    (row,) = rows_during_send
-    assert (row.status, row.token_expires_at) == (AccessStatus.PENDING, None)
-    assert [job.status for job in await env.jobs()] == [
-        EmailJobStatus.FAILED,
-        EmailJobStatus.SENT,
-    ]
-
-
-@pytest.mark.parametrize("error", [None, RuntimeError("bounced")])
-async def test_request_reset_during_a_send_is_unchanged_by_it(env, error):
-    await env.request("a@x.com")
-    env.later(timedelta(minutes=15))
-    env.sender.error = error
-    rows_during_next_send = []
-
-    async def read_row():
-        rows_during_next_send.append(await env.row("a@x.com"))
-
-    async def reset_request():
-        env.sender.during_send = read_row
-        async with asyncio.timeout(5):
-            await set_row(env.sessions, "a@x.com", status=AccessStatus.EXPIRED)
-            await env.request("a@x.com")
-
-    env.sender.during_send = reset_request
-    await env.dispatcher.send_due()
-
-    (row,) = rows_during_next_send
-    assert (row.status, row.token_expires_at) == (AccessStatus.PENDING, None)
-
-
 async def test_resend_sender_passes_the_idempotency_key(monkeypatch):
     received = []
 

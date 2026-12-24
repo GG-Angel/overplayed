@@ -123,15 +123,6 @@ async def test_position_puts_the_activating_user_first(repo, sessions):
     assert await repo.position(await repo.get("c@x.com")) == 3
 
 
-async def test_position_puts_a_later_activating_user_ahead(repo, sessions):
-    for offset, name in enumerate(["a", "b"]):
-        await request(repo, f"{name}@x.com", name)
-        await repo.verify(name, now=NOW + timedelta(seconds=offset))
-    await set_row(sessions, "b@x.com", status=AccessStatus.ACTIVATING)
-    assert await repo.position(await repo.get("b@x.com")) == 1
-    assert await repo.position(await repo.get("a@x.com")) == 2
-
-
 async def test_position_does_not_count_a_request_claimed_after_it_was_read(
     repo, sessions
 ):

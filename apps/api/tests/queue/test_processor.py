@@ -262,27 +262,13 @@ async def test_removed_user_stays_active_until_their_sessions_end(env):
     assert env.ended_sessions == ["old@x.com"]
 
 
-async def test_active_user_missing_once_is_kept(env):
+async def test_active_user_missing_from_spotify_loses_access(env):
     env.spotify.add_existing("a@x.com", created_at=NOW)
     await env.processor.run_cycle()
     env.spotify.users.clear()
     await env.processor.run_cycle()
-    assert await env.status_of("a@x.com") is AccessStatus.ACTIVE
-    await env.processor.run_cycle()
     assert await env.status_of("a@x.com") is AccessStatus.EXPIRED
-
-
-async def test_reappearing_user_is_no_longer_counted_as_missing(env):
-    user = env.spotify.add_existing("a@x.com", created_at=NOW)
-    await env.processor.run_cycle()
-    for _ in range(2):
-        env.spotify.users.clear()
-        await env.processor.run_cycle()
-        env.spotify.users["a@x.com"] = user
-        await env.processor.run_cycle()
-    env.spotify.users.clear()
-    await env.processor.run_cycle()
-    assert await env.status_of("a@x.com") is AccessStatus.ACTIVE
+    assert env.ended_sessions == ["a@x.com"]
 
 
 async def test_queued_user_found_on_spotify_is_onboarded_once(env):

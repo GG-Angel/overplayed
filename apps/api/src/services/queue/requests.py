@@ -122,23 +122,20 @@ class AccessRequestRepository:
 
     async def position(self, row: AccessRequestRow) -> int:
         """Return the 1-based place in line of a queued or activating request."""
-        is_activating = AccessRequestRow.status == AccessStatus.ACTIVATING
         joined_earlier = tuple_(
             AccessRequestRow.queued_at, AccessRequestRow.id
         ) < tuple_(row.queued_at, row.id)
-        if row.status == AccessStatus.ACTIVATING:
-            is_ahead = and_(is_activating, joined_earlier)
-        else:
-            is_ahead = or_(
-                is_activating,
-                and_(AccessRequestRow.status == AccessStatus.QUEUED, joined_earlier),
-            )
 
         async with self._sessions() as session:
             ahead = await session.execute(
                 select(func.count())
                 .select_from(AccessRequestRow)
-                .where(is_ahead, AccessRequestRow.id != row.id)
+                .where(
+                    AccessRequestRow.status.in_(
+                        [AccessStatus.QUEUED, AccessStatus.ACTIVATING]
+                    ),
+                    joined_earlier,
+                )
             )
         return 1 + ahead.scalar_one()
 
@@ -239,7 +236,7 @@ class AccessRequestRepository:
         from_status: AccessStatus,
         notify: bool,
         now: datetime,
-    ) -> bool:
+    ) -> None:
         """Record that a user is on Spotify, if their request has the given status."""
         activation = (
             update(AccessRequestRow)
@@ -254,7 +251,7 @@ class AccessRequestRepository:
         async with self._sessions.begin() as session:
             request_id = await session.scalar(activation)
             if request_id is None:
-                return False
+                return
             session.add(UserAdditionRow(email=user.email, added_at=user.created_at))
             if notify:
                 await self._save_email_job(
@@ -266,9 +263,8 @@ class AccessRequestRepository:
                 )
 
         logger.debug(f"Activated access request {request_id}")
-        return True
 
-    async def adopt(self, user: SpotifyUser) -> bool:
+    async def adopt(self, user: SpotifyUser) -> None:
         """Start tracking a user who is on Spotify without having made a request."""
         adoption = (
             insert(AccessRequestRow)
@@ -285,32 +281,31 @@ class AccessRequestRepository:
         async with self._sessions.begin() as session:
             request_id = await session.scalar(adoption)
             if request_id is None:
-                return False
+                return
             session.add(UserAdditionRow(email=user.email, added_at=user.created_at))
 
         logger.debug(f"Adopted access request {request_id}")
-        return True
 
     async def requeue(
         self, email: str, *, next_attempt_at: datetime | None = None
-    ) -> bool:
+    ) -> None:
         """Give up a reserved slot and return the user to their place in line."""
-        return await self._change_status(
+        await self._change_status(
             email,
             from_status=AccessStatus.ACTIVATING,
             status=AccessStatus.QUEUED,
             next_attempt_at=next_attempt_at,
         )
 
-    async def expire(self, email: str) -> bool:
+    async def expire(self, email: str) -> None:
         """End an active user's access."""
-        return await self._change_status(
+        await self._change_status(
             email, from_status=AccessStatus.ACTIVE, status=AccessStatus.EXPIRED
         )
 
     async def _change_status(
         self, email: str, *, from_status: AccessStatus, **values: Any
-    ) -> bool:
+    ) -> None:
         change = (
             update(AccessRequestRow)
             .where(
@@ -324,10 +319,8 @@ class AccessRequestRepository:
         async with self._sessions.begin() as session:
             request_id = await session.scalar(change)
 
-        if request_id is None:
-            return False
-        logger.debug(f"Moved access request {request_id} to {values['status']}")
-        return True
+        if request_id is not None:
+            logger.debug(f"Moved access request {request_id} to {values['status']}")
 
     async def _count_occupied_slots(
         self, session: AsyncSession, listed: Collection[str]

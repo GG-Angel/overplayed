@@ -108,7 +108,7 @@ async def test_requeue_without_a_time_clears_the_deferral(repo, sessions):
         status=AccessStatus.ACTIVATING,
         next_attempt_at=LATER,
     )
-    assert await repo.requeue("A@x.com") is True
+    await repo.requeue("A@x.com")
     row = await repo.get("a@x.com")
     assert (row.status, row.next_attempt_at) == (AccessStatus.QUEUED, None)
     assert row.queued_at == NOW
@@ -118,7 +118,7 @@ async def test_requeue_without_a_time_clears_the_deferral(repo, sessions):
 async def test_requeue_only_changes_activating_requests(repo, sessions, status):
     await queue_user(repo, "a@x.com", NOW)
     await set_row(sessions, "a@x.com", status=AccessStatus(status))
-    assert await repo.requeue("a@x.com") is False
+    await repo.requeue("a@x.com")
     assert (await repo.get("a@x.com")).status == status
 
 
@@ -126,7 +126,7 @@ async def test_requeue_only_changes_activating_requests(repo, sessions, status):
 async def test_expire_only_changes_active_requests(repo, sessions, status):
     await queue_user(repo, "a@x.com", NOW)
     await set_row(sessions, "a@x.com", status=AccessStatus(status))
-    assert await repo.expire("a@x.com") is False
+    await repo.expire("a@x.com")
     assert (await repo.get("a@x.com")).status == status
 
 
@@ -135,8 +135,8 @@ async def test_activation_saves_exactly_one_email(repo, sessions):
     await repo.claim_next(listed=[], user_limit=1, daily_add_limit=5, now=LATER)
     user = spotify_user("A@x.com")
     args = {"from_status": AccessStatus.ACTIVATING, "notify": True, "now": LATER}
-    assert await repo.activate(user, **args) is True
-    assert await repo.activate(user, **args) is False
+    await repo.activate(user, **args)
+    await repo.activate(user, **args)
     [_, job] = await all_jobs(sessions)
     assert job.kind is EmailKind.ONBOARDED
     assert job.status is EmailJobStatus.PENDING
@@ -148,7 +148,7 @@ async def test_activation_saves_exactly_one_email(repo, sessions):
 
 async def test_activation_without_notice_saves_no_email(repo, sessions):
     await queue_user(repo, "a@x.com", NOW)
-    assert await repo.activate(
+    await repo.activate(
         spotify_user("a@x.com"),
         from_status=AccessStatus.QUEUED,
         notify=False,
@@ -179,7 +179,7 @@ async def test_activation_notifies_the_email_worker(repo, sessions):
 
 async def test_adopt_leaves_an_existing_request_alone(repo):
     await queue_user(repo, "a@x.com", NOW)
-    assert await repo.adopt(spotify_user("A@x.com")) is False
+    await repo.adopt(spotify_user("A@x.com"))
     assert (await repo.get("a@x.com")).status is AccessStatus.QUEUED
     assert (await repo.snapshot(now=NOW)).recent_additions == []
 
@@ -204,7 +204,7 @@ def test_spotify_email_is_lowercased_and_not_validated():
 async def test_daily_limit_counts_users_who_already_left(repo):
     for name in ["a", "b"]:
         await repo.adopt(spotify_user(f"{name}@x.com", created_at=NOW))
-        assert await repo.expire(f"{name}@x.com") is True
+        await repo.expire(f"{name}@x.com")
     await queue_user(repo, "c@x.com", NOW)
     limits = {"listed": [], "user_limit": 5, "daily_add_limit": 2}
     assert await repo.claim_next(**limits, now=NOW + timedelta(hours=23)) is None

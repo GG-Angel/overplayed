@@ -1,5 +1,3 @@
-from typing import Protocol
-
 from aiohttp import ClientSession
 from cryptography.fernet import Fernet
 from loguru import logger
@@ -10,27 +8,6 @@ from src.services.queue.errors import SpotifyTokenError
 from src.services.queue.spotify.models import SpotifyTokenResponse
 
 
-class TokenCipher(Protocol):
-    """Structural interface for token encryption."""
-
-    def encrypt(self, data: str) -> str: ...
-
-    def decrypt(self, token: str) -> str: ...
-
-
-class FernetCipher:
-    """A wrapper around Fernet to implement the TokenCipher interface."""
-
-    def __init__(self, key: bytes):
-        self._fernet = Fernet(key)
-
-    def encrypt(self, data: str) -> str:
-        return self._fernet.encrypt(data.encode()).decode()
-
-    def decrypt(self, token: str) -> str:
-        return self._fernet.decrypt(token).decode()
-
-
 class SpotifyTokenProvider:
     """A class to provide access tokens for Spotify's user management API."""
 
@@ -38,12 +15,12 @@ class SpotifyTokenProvider:
         self,
         http: ClientSession,
         redis: Redis,
-        crypto: TokenCipher,
+        fernet: Fernet,
         auth_client_id: str,
     ):
         self._http = http
         self._redis = redis
-        self._crypto = crypto
+        self._fernet = fernet
         self._auth_client_id = auth_client_id
         self._token_url = "https://accounts.spotify.com/api/token"
         self._access_token_key = "queue:access_token"
@@ -102,10 +79,12 @@ class SpotifyTokenProvider:
         """Save the access and refresh tokens to Redis."""
         ttl = max(token.expires_in - 60, 1)  # expire early, must stay positive
         await self._redis.set(
-            self._access_token_key, self._crypto.encrypt(token.access_token), ex=ttl
+            self._access_token_key,
+            self._fernet.encrypt(token.access_token.encode()),
+            ex=ttl,
         )
         await self._redis.set(
-            self._refresh_token_key, self._crypto.encrypt(token.refresh_token)
+            self._refresh_token_key, self._fernet.encrypt(token.refresh_token.encode())
         )
         logger.debug(f"Stored access token (ttl={ttl}s) and refresh token.")
 
@@ -114,9 +93,7 @@ class SpotifyTokenProvider:
         encrypted = await self._redis.get(key)
         if encrypted is None:
             return None
-        if isinstance(encrypted, bytes):
-            encrypted = encrypted.decode()
-        return self._crypto.decrypt(encrypted)
+        return self._fernet.decrypt(encrypted).decode()
 
 
 def build_spotify_token_provider(
@@ -129,6 +106,6 @@ def build_spotify_token_provider(
     return SpotifyTokenProvider(
         http=http,
         redis=redis,
-        crypto=FernetCipher(redis_config.key.get_secret_value()),
+        fernet=Fernet(redis_config.key.get_secret_value()),
         auth_client_id=spotify.auth_client_id,
     )

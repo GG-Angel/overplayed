@@ -94,7 +94,7 @@ class EmailDispatcher:
 
     async def _process_next_job(self) -> bool:
         next_due = (
-            select(EmailJobRow, AccessRequestRow)
+            select(EmailJobRow, AccessRequestRow.email)
             .join(
                 AccessRequestRow, AccessRequestRow.id == EmailJobRow.access_request_id
             )
@@ -112,12 +112,8 @@ class EmailDispatcher:
             if due is None:
                 return False
 
-            job, request = due
-            if job.created_at < request.requested_at:
-                await self._update_job(session, job, status=EmailJobStatus.FAILED)
-                logger.info(f"Dropped superseded email job {job.id}")
-            else:
-                await self._send(session, job, request.email)
+            job, recipient = due
+            await self._send(session, job, recipient)
         return True
 
     async def _send(
@@ -139,7 +135,7 @@ class EmailDispatcher:
             await self._record_success(session, job)
 
     async def _record_success(self, session: AsyncSession, job: EmailJobRow) -> None:
-        await self._update_job(session, job, status=EmailJobStatus.SENT)
+        job.status = EmailJobStatus.SENT
         if job.kind == EmailKind.VERIFICATION:
             await self._update_pending_request(
                 session, job, token_expires_at=self._now_factory() + self._link_ttl
@@ -150,41 +146,22 @@ class EmailDispatcher:
         self, session: AsyncSession, job: EmailJobRow, error: Exception
     ) -> None:
         now = self._now_factory()
-        attempts = job.attempts + 1
+        job.attempts += 1
 
         if now - job.created_at >= _GIVE_UP_AFTER[job.kind]:
-            await self._update_job(
-                session, job, status=EmailJobStatus.FAILED, attempts=attempts
-            )
+            job.status = EmailJobStatus.FAILED
             if job.kind == EmailKind.VERIFICATION:
                 await self._update_pending_request(
                     session, job, status=AccessStatus.FAILED
                 )
             logger.error(
-                f"Gave up on email job {job.id} after {attempts} attempts: {error!r}"
+                f"Gave up on email job {job.id} after {job.attempts} attempts: {error!r}"
             )
             return
 
-        delay = min(_FIRST_RETRY_DELAY * 2 ** (attempts - 1), _MAX_RETRY_DELAY)
-        await self._update_job(
-            session,
-            job,
-            attempts=attempts,
-            next_attempt_at=now + timedelta(seconds=delay),
-        )
+        delay = min(_FIRST_RETRY_DELAY * 2 ** (job.attempts - 1), _MAX_RETRY_DELAY)
+        job.next_attempt_at = now + timedelta(seconds=delay)
         logger.warning(f"Retrying email job {job.id} in {delay}s: {error!r}")
-
-    async def _update_job(
-        self, session: AsyncSession, job: EmailJobRow, **values: Any
-    ) -> None:
-        await session.execute(
-            update(EmailJobRow)
-            .where(
-                EmailJobRow.id == job.id,
-                EmailJobRow.status == EmailJobStatus.PENDING,
-            )
-            .values(**values)
-        )
 
     async def _update_pending_request(
         self, session: AsyncSession, job: EmailJobRow, **values: Any
@@ -194,7 +171,6 @@ class EmailDispatcher:
             .where(
                 AccessRequestRow.id == job.access_request_id,
                 AccessRequestRow.status == AccessStatus.PENDING,
-                AccessRequestRow.requested_at <= job.created_at,
             )
             .values(**values)
         )

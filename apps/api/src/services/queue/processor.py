@@ -63,7 +63,6 @@ class QueueProcessor:
         self._poll_interval = poll_interval
         self._deferral = timedelta(seconds=2 * poll_interval)
         self._now_factory = now_factory
-        self._missing_last_cycle: set[str] = set()
 
     async def run_cycle(self) -> float:
         """Reconcile, evict and fill once. Returns the seconds until the next cycle."""
@@ -77,9 +76,8 @@ class QueueProcessor:
         unlisted = [row for row in rows.values() if row.email not in listed_emails]
 
         await self._reconcile_listed(listed, rows)
-        await self._reconcile_unlisted(unlisted, now=now)
-        await self._evict_listed(listed, now=now)
-        await self._evict_unlisted(unlisted, now=now)
+        await self._reconcile_unlisted(unlisted)
+        await self._evict(listed, now=now)
         return await self._fill(listed, now=now)
 
     async def _reconcile_listed(
@@ -103,41 +101,20 @@ class QueueProcessor:
                     now=self._now_factory(),
                 )
 
-    async def _reconcile_unlisted(
-        self, unlisted: list[AccessRequestRow], *, now: datetime
-    ) -> None:
-        """Requeue additions that never happened, and expire users missing twice."""
+    async def _reconcile_unlisted(self, unlisted: list[AccessRequestRow]) -> None:
+        """Requeue additions that never happened, and end access that is gone."""
         for row in unlisted:
             if row.status == AccessStatus.ACTIVATING:
                 await self._requests.requeue(row.email)
+            else:
+                await self._end_access(row.email)
 
-        missing = {
-            row.email
-            for row in unlisted
-            if row.status == AccessStatus.ACTIVE
-            and not self._is_over(row.activated_at, now=now)
-        }
-        missing_twice = missing & self._missing_last_cycle
-        for email in missing_twice:
-            await self._requests.expire(email)
-        self._missing_last_cycle = missing - missing_twice
-
-    async def _evict_listed(self, listed: list[SpotifyUser], *, now: datetime) -> None:
+    async def _evict(self, listed: list[SpotifyUser], *, now: datetime) -> None:
         """Remove users whose time is over from Spotify, then end their access."""
         overdue = [user for user in listed if self._is_over(user.created_at, now=now)]
         for user in overdue:
             if await self._remove_from_spotify(user, listed):
                 await self._end_access(user.email)
-
-    async def _evict_unlisted(
-        self, unlisted: list[AccessRequestRow], *, now: datetime
-    ) -> None:
-        """End the access of users whose time is over and who already left Spotify."""
-        for row in unlisted:
-            if row.status == AccessStatus.ACTIVE and self._is_over(
-                row.activated_at, now=now
-            ):
-                await self._end_access(row.email)
 
     async def _fill(self, listed: list[SpotifyUser], *, now: datetime) -> float:
         """Add users from the queue until no slot is free or Spotify stops us."""
@@ -195,5 +172,5 @@ class QueueProcessor:
         except Exception as e:
             logger.warning(f"Failed to end access of {email}, skipping: {e}")
 
-    def _is_over(self, since: datetime | None, *, now: datetime) -> bool:
-        return since is not None and since + self._access_duration <= now
+    def _is_over(self, since: datetime, *, now: datetime) -> bool:
+        return since + self._access_duration <= now

@@ -16,7 +16,7 @@ from src.core.problems import RateLimitedError, eh
 from src.core.redis import build_redis_pool
 from src.routes import auth, playlists, previews, queue, stats, users
 from src.services.queue import build_queue_service
-from src.services.queue.spotify import build_spotify_user_validator
+from src.services.queue.spotify.validator import build_spotify_user_validator
 from src.services.turnstile import TurnstileVerifier
 from src.state import APP_STATE_KEY, State
 

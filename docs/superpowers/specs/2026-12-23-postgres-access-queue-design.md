@@ -114,7 +114,7 @@ The token stays on the row after use, so a repeated click redirects to the user'
 |---|---|---|
 | `activating` | Yes | Mark `active` and save the onboarded email |
 | `activating` | No | Return to `queued` |
-| `active` | No | Mark `expired`, but only if missing in two consecutive cycles, since the list may lag. Their app sessions are left to run out |
+| `active` | No | End their sessions and mark `expired` |
 | none or `expired` | Yes | Record as `active` with Spotify's creation time, no email |
 | `pending`, `queued` or `failed` | Yes, added after `requested_at` | Mark `active` |
 | `pending`, `queued` or `failed` | Yes, added before `requested_at` | Leftover access: remove from Spotify, keep the row as it is |
@@ -143,7 +143,7 @@ Occupied slots are the entries on the cycle's Spotify list (minus users evicted 
 | The call times out, or succeeds with an unreadable response | The outcome is unknown. The row stays `activating` and is never retried until a new list has been fetched |
 | Spotify says the user already exists | Treated as unknown, and resolved by the next list |
 | Two workers overlap briefly | Conditional updates let only one claim a given row. Spotify's own limit is the final guard on the total |
-| Status read during activation | `activating` is reported as in the queue at position 1, so the user never disappears |
+| Status read during activation | `activating` is reported as in the queue, so the user never disappears |
 
 After an unknown outcome the worker schedules another cycle shortly after, rather than waiting for the next poll.
 
@@ -176,7 +176,6 @@ A second loop in the worker sends due jobs, so slow email delivery does not hold
 
 - The idempotency key covers a crash after Resend accepts an email but before we record it. Resend keeps keys for a limited time, so retries stop within that window. A rare duplicate remains possible outside it.
 - The 15-minute link lifetime starts when the email is marked sent. A link clicked before then is still valid.
-- A job created before its user's latest request is out of date and is not sent.
 - When a verification job runs out of retries, its request becomes `failed` so the user can try again.
 
 ## Scaling

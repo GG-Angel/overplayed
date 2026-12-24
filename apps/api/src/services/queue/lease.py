@@ -42,16 +42,9 @@ async def hold_worker_lease(
         ):
             await asyncio.sleep(_RETRY_INTERVAL)
         for channel, notify in listeners.items():
-            await connection.add_listener(channel, _ignore_arguments(notify))
+            await connection.add_listener(channel, lambda *_, notify=notify: notify())
 
         yield lost
     finally:
         connection.remove_termination_listener(report_lost)
         connection.terminate()
-
-
-def _ignore_arguments(callback: Callable[[], None]) -> Callable[..., None]:
-    def call(*_: object) -> None:
-        callback()
-
-    return call
