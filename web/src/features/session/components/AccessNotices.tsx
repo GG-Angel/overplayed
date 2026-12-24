@@ -73,10 +73,7 @@ const authErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undef
     title: "Something went wrong on our end",
     dismissLabel: "Got it.",
     children: (
-      <p>
-        We couldn't finish confirming your request. Your link has already been used up, so please
-        request access again to get a fresh one.
-      </p>
+      <p>We couldn't finish confirming your request. Please try your link again in a moment.</p>
     ),
   },
 };
