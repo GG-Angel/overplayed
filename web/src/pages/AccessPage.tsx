@@ -24,6 +24,8 @@ import AccessStatusCard from "@/features/session/components/AccessStatusCard";
 import AvailabilityMeter from "@/features/session/components/AvailabilityMeter";
 import { loadFromStorage, saveToStorage, storageKeys } from "@/lib/storage";
 
+const IN_QUEUE_REFETCH_INTERVAL_MS = 10 * 1000;
+
 const accessRequestFormSchema = z.object({
   email: z.email("Enter a valid email").trim(),
 });
@@ -56,7 +58,12 @@ const RequestAccessPage = () => {
   const turnstileRef = useRef<TurnstileHandle>(null);
   const queryClient = useQueryClient();
   const requestAccess = useRequestAccess();
-  const accessStatus = useGetAccessStatus(checkedEmail || undefined);
+  const accessStatus = useGetAccessStatus(checkedEmail || undefined, {
+    query: {
+      refetchInterval: ({ state }) =>
+        state.data?.status === "in_queue" ? IN_QUEUE_REFETCH_INTERVAL_MS : false,
+    },
+  });
 
   const validateForm = (): AccessRequestForm | null => {
     const result = accessRequestFormSchema.safeParse(form);
@@ -73,7 +80,7 @@ const RequestAccessPage = () => {
     if (!validated) return;
 
     requestAccess.reset();
-    queryClient.invalidateQueries({ queryKey: getGetAccessStatusQueryKey(validated.email) });
+    queryClient.resetQueries({ queryKey: getGetAccessStatusQueryKey(validated.email) });
     setCheckedEmail(validated.email);
   };
 
@@ -101,7 +108,7 @@ const RequestAccessPage = () => {
   const accessRequestResult = (() => {
     if (requestAccess.isPending)
       return { kind: "pending", message: "Sending your request..." } as const;
-    if (accessStatus.isFetching)
+    if (accessStatus.isFetching && !accessStatus.data)
       return { kind: "pending", message: "Checking your status..." } as const;
 
     if (requestAccess.isError) {
