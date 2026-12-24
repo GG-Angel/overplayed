@@ -11,9 +11,9 @@ from src.server import build_app, build_lifespan
 
 
 async def main():
-    configure_logging()
-
     config = Config()
+    configure_logging(debug=config.app.debug)
+
     app = build_app(debug=config.app.debug, lifespan=build_lifespan(config))
     metrics_app = FastAPI()
 

@@ -92,7 +92,7 @@ class AccessRequestRepository:
                 db_session, request_id, EmailKind.VERIFICATION, email_variables, now=now
             )
 
-        logger.debug(f"Saved access request {request_id}")
+        logger.info(f"Saved access request {request_id}")
         return True
 
     async def queue_by_token(self, token: str, *, now: datetime) -> str | None:
@@ -122,7 +122,7 @@ class AccessRequestRepository:
 
             await self._notify(db_session, QUEUE_CHANNEL)
 
-        logger.debug(f"Queued user: {email}")
+        logger.info(f"Queued user: {email}")
         return email
 
     async def get_by_email(self, email: str) -> AccessRequestRow | None:
@@ -283,7 +283,7 @@ class AccessRequestRepository:
                     now=now,
                 )
 
-        logger.debug(f"Activated access request {request_id}")
+        logger.info(f"Activated access request {request_id}")
 
     async def adopt(self, user: SpotifyUser) -> None:
         """Start tracking a user who is on Spotify without having made a request."""
@@ -306,7 +306,7 @@ class AccessRequestRepository:
 
             db_session.add(UserAdditionRow(email=user.email, added_at=user.created_at))
 
-        logger.debug(f"Adopted access request {request_id}")
+        logger.info(f"Adopted access request {request_id}")
 
     async def requeue(
         self, email: str, *, next_attempt_at: datetime | None = None
@@ -342,7 +342,7 @@ class AccessRequestRepository:
             request_id = await db_session.scalar(change)
 
         if request_id is not None:
-            logger.debug(f"Moved access request {request_id} to {values['status']}")
+            logger.info(f"Moved access request {request_id} to {values['status']}")
 
     async def _count_occupied_slots(
         self, db_session: AsyncSession, emails_on_spotify: Collection[str]

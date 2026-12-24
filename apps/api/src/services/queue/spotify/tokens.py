@@ -60,7 +60,7 @@ class SpotifyTokenProvider:
         self._access_token = tokens.access_token
         self._renew_at = self._now_factory() + lifetime - self._renewal_lead_time
 
-        logger.debug("Renewed the Spotify access token.")
+        logger.info("Renewed the Spotify access token.")
 
     async def _request_tokens(self, refresh_token: str) -> SpotifyTokenResponse:
         async with self._http_session.post(

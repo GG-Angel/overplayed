@@ -95,9 +95,9 @@ async def run_until_stopped(worker: Coroutine[Any, Any, None]) -> None:
 
 
 async def main() -> None:
-    configure_logging()
-
     config = Config()
+    configure_logging(debug=config.app.debug)
+
     db_engine = build_engine(config.postgres)
     db_sessionmaker = build_sessionmaker(db_engine)
 

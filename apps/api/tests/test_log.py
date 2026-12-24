@@ -15,7 +15,7 @@ def send(password):
 
 
 def test_tracebacks_leave_out_variable_values(capsys):
-    configure_logging()
+    configure_logging(debug=False)
     password = "my-secret"
 
     try:
@@ -27,3 +27,17 @@ def test_tracebacks_leave_out_variable_values(capsys):
     assert "Failed to send" in output
     assert "ConnectionError: Server unreachable" in output
     assert "my-secret" not in output
+
+
+@pytest.mark.parametrize(
+    ("debug", "expected_messages"),
+    [(False, ["Queued user"]), (True, ["Cache hit", "Queued user"])],
+)
+def test_debug_messages_only_show_in_debug_mode(capsys, debug, expected_messages):
+    configure_logging(debug=debug)
+
+    logger.debug("Cache hit")
+    logger.info("Queued user")
+
+    lines = capsys.readouterr().err.splitlines()
+    assert [line.split(" - ")[-1] for line in lines] == expected_messages
