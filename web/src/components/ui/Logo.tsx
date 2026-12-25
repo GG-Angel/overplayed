@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useGetPlaylist } from "@/api/generated/playlists";
 import { extractPlaylistCoverUrl } from "@/components/playlist/cover";
-import { useUnsavedCuts } from "@/features/swipe/provider/UnsavedCutsContext";
+import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import Image from "./Image";
 
 const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
@@ -29,7 +29,7 @@ const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
 const Logo = () => {
   const { playlistId } = useParams<{ playlistId?: string }>();
   const router = useRouter();
-  const { leave } = useUnsavedCuts();
+  const leave = useUnsavedCutsStore((state) => state.leave);
 
   return (
     <Link

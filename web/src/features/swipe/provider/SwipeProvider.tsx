@@ -10,8 +10,8 @@ import LoadingState from "@/components/states/LoadingState";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
 import useShuffleTracks from "../hooks/useShuffleTracks";
 import useSwipes, { type Swipe } from "../hooks/useSwipes";
+import { useUnsavedCutsStore } from "../store/unsavedCutsStore";
 import { SwipeContext } from "./SwipeContext";
-import { useUnsavedCuts } from "./UnsavedCutsContext";
 
 type SwipeProviderProps = {
   children: ReactNode;
@@ -105,7 +105,7 @@ const SwipeProviderInner = ({
     ]
   );
 
-  const { setHasUnsavedCuts } = useUnsavedCuts();
+  const setHasUnsavedCuts = useUnsavedCutsStore((state) => state.setHasUnsavedCuts);
   const hasUnsavedCuts = session.dislikes.length > 0 && !hasSubmitted;
 
   useEffect(() => {

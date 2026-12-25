@@ -8,7 +8,7 @@ import { getListPlaylistsQueryKey, useSubmitSwipes } from "@/api/generated/playl
 import MessageState from "@/components/states/MessageState";
 import { Spinner } from "@/components/ui/Spinner";
 import { useSwipeContext } from "@/features/swipe/provider/SwipeContext";
-import { useUnsavedCuts } from "@/features/swipe/provider/UnsavedCutsContext";
+import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import useConfetti from "@/hooks/useConfetti";
 import { KAOMOJIS } from "@/lib/constants";
 import { removeFromStorage, storageKeys } from "@/lib/storage";
@@ -17,7 +17,7 @@ import { formatPercentage, openExternalUrl } from "@/lib/utils";
 const SwipeSubmitPage = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { leave } = useUnsavedCuts();
+  const leave = useUnsavedCutsStore((state) => state.leave);
   const { playlist, session, options, setHasSubmitted } = useSwipeContext();
   const [submission] = useState(() => ({
     playlistId: playlist.id,
