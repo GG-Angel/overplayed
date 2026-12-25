@@ -10,7 +10,6 @@ from src.services.spotify.models import (
     SavedTracksSummary,
     Track,
 )
-from src.services.spotify.utils import spotify_fields
 
 
 class SpotifyClient:
@@ -37,16 +36,6 @@ class SpotifyClient:
         """Gets the profile of the current user."""
         user = await self._run(self.spotify.me)
         return CurrentUser.model_validate(user)
-
-    async def get_playlist(self, playlist_id: str) -> Playlist:
-        """Gets playlist metadata."""
-        playlist = await self._run(
-            self.spotify.playlist,
-            playlist_id,
-            fields=spotify_fields(Playlist),
-        )
-        self._log(f"Got playlist {playlist_id}")
-        return Playlist(**playlist)
 
     async def get_user_playlists(self) -> list[Playlist]:
         """Gets all playlists saved by a user."""
@@ -144,12 +133,9 @@ class SpotifyClient:
         self, fn: Callable, limit: int, **kwargs
     ) -> AsyncGenerator[Track]:
         async for item in self._paginate(fn, limit=limit, **kwargs):
-            if (
-                isinstance(item, dict)
-                and "track" in item
-                and not item.get("is_local", False)
-            ):
-                yield Track.model_validate(item["track"])
+            track = item.get("track")
+            if track and track["type"] == "track" and not item.get("is_local", False):
+                yield Track.model_validate(track)
 
     async def _paginate(
         self, fn: Callable, limit: int, **kwargs
