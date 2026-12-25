@@ -1,6 +1,6 @@
 # Next.js and Better Auth, phase 1
 
-Status: draft, awaiting approval.
+Status: approved.
 
 ## Why
 
@@ -135,11 +135,12 @@ A user removed from the Spotify app needs no special handling: the 401 starts a 
 |---|---|
 | `BETTER_AUTH_SECRET` | New |
 | `APP_FRONTEND_URL` | Also used as Better Auth's base URL |
+| `API_URL` | New. Where the proxy finds the Python API |
 | `VITE_APP_CLOUDFLARE_SITE_KEY` | Becomes `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY`, still set at build time |
 
 Compose passes `web` only the variables it needs, not the whole `.env` file. The web image builds without secrets or a database. The build runs `prisma generate`, so the Prisma config must not require the database URL at that point.
 
-Local development applies the auth migrations with `prisma migrate dev`. It stays on `http://127.0.0.1:5173`, with the API on port 8080. Spotify does not accept `localhost`.
+Local development applies the auth migrations with `prisma migrate dev`. It stays on `http://127.0.0.1:5173`, with the API published on port 8080. Spotify does not accept `localhost`.
 
 ## Testing
 
@@ -171,5 +172,5 @@ To roll back, redeploy the recorded images with the previous Compose file, keepi
 
 - File layout, and how SVG icons are loaded.
 - The Node.js base image. The Next.js build must work without Caddy.
-- Type checking. The repo uses TypeScript 7, and support in Next.js 16 is unconfirmed. If its built-in check fails, turn it off and keep the separate `tsc` step.
+- Type checking. The repo uses TypeScript 7, which Next.js 16.5 supports through its experimental `useTypeScriptCli` option.
 - Removing leftovers: the Caddyfile and its volumes, unused Vite setup (Vitest still needs Vite), the completed item in `TODO.md`, and outdated README text.
