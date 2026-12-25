@@ -7,13 +7,10 @@ from typing import Any
 
 from aiohttp import ClientSession, ClientTimeout
 from loguru import logger
-from redis.asyncio import Redis
 
-from src.cache.client import RedisClient
 from src.core.config import Config, PostgresConfig
 from src.core.database import build_engine, build_sessionmaker
 from src.core.log import configure_logging
-from src.core.redis import build_redis_pool
 from src.services.queue.dispatcher import EmailDispatcher, ResendEmailSender
 from src.services.queue.notifications import listen_for_notifications
 from src.services.queue.processor import QueueProcessor
@@ -24,7 +21,6 @@ from src.services.queue.requests import (
 )
 from src.services.queue.spotify.tokens import build_spotify_token_provider
 from src.services.queue.spotify.users import build_spotify_user_client
-from src.services.spotify.cache import build_spotify_cache
 
 type Step = Callable[[], Awaitable[float]]
 
@@ -102,12 +98,9 @@ async def main() -> None:
     db_sessionmaker = build_sessionmaker(db_engine)
 
     try:
-        async with (
-            Redis.from_pool(build_redis_pool(config.redis)) as redis,
-            ClientSession(
-                timeout=ClientTimeout(total=config.worker.http_timeout)
-            ) as http_session,
-        ):
+        async with ClientSession(
+            timeout=ClientTimeout(total=config.worker.http_timeout)
+        ) as http_session:
             access_token_provider = build_spotify_token_provider(
                 http_session, db_sessionmaker, config.spotify, config.encryption_key
             )
@@ -115,9 +108,6 @@ async def main() -> None:
                 AccessRequestRepository(db_sessionmaker),
                 build_spotify_user_client(
                     http_session, access_token_provider, config.spotify
-                ),
-                build_spotify_cache(
-                    RedisClient(redis), config.spotify, config.encryption_key
                 ),
                 user_limit=config.queue.user_limit,
                 daily_add_limit=config.queue.daily_add_limit,

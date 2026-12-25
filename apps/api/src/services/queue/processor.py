@@ -30,12 +30,6 @@ class SpotifyUserDirectory(Protocol):
     async def remove_user(self, user_id: str) -> None: ...
 
 
-class SessionTerminator(Protocol):
-    """Structural interface for ending a user's sessions."""
-
-    async def end_all_sessions(self, email: str) -> None: ...
-
-
 class QueueProcessor:
     """Keeps access requests and the users of the Spotify app in step."""
 
@@ -43,7 +37,6 @@ class QueueProcessor:
         self,
         requests: AccessRequestRepository,
         spotify: SpotifyUserDirectory,
-        session_terminator: SessionTerminator,
         *,
         user_limit: int,
         daily_add_limit: int,
@@ -54,7 +47,6 @@ class QueueProcessor:
     ):
         self._requests = requests
         self._spotify = spotify
-        self._session_terminator = session_terminator
         self._user_limit = user_limit
         self._daily_add_limit = daily_add_limit
         self._access_duration = access_duration
@@ -190,9 +182,8 @@ class QueueProcessor:
         return True
 
     async def _end_access(self, email: str) -> None:
-        """End the sessions of a user who left Spotify, then expire their request."""
+        """Expire the request of a user who left Spotify."""
         try:
-            await self._session_terminator.end_all_sessions(email)
             await self._requests.expire(email)
         except Exception:
             logger.exception(f"Failed to end access of {email}, skipping")
