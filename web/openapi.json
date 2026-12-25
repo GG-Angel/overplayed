@@ -5,330 +5,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/auth/login": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Login",
-        "description": "Redirects to the Spotify OAuth page for this application.",
-        "operationId": "login",
-        "parameters": [
-          {
-            "name": "redirect_to",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "default": "/",
-              "title": "Redirect To"
-            }
-          }
-        ],
-        "responses": {
-          "307": {
-            "description": "Redirect to Spotify."
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "rate-limited",
-                  "title": "Rate limit exceeded.",
-                  "status": 429,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "invalid-redirect",
-                  "title": "Redirect path is not relative.",
-                  "status": 400,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Client Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "client-error-type",
-                  "title": "User facing error message.",
-                  "status": 400,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "5XX": {
-            "description": "Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "server-error-type",
-                  "title": "User facing error message.",
-                  "status": 500,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/auth/callback": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Oauth Callback",
-        "description": "Exchanges the OAuth code for an access token and starts a new session.",
-        "operationId": "oauth_callback",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Code"
-            }
-          },
-          {
-            "name": "error",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Error"
-            }
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "State"
-            }
-          }
-        ],
-        "responses": {
-          "307": {
-            "description": "Redirect to the frontend."
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "rate-limited",
-                  "title": "Rate limit exceeded.",
-                  "status": 429,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Client Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "client-error-type",
-                  "title": "User facing error message.",
-                  "status": 400,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "5XX": {
-            "description": "Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "server-error-type",
-                  "title": "User facing error message.",
-                  "status": 500,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/auth/logout": {
-      "post": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Logout",
-        "description": "Revoke the session token and delete the cookie on the client.",
-        "operationId": "logout",
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "rate-limited",
-                  "title": "Rate limit exceeded.",
-                  "status": 429,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "session-expired",
-                  "title": "Missing or expired session.",
-                  "status": 401,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "logout-failed",
-                  "title": "Session could not be ended.",
-                  "status": 500,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Client Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "client-error-type",
-                  "title": "User facing error message.",
-                  "status": 400,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          },
-          "5XX": {
-            "description": "Server Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                },
-                "example": {
-                  "type": "server-error-type",
-                  "title": "User facing error message.",
-                  "status": 500,
-                  "detail": "Additional error context."
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "SessionCookie": []
-          }
-        ]
-      }
-    },
     "/api/users/me": {
       "get": {
         "tags": [
@@ -414,7 +90,7 @@
         },
         "security": [
           {
-            "SessionCookie": []
+            "SpotifyAccessToken": []
           }
         ]
       }
@@ -581,7 +257,7 @@
         },
         "security": [
           {
-            "SessionCookie": []
+            "SpotifyAccessToken": []
           }
         ]
       }
@@ -595,7 +271,7 @@
         "operationId": "get_playlist",
         "security": [
           {
-            "SessionCookie": []
+            "SpotifyAccessToken": []
           }
         ],
         "parameters": [
@@ -723,7 +399,7 @@
         "operationId": "stream_playlist_tracks",
         "security": [
           {
-            "SessionCookie": []
+            "SpotifyAccessToken": []
           }
         ],
         "parameters": [
@@ -851,7 +527,7 @@
         "operationId": "submit_swipes",
         "security": [
           {
-            "SessionCookie": []
+            "SpotifyAccessToken": []
           }
         ],
         "parameters": [
@@ -1241,7 +917,7 @@
         },
         "security": [
           {
-            "SessionCookie": []
+            "SpotifyAccessToken": []
           }
         ]
       }
@@ -2678,11 +2354,9 @@
       }
     },
     "securitySchemes": {
-      "SessionCookie": {
-        "type": "apiKey",
-        "description": "Session cookie.",
-        "in": "cookie",
-        "name": "session_id"
+      "SpotifyAccessToken": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

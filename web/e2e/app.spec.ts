@@ -5,7 +5,7 @@ const DESCRIPTION =
   "Tinder for your Spotify playlists. Swipe right to keep, left to cut. Clean up years of saved songs in minutes.";
 
 test("a deep link opens its page", async ({ page }) => {
-  await page.route("**/api/auth/login", (route) => route.abort("aborted"));
+  await page.route("**/api/auth/sign-in/social", () => {});
 
   await page.goto("/statistics");
 

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, expectClickToLogIn, test } from "./fixtures";
 
 const EMAIL = "listener@example.com";
 const REFETCH_INTERVAL_MS = 10_000;
@@ -60,9 +60,7 @@ test("a new user follows their request from the form to logging in", async ({ pa
 
   await expect(heading(page, "Account Activated")).toBeVisible();
 
-  await page.getByRole("button", { name: "Log in with Spotify" }).click();
-
-  await expect(page).toHaveURL("/api/auth/login");
+  await expectClickToLogIn(page, page.getByRole("button", { name: "Log in with Spotify" }));
 });
 
 test("the page remembers a request after a reload", async ({ page }) => {
