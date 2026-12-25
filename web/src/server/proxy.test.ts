@@ -40,18 +40,21 @@ describe("proxyToApi", () => {
 
   it("forwards the request and response unchanged", async () => {
     const path = "/api/queue/users/a%40x.com?x=1%202";
+    let received = "";
     handleApiRequest = async (request, response) => {
+      received = `${request.method} ${request.url} ${await text(request)}`;
       response.writeHead(201, { "X-Api": "yes" });
-      response.end(`${request.method} ${request.url} ${await text(request)}`);
+      response.end("created");
     };
 
     const response = await proxyToApi(
       new Request(`${WEB_URL}${path}`, { method: "POST", body: "body" })
     );
 
+    expect(received).toBe(`POST ${path} body`);
     expect(response.status).toBe(201);
     expect(response.headers.get("X-Api")).toBe("yes");
-    expect(await response.text()).toBe(`POST ${path} body`);
+    expect(await response.text()).toBe("created");
   });
 
   it("replaces the browser's credentials with the Spotify token", async () => {
