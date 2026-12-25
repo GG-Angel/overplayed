@@ -31,3 +31,6 @@ playwright-report
 
 # Orval
 src/api/generated
+
+# Prisma
+src/server/generated
