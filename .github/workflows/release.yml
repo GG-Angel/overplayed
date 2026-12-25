@@ -16,10 +16,12 @@ jobs:
     name: Create release or release PR
     needs: ci
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
       issues: write
       pull-requests: write
+
     outputs:
       created: ${{ steps.release-please.outputs.release_created }}
       version: ${{ steps.release-please.outputs.version }}
@@ -35,9 +37,11 @@ jobs:
     if: needs.release.outputs.created
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
     permissions:
       contents: read
       packages: write
+
     env:
       REGISTRY: ghcr.io/gg-angel
       VERSION: ${{ needs.release.outputs.version }}
@@ -54,6 +58,7 @@ jobs:
           password: ${{ github.token }}
 
       - parallel:
+
           - name: Publish API
             uses: docker/build-push-action@v7
             with:

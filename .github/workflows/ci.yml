@@ -16,6 +16,7 @@ jobs:
     name: API
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
     defaults:
       run:
         working-directory: apps/api
@@ -31,6 +32,7 @@ jobs:
         run: uv sync --locked
 
       - parallel:
+
           - name: Lint
             run: uv run ruff check
 
@@ -47,6 +49,7 @@ jobs:
     name: Web
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
     defaults:
       run:
         working-directory: web
@@ -72,6 +75,7 @@ jobs:
         run: bun run generate
 
       - parallel:
+
           - name: Lint and check formatting
             run: bun run check
 
@@ -85,6 +89,7 @@ jobs:
     name: Web browser tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+
     defaults:
       run:
         working-directory: web
@@ -107,6 +112,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - parallel:
+
           - name: Generate API and database clients
             run: bun run generate
 
