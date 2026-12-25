@@ -2,7 +2,6 @@
 
 import { Home, Play, Trash2, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback } from "react";
 import Page from "@/components/layout/Page";
 import TrackCard from "@/components/playlist/TrackCard";
 import MessageState from "@/components/states/MessageState";
@@ -10,32 +9,28 @@ import Button from "@/components/ui/buttons/Button";
 import CounterCard from "@/components/ui/cards/CounterCard";
 import ToggleCard from "@/components/ui/cards/ToggleCard";
 import Divider from "@/components/ui/Divider";
-import { useSwipeContext } from "@/features/swipe/provider/SwipeContext";
+import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
+import { splitSwipes } from "@/features/swipe/store/swipeStore";
 import useConfetti from "@/hooks/useConfetti";
 import { KAOMOJIS, LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
 import { cn, formatCount, pluralize } from "@/lib/utils";
 
 const ReviewSwipesPage = () => {
-  const { playlist, session, options, setOptions } = useSwipeContext();
+  const { playlist } = useSwipeContext();
+  const swipes = useSwipeStore((state) => state.swipes);
+  const options = useSwipeStore((state) => state.options);
+  const toggleBackup = useSwipeStore((state) => state.toggleBackup);
+  const toggleRemoveFromLikes = useSwipeStore((state) => state.toggleRemoveFromLikes);
+  const { likes, dislikes } = splitSwipes(swipes);
   const router = useRouter();
-
-  const toggleBackup = useCallback(
-    () => setOptions((prev) => ({ ...prev, backup_enabled: !prev.backup_enabled })),
-    [setOptions]
-  );
-
-  const toggleRemoveFromLikes = useCallback(
-    () => setOptions((prev) => ({ ...prev, remove_from_likes: !prev.remove_from_likes })),
-    [setOptions]
-  );
 
   const navigateHome = () => router.replace("/");
   const navigateToSwipe = () => router.push(`/playlists/${playlist.id}/swipe`);
   const navigateToSubmit = () => router.push(`/playlists/${playlist.id}/swipe/submit`);
 
-  useConfetti({ enabled: session.swipes.length > 0 && session.dislikes.length === 0 });
+  useConfetti({ enabled: swipes.length > 0 && dislikes.length === 0 });
 
-  if (session.swipes.length === 0) {
+  if (swipes.length === 0) {
     return (
       <MessageState
         kaomoji={KAOMOJIS.uncertain}
@@ -49,7 +44,7 @@ const ReviewSwipesPage = () => {
     );
   }
 
-  if (session.dislikes.length === 0) {
+  if (dislikes.length === 0) {
     return (
       <MessageState
         kaomoji={KAOMOJIS.proud}
@@ -74,13 +69,13 @@ const ReviewSwipesPage = () => {
       <h1 className="text-center">Review Swipes</h1>
       <div className="flex flex-col sm:flex-row gap-3">
         <CounterCard
-          amount={formatCount(session.dislikes.length)}
-          label={pluralize("Dislike", session.dislikes.length)}
+          amount={formatCount(dislikes.length)}
+          label={pluralize("Dislike", dislikes.length)}
           tone="negative"
         />
         <CounterCard
-          amount={formatCount(session.likes.length)}
-          label={pluralize("Like", session.likes.length)}
+          amount={formatCount(likes.length)}
+          label={pluralize("Like", likes.length)}
           tone="positive"
         />
       </div>
@@ -90,11 +85,11 @@ const ReviewSwipesPage = () => {
           <div
             className={cn(
               "max-h-56 sm:max-h-124 overflow-y-auto snap-y",
-              session.dislikes.length > 5 && "pb-18"
+              dislikes.length > 5 && "pb-18"
             )}
           >
             <div className="flex flex-col space-y-3">
-              {session.dislikes.map((track) => (
+              {dislikes.map((track) => (
                 <TrackCard
                   key={track.uri}
                   track={track}
@@ -104,7 +99,7 @@ const ReviewSwipesPage = () => {
               ))}
             </div>
           </div>
-          {session.dislikes.length > 5 && (
+          {dislikes.length > 5 && (
             <div className="absolute bottom-0 left-0 w-full h-18 bg-linear-to-t from-background to-transparent pointer-events-none" />
           )}
         </div>

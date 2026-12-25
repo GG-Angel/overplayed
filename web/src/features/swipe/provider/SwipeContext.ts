@@ -1,20 +1,15 @@
-import { createContext, type Dispatch, type SetStateAction, useContext } from "react";
-import type { PlaylistResponse, SwipesFormOptions, TrackResponse } from "@/api/generated/model";
-import type useSwipes from "../hooks/useSwipes";
+import { createContext, useContext } from "react";
+import { type StoreApi, useStore } from "zustand";
+import type { PlaylistResponse, TrackResponse } from "@/api/generated/model";
+import type { SwipeState } from "../store/swipeStore";
 import SwipeProvider from "./SwipeProvider";
 
 export type SwipeContextValues = {
-  session: ReturnType<typeof useSwipes<TrackResponse>>;
-  options: SwipesFormOptions;
-  setOptions: Dispatch<SetStateAction<SwipesFormOptions>>;
-  hasSubmitted: boolean;
-  setHasSubmitted: Dispatch<SetStateAction<boolean>>;
-  hasLoadedAllTracks: boolean;
-  currentIndex: number;
-  shuffle: () => void;
+  store: StoreApi<SwipeState>;
   playlist: PlaylistResponse;
   tracks: TrackResponse[];
   tracksLoaded: number;
+  hasLoadedAllTracks: boolean;
 };
 
 export const SwipeContext = createContext<SwipeContextValues | null>(null);
@@ -26,3 +21,6 @@ export const useSwipeContext = (): SwipeContextValues => {
   }
   return context;
 };
+
+export const useSwipeStore = <T>(selector: (state: SwipeState) => T): T =>
+  useStore(useSwipeContext().store, selector);

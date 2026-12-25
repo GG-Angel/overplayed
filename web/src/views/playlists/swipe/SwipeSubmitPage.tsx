@@ -7,7 +7,8 @@ import { useCallback, useEffect, useState } from "react";
 import { getListPlaylistsQueryKey, useSubmitSwipes } from "@/api/generated/playlists";
 import MessageState from "@/components/states/MessageState";
 import { Spinner } from "@/components/ui/Spinner";
-import { useSwipeContext } from "@/features/swipe/provider/SwipeContext";
+import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
+import { splitSwipes } from "@/features/swipe/store/swipeStore";
 import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import useConfetti from "@/hooks/useConfetti";
 import { KAOMOJIS } from "@/lib/constants";
@@ -18,14 +19,18 @@ const SwipeSubmitPage = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const leave = useUnsavedCutsStore((state) => state.leave);
-  const { playlist, session, options, setHasSubmitted } = useSwipeContext();
+  const { playlist } = useSwipeContext();
+  const swipes = useSwipeStore((state) => state.swipes);
+  const options = useSwipeStore((state) => state.options);
+  const markSubmitted = useSwipeStore((state) => state.markSubmitted);
+  const { dislikes } = splitSwipes(swipes);
   const [submission] = useState(() => ({
     playlistId: playlist.id,
     data: {
       submission_id: crypto.randomUUID(),
       options,
-      uris: session.dislikes.map((t) => t.uri),
-      tracks_swiped: session.swipes.length,
+      uris: dislikes.map((t) => t.uri),
+      tracks_swiped: swipes.length,
     },
   }));
   const { mutate, isSuccess, isError, data } = useSubmitSwipes({
@@ -49,9 +54,9 @@ const SwipeSubmitPage = () => {
 
   useEffect(() => {
     if (!isSuccess) return;
-    setHasSubmitted(true);
+    markSubmitted();
     removeFromStorage(sessionStorage, storageKeys.swipes(playlist.id, playlist.snapshot_id));
-  }, [isSuccess, playlist.id, playlist.snapshot_id, setHasSubmitted]);
+  }, [isSuccess, playlist.id, playlist.snapshot_id, markSubmitted]);
 
   const navigateHome = () => leave(() => router.replace("/"));
   const navigateToSwipePage = () => router.push(`/playlists/${playlist.id}/swipe`);
@@ -59,7 +64,7 @@ const SwipeSubmitPage = () => {
   if (isSuccess) {
     const backupPlaylist = data.backup_playlist;
     const dislikePercentage =
-      playlist.tracks.total > 0 ? session.dislikes.length / playlist.tracks.total : 0;
+      playlist.tracks.total > 0 ? dislikes.length / playlist.tracks.total : 0;
 
     return (
       <MessageState
@@ -109,7 +114,7 @@ const SwipeSubmitPage = () => {
     );
   }
 
-  if (session.dislikes.length === 0) {
+  if (dislikes.length === 0) {
     return (
       <MessageState
         kaomoji={KAOMOJIS.uncertain}
