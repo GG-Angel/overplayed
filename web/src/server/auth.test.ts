@@ -26,6 +26,13 @@ describe("auth", () => {
     stubSpotify();
   });
 
+  it("keeps its tables out of the public schema", async () => {
+    const publicTables =
+      await prisma.$queryRaw`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`;
+
+    expect(publicTables).toEqual([]);
+  });
+
   it("creates a session that lasts one day", async () => {
     const { response } = await logIn();
     const session = await prisma.session.findFirstOrThrow();

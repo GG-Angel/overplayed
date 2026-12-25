@@ -6,13 +6,8 @@ const setup = async () => {
     .withPassword("p/w+@%:")
     .start();
 
-  Object.assign(process.env, {
-    POSTGRES_USER: container.getUsername(),
-    POSTGRES_PASSWORD: container.getPassword(),
-    POSTGRES_HOST: container.getHost(),
-    POSTGRES_PORT: String(container.getPort()),
-    POSTGRES_DB: container.getDatabase(),
-  });
+  const password = encodeURIComponent(container.getPassword());
+  process.env.DATABASE_URL = `postgresql://${container.getUsername()}:${password}@${container.getHost()}:${container.getPort()}/${container.getDatabase()}`;
   execFileSync("bunx", ["prisma", "migrate", "deploy"]);
 
   return async () => {

@@ -2,11 +2,10 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { LOGIN_ERROR_PATH } from "@/lib/constants";
-import { buildDatabaseUrl } from "@/server/database-url";
 import { PrismaClient } from "@/server/generated/prisma/client";
 
 export const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: buildDatabaseUrl() }, { schema: "auth" }),
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }, { schema: "auth" }),
 });
 
 export const auth = betterAuth({

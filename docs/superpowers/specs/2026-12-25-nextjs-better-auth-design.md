@@ -136,6 +136,7 @@ A user removed from the Spotify app needs no special handling: the 401 starts a 
 | `BETTER_AUTH_SECRET` | New |
 | `APP_FRONTEND_URL` | Also used as Better Auth's base URL |
 | `API_URL` | New. Where the proxy finds the Python API |
+| `DATABASE_URL` | New. The Postgres connection for the web app, the Python API and both migrations, with the password percent-encoded. Replaces `POSTGRES_HOST` and `POSTGRES_PORT`. The Postgres container keeps `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` |
 | `VITE_APP_CLOUDFLARE_SITE_KEY` | Becomes `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY`, still set at build time |
 
 Compose passes `web` only the variables it needs, not the whole `.env` file. The web image builds without secrets or a database. The build runs `prisma generate`, so the Prisma config must not require the database URL at that point.
@@ -160,12 +161,12 @@ The repo currently has no CI or deploy workflow, so these steps are manual. Rebu
 
 1. Record the digests of the running `web` and `api` images. Compose uses `:latest`, so nothing else identifies them for a rollback.
 2. Add `<APP_FRONTEND_URL>/api/auth/callback/spotify` to the Spotify app, plus the `127.0.0.1:5173` version for development. Keep the old callback for now.
-3. Set `BETTER_AUTH_SECRET`.
+3. Set `BETTER_AUTH_SECRET` and `DATABASE_URL`.
 4. Build and publish the `web`, `migrate-auth` and `api` images, passing `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY` to `web`.
 5. Deploy with Compose. The migrations run before the services that need them.
 6. Once stable, remove the old callback from Spotify.
 
-To roll back, redeploy the recorded images with the previous Compose file, keeping `SPOTIFY_CLIENT_SECRET` set. The `auth` tables do not affect the old version and can stay.
+To roll back, redeploy the recorded images with the previous Compose file, keeping `SPOTIFY_CLIENT_SECRET`, `POSTGRES_HOST` and `POSTGRES_PORT` set. The `auth` tables do not affect the old version and can stay.
 
 ## Left to the builder
 
