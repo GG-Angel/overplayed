@@ -1,0 +1,2626 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Overplayed API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/auth/login": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login",
+        "description": "Redirects to the Spotify OAuth page for this application.",
+        "operationId": "login",
+        "parameters": [
+          {
+            "name": "redirect_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "/",
+              "title": "Redirect To"
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Redirect to Spotify."
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "invalid-redirect",
+                  "title": "Redirect path is not relative.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/callback": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Oauth Callback",
+        "description": "Exchanges the OAuth code for an access token and starts a new session.",
+        "operationId": "oauth_callback",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Code"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Redirect to the frontend."
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout",
+        "description": "Revoke the session token and delete the cookie on the client.",
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "logout-failed",
+                  "title": "Session could not be ended.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get Current User",
+        "operationId": "get_current_user",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/users/leaderboard": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Get Swipe Leaderboard",
+        "operationId": "get_swipe_leaderboard",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LeaderboardResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Get Swipe Leaderboard"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playlists": {
+      "get": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "List Playlists",
+        "operationId": "list_playlists",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlaylistResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Playlists"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/playlists/{playlist_id}": {
+      "get": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Get Playlist",
+        "operationId": "get_playlist",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(liked-songs|[0-9A-Za-z]{22})$",
+              "title": "Playlist Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaylistResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "playlist-not-found",
+                  "title": "Playlist not found or not owned by the user.",
+                  "status": 404,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playlists/{playlist_id}/tracks": {
+      "get": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Stream Playlist Tracks",
+        "operationId": "stream_playlist_tracks",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(liked-songs|[0-9A-Za-z]{22})$",
+              "title": "Playlist Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One track per line.",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "playlist-not-found",
+                  "title": "Playlist not found or not owned by the user.",
+                  "status": 404,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/playlists/{playlist_id}/swipes": {
+      "post": {
+        "tags": [
+          "playlists"
+        ],
+        "summary": "Submit Swipes",
+        "operationId": "submit_swipes",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "playlist_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(liked-songs|[0-9A-Za-z]{22})$",
+              "title": "Playlist Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwipesForm"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SwipesResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "invalid-swipes",
+                  "title": "Swipe counts do not fit the playlist.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "playlist-not-found",
+                  "title": "Playlist not found or not owned by the user.",
+                  "status": 404,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/previews/{isrc}": {
+      "get": {
+        "tags": [
+          "previews"
+        ],
+        "summary": "Get Track Preview",
+        "operationId": "get_track_preview",
+        "parameters": [
+          {
+            "name": "isrc",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}[A-Za-z0-9]{3}[0-9]{7}$",
+              "title": "Isrc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrackPreviewResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "Get Global Swipe Stats",
+        "operationId": "get_global_swipe_stats",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalSwipeMetricsResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stats/me": {
+      "get": {
+        "tags": [
+          "stats"
+        ],
+        "summary": "Get User Swipe Stats",
+        "operationId": "get_user_swipe_stats",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSwipeMetricsResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "session-expired",
+                  "title": "Missing or expired session.",
+                  "status": 401,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/queue/overview": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Get Queue Overview",
+        "operationId": "get_queue_overview",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueOverviewResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/queue/users/{email}": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Get Access Status",
+        "operationId": "get_access_status",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "email",
+              "title": "Email"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConfirmationPendingResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ActiveUserStatusResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/QueuedUserStatusResponse"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "status",
+                    "mapping": {
+                      "confirmation_pending": "#/components/schemas/ConfirmationPendingResponse",
+                      "active": "#/components/schemas/ActiveUserStatusResponse",
+                      "in_queue": "#/components/schemas/QueuedUserStatusResponse"
+                    }
+                  },
+                  "title": "Response Get Access Status"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "access-not-requested",
+                  "title": "Email has not requested access.",
+                  "status": 404,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/queue/requests": {
+      "post": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Request Access",
+        "operationId": "request_access",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "unknown-spotify-user",
+                  "title": "No Spotify account uses this email.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "turnstile-failed",
+                  "title": "Turnstile verification failed.",
+                  "status": 403,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/queue/verifications/{token}": {
+      "get": {
+        "tags": [
+          "queue"
+        ],
+        "summary": "Verify Email",
+        "description": "Verify a one-time token and enqueue the user if valid.",
+        "operationId": "verify_email",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Token"
+            }
+          }
+        ],
+        "responses": {
+          "307": {
+            "description": "Redirect to the access page."
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "rate-limited",
+                  "title": "Rate limit exceeded.",
+                  "status": 429,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "const": "ok!",
+                  "title": "Response Health Check"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "client-error-type",
+                  "title": "User facing error message.",
+                  "status": 400,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "type": "server-error-type",
+                  "title": "User facing error message.",
+                  "status": 500,
+                  "detail": "Additional error context."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccessRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "cf-turnstile-response": {
+            "type": "string",
+            "title": "Cf-Turnstile-Response"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "cf-turnstile-response"
+        ],
+        "title": "AccessRequest"
+      },
+      "ActiveUserStatusResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "active",
+            "title": "Status",
+            "default": "active"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "estimated_end_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Estimated End Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "email",
+          "estimated_end_time"
+        ],
+        "title": "ActiveUserStatusResponse"
+      },
+      "AlbumResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "album_type": {
+            "type": "string",
+            "title": "Album Type"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ImageResponse"
+            },
+            "type": "array",
+            "title": "Images"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "release_date": {
+            "type": "string",
+            "title": "Release Date"
+          },
+          "artists": {
+            "items": {
+              "$ref": "#/components/schemas/ArtistResponse"
+            },
+            "type": "array",
+            "title": "Artists"
+          },
+          "total_tracks": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Tracks"
+          },
+          "external_urls": {
+            "$ref": "#/components/schemas/ExternalUrlsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uri",
+          "album_type",
+          "images",
+          "name",
+          "release_date",
+          "artists",
+          "total_tracks",
+          "external_urls"
+        ],
+        "title": "AlbumResponse"
+      },
+      "ArtistResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "external_urls": {
+            "$ref": "#/components/schemas/ExternalUrlsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uri",
+          "name",
+          "external_urls"
+        ],
+        "title": "ArtistResponse"
+      },
+      "ConfirmationPendingResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "confirmation_pending",
+            "title": "Status",
+            "default": "confirmation_pending"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "email"
+        ],
+        "title": "ConfirmationPendingResponse"
+      },
+      "CurrentUserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "external_urls": {
+            "$ref": "#/components/schemas/ExternalUrlsResponse"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "images": {
+            "items": {
+              "$ref": "#/components/schemas/ImageResponse"
+            },
+            "type": "array",
+            "title": "Images"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uri",
+          "display_name",
+          "external_urls",
+          "email",
+          "images"
+        ],
+        "title": "CurrentUserResponse"
+      },
+      "ExternalIdsResponse": {
+        "properties": {
+          "isrc": {
+            "type": "string",
+            "title": "Isrc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "isrc"
+        ],
+        "title": "ExternalIdsResponse"
+      },
+      "ExternalUrlsResponse": {
+        "properties": {
+          "spotify": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Spotify"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spotify"
+        ],
+        "title": "ExternalUrlsResponse"
+      },
+      "GlobalSwipeMetricsResponse": {
+        "properties": {
+          "total_swipes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Swipes"
+          },
+          "total_cuts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Cuts"
+          },
+          "cut_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cut Rate"
+          },
+          "total_sessions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Sessions"
+          },
+          "total_users": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Users"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_swipes",
+          "total_cuts",
+          "cut_rate",
+          "total_sessions",
+          "total_users"
+        ],
+        "title": "GlobalSwipeMetricsResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Problem title"
+          },
+          "type": {
+            "type": "string",
+            "title": "Problem type"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status code"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "errors"
+        ],
+        "title": "HTTPValidationError"
+      },
+      "ImageResponse": {
+        "properties": {
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "width",
+          "height",
+          "url"
+        ],
+        "title": "ImageResponse"
+      },
+      "LeaderboardMetricsResponse": {
+        "properties": {
+          "total_swipes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Swipes"
+          },
+          "total_cuts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Cuts"
+          },
+          "cut_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cut Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_swipes",
+          "total_cuts",
+          "cut_rate"
+        ],
+        "title": "LeaderboardMetricsResponse"
+      },
+      "LeaderboardResponse": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/LeaderboardUserResponse"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/LeaderboardMetricsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "metrics"
+        ],
+        "title": "LeaderboardResponse"
+      },
+      "LeaderboardUserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "picture_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Picture Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "picture_url"
+        ],
+        "title": "LeaderboardUserResponse"
+      },
+      "PlaylistResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "collaborative": {
+            "type": "boolean",
+            "title": "Collaborative"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "images": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ImageResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Images"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/UserResponse"
+          },
+          "public": {
+            "type": "boolean",
+            "title": "Public"
+          },
+          "snapshot_id": {
+            "type": "string",
+            "title": "Snapshot Id"
+          },
+          "tracks": {
+            "$ref": "#/components/schemas/PlaylistTracksResponse"
+          },
+          "external_urls": {
+            "$ref": "#/components/schemas/ExternalUrlsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uri",
+          "collaborative",
+          "description",
+          "images",
+          "name",
+          "owner",
+          "public",
+          "snapshot_id",
+          "tracks",
+          "external_urls"
+        ],
+        "title": "PlaylistResponse"
+      },
+      "PlaylistTracksResponse": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total"
+        ],
+        "title": "PlaylistTracksResponse"
+      },
+      "QueueOverviewResponse": {
+        "properties": {
+          "total_slots": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Total Slots"
+          },
+          "filled_slots": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Filled Slots"
+          },
+          "open_slots": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Open Slots"
+          },
+          "num_waiting": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Waiting"
+          },
+          "next_available_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Available Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_slots",
+          "filled_slots",
+          "open_slots",
+          "num_waiting",
+          "next_available_time"
+        ],
+        "title": "QueueOverviewResponse"
+      },
+      "QueuedUserStatusResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "in_queue",
+            "title": "Status",
+            "default": "in_queue"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "title": "Email"
+          },
+          "position_in_queue": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Position In Queue"
+          },
+          "estimated_start_time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Estimated Start Time"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "email",
+          "position_in_queue",
+          "estimated_start_time"
+        ],
+        "title": "QueuedUserStatusResponse"
+      },
+      "SwipesForm": {
+        "properties": {
+          "options": {
+            "$ref": "#/components/schemas/SwipesFormOptions"
+          },
+          "uris": {
+            "items": {
+              "type": "string",
+              "pattern": "^spotify:track:[0-9A-Za-z]{22}$"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Uris"
+          },
+          "tracks_swiped": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Tracks Swiped"
+          }
+        },
+        "type": "object",
+        "required": [
+          "options",
+          "uris",
+          "tracks_swiped"
+        ],
+        "title": "SwipesForm"
+      },
+      "SwipesFormOptions": {
+        "properties": {
+          "backup_enabled": {
+            "type": "boolean",
+            "title": "Backup Enabled"
+          },
+          "remove_from_likes": {
+            "type": "boolean",
+            "title": "Remove From Likes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "backup_enabled",
+          "remove_from_likes"
+        ],
+        "title": "SwipesFormOptions"
+      },
+      "SwipesResponse": {
+        "properties": {
+          "backup_playlist": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlaylistResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "backup_playlist"
+        ],
+        "title": "SwipesResponse"
+      },
+      "TrackPreviewResponse": {
+        "properties": {
+          "isrc": {
+            "type": "string",
+            "title": "Isrc"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "expires_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In"
+          }
+        },
+        "type": "object",
+        "required": [
+          "isrc",
+          "url",
+          "expires_at",
+          "expires_in"
+        ],
+        "title": "TrackPreviewResponse"
+      },
+      "TrackResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "explicit": {
+            "type": "boolean",
+            "title": "Explicit"
+          },
+          "album": {
+            "$ref": "#/components/schemas/AlbumResponse"
+          },
+          "artists": {
+            "items": {
+              "$ref": "#/components/schemas/ArtistResponse"
+            },
+            "type": "array",
+            "title": "Artists"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Duration Ms"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_local": {
+            "type": "boolean",
+            "title": "Is Local"
+          },
+          "external_urls": {
+            "$ref": "#/components/schemas/ExternalUrlsResponse"
+          },
+          "external_ids": {
+            "$ref": "#/components/schemas/ExternalIdsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uri",
+          "explicit",
+          "album",
+          "artists",
+          "duration_ms",
+          "name",
+          "is_local",
+          "external_urls",
+          "external_ids"
+        ],
+        "title": "TrackResponse"
+      },
+      "UserResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "external_urls": {
+            "$ref": "#/components/schemas/ExternalUrlsResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uri",
+          "display_name",
+          "external_urls"
+        ],
+        "title": "UserResponse"
+      },
+      "UserSwipeMetricsResponse": {
+        "properties": {
+          "num_swipes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Swipes"
+          },
+          "num_modified": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Modified"
+          },
+          "num_cuts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Cuts"
+          },
+          "num_kept": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Kept"
+          },
+          "cut_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cut Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "num_swipes",
+          "num_modified",
+          "num_cuts",
+          "num_kept",
+          "cut_rate"
+        ],
+        "title": "UserSwipeMetricsResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Problem": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Problem title"
+          },
+          "type": {
+            "type": "string",
+            "title": "Problem type"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status code"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status"
+        ],
+        "title": "Problem"
+      }
+    },
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "description": "Session cookie.",
+        "in": "cookie",
+        "name": "session_id"
+      }
+    }
+  }
+}

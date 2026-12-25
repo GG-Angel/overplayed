@@ -1,11 +1,11 @@
 import { SkipForward } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { useGetPlaylist } from "@/api/generated/playlists";
 import { extractPlaylistCoverUrl } from "@/components/playlist/cover";
 import Image from "./Image";
-import { usePlaylist } from "@/api/queries";
 
 const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
-  const { data: playlist } = usePlaylist(playlistId);
+  const { data: playlist } = useGetPlaylist(playlistId);
 
   if (!playlist) return null;
 

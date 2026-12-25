@@ -1,5 +1,5 @@
+import { type ComponentProps, useState } from "react";
 import { cn } from "@/lib/utils";
-import { useState, type ComponentProps } from "react";
 
 type ImageProps = ComponentProps<"img"> & {
   src: string;

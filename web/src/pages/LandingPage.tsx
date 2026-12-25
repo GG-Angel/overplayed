@@ -1,30 +1,35 @@
-import CounterCard, { CounterCardSkeleton } from "@/components/ui/cards/CounterCard";
-import Button from "@/components/ui/buttons/Button";
-import SpotifyIcon from "@/assets/spotify.svg?react";
+import { motion } from "framer-motion";
+import { Key, Scissors, Undo } from "lucide-react";
+import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import Skeleton from "@/components/ui/Skeleton";
+import type { TrackResponse } from "@/api/generated/model";
+import { useListPlaylists } from "@/api/generated/playlists";
+import { useGetGlobalSwipeStats } from "@/api/generated/stats";
+import { useGetCurrentUser, useGetSwipeLeaderboard } from "@/api/generated/users";
+import carouselTracks from "@/assets/carousel-tracks.json";
+import SpotifyIcon from "@/assets/spotify.svg?react";
 import Page from "@/components/layout/Page";
+import Button from "@/components/ui/buttons/Button";
+import Card from "@/components/ui/cards/Card";
+import CounterCard, { CounterCardSkeleton } from "@/components/ui/cards/CounterCard";
 import Divider from "@/components/ui/Divider";
+import Image from "@/components/ui/Image";
+import Skeleton from "@/components/ui/Skeleton";
+import { Spinner } from "@/components/ui/Spinner";
+import { useAuthContext } from "@/features/session/auth/AuthContext";
+import useAuth from "@/features/session/auth/useAuth";
 import SwipeButtons from "@/features/swipe/components/SwipeButtons";
 import SwipeCardStack from "@/features/swipe/components/SwipeCardStack";
 import useAutoSwipe from "@/features/swipe/hooks/useAutoSwipe";
-import carouselTracks from "@/assets/carousel-tracks.json";
-import z from "zod";
-import { Key, Scissors, Undo } from "lucide-react";
-import Image from "@/components/ui/Image";
-import { useMemo } from "react";
-import { cn, fallbackImageUrl, formatCount, formatPercentage, shuffleArray } from "@/lib/utils";
-import { Spinner } from "@/components/ui/Spinner";
-import { motion } from "framer-motion";
-import { trackSchema } from "@/types/spotify";
 import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
-import { useCounters, useLeaderboard, usePlaylists } from "@/api/queries";
-import useAuth from "@/features/session/auth/useAuth";
-import { useAuthContext } from "@/features/session/auth/AuthContext";
-import Card from "@/components/ui/cards/Card";
+import { cn, fallbackImageUrl, formatCount, formatPercentage, shuffleArray } from "@/lib/utils";
 
-const CAROUSEL_TRACKS = z.array(trackSchema).parse(carouselTracks);
+const CAROUSEL_TRACKS: TrackResponse[] = carouselTracks;
 const LEADERBOARD_ROWS = 5;
+const LEADERBOARD_SKELETON_KEYS = Array.from(
+  { length: LEADERBOARD_ROWS },
+  (_, row) => `leaderboard-skeleton-${row}`
+);
 const STEPS = [
   {
     heading: "Pick a playlist",
@@ -103,13 +108,13 @@ const CallToAction = () => {
 };
 
 const Leaderboard = () => {
-  const { data: leaderboard } = useLeaderboard();
+  const { data: leaderboard } = useGetSwipeLeaderboard();
 
   if (!leaderboard) {
     return (
       <div className="flex flex-col gap-1.5 mt-4">
-        {Array.from({ length: LEADERBOARD_ROWS }).map((_, i) => (
-          <Skeleton key={`leaderboard-row-${i}`} tone="muted" radius="sm" className="h-11 w-full" />
+        {LEADERBOARD_SKELETON_KEYS.map((key) => (
+          <Skeleton key={key} tone="muted" radius="sm" className="h-11 w-full" />
         ))}
       </div>
     );
@@ -172,8 +177,9 @@ const Leaderboard = () => {
 
 const LandingPage = () => {
   const carousel = useAutoSwipe(useMemo(() => shuffleArray(CAROUSEL_TRACKS), []));
-  const { data: metrics } = useCounters();
-  const { data: playlists } = usePlaylists();
+  const { data: metrics } = useGetGlobalSwipeStats();
+  const { isSuccess: isLoggedIn } = useGetCurrentUser();
+  const { data: playlists } = useListPlaylists({ query: { enabled: isLoggedIn } });
 
   const metricsDisplayed = [
     { label: "Songs swiped", amount: metrics && formatCount(metrics.total_swipes) },
@@ -236,7 +242,7 @@ const LandingPage = () => {
       <div className="flex flex-col gap-3">
         <h3 className="text-center">By the numbers</h3>
         <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-3">
-          {metricsDisplayed.map((metric, i) =>
+          {metricsDisplayed.map((metric) =>
             metric.amount ? (
               <CounterCard
                 key={metric.label}
@@ -246,7 +252,7 @@ const LandingPage = () => {
                 className="first:col-span-1 xs:first:col-span-2 sm:first:col-span-1"
               />
             ) : (
-              <CounterCardSkeleton key={`metric-skeleton-${i}`} tone="muted" />
+              <CounterCardSkeleton key={metric.label} tone="muted" />
             )
           )}
         </div>

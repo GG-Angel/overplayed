@@ -4,7 +4,7 @@ from collections.abc import AsyncGenerator
 
 from loguru import logger
 
-from src.core.exceptions import NotFoundException
+from src.core.problems import PlaylistNotFoundError
 from src.services.spotify.cache import SpotifyCache
 from src.services.spotify.client import SpotifyClient
 from src.services.spotify.models import (
@@ -64,7 +64,7 @@ class SpotifyService:
         user_playlists = await self.get_user_playlists()
         playlist = next((p for p in user_playlists if p.id == playlist_id), None)
         if playlist is None:
-            raise NotFoundException()
+            raise PlaylistNotFoundError()
         return playlist
 
     async def get_playlist_tracks(self, playlist_id: str) -> AsyncGenerator[Track]:

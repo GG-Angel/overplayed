@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Annotated
 
 from fastapi import Depends
 from loguru import logger
@@ -102,5 +103,7 @@ class DatabaseService:
         ]
 
 
-def get_database_service(db: AsyncSession = Depends(get_db)) -> DatabaseService:
+def get_database_service(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> DatabaseService:
     return DatabaseService(db=db)

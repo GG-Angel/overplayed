@@ -1,4 +1,15 @@
-from pydantic import BaseModel, ConfigDict
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    HttpUrl,
+    NonNegativeInt,
+    PositiveInt,
+)
 
 from src.database.service import (
     GlobalSwipeAggregates,
@@ -6,21 +17,26 @@ from src.database.service import (
     UserSwipeAggregates,
 )
 
+Rate = Annotated[float, Field(ge=0, le=1)]
+
 
 class _Schema(BaseModel):
     """Base for public HTTP response schemas."""
 
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        json_schema_serialization_defaults_required=True,
+    )
 
 
 class ExternalUrlsResponse(_Schema):
-    spotify: str
+    spotify: HttpUrl
 
 
 class ImageResponse(_Schema):
-    width: int | None
-    height: int | None
-    url: str
+    width: NonNegativeInt | None
+    height: NonNegativeInt | None
+    url: HttpUrl
 
 
 class UserResponse(_Schema):
@@ -31,7 +47,7 @@ class UserResponse(_Schema):
 
 
 class CurrentUserResponse(UserResponse):
-    email: str
+    email: EmailStr
     images: list[ImageResponse]
 
 
@@ -50,30 +66,32 @@ class AlbumResponse(_Schema):
     name: str
     release_date: str
     artists: list[ArtistResponse]
-    total_tracks: int
+    total_tracks: NonNegativeInt
     external_urls: ExternalUrlsResponse
 
 
-class TrackResponse(_Schema):
-    class ExternalIds(_Schema):
-        isrc: str
+class ExternalIdsResponse(_Schema):
+    isrc: str
 
+
+class TrackResponse(_Schema):
     id: str
     uri: str
     explicit: bool
     album: AlbumResponse
     artists: list[ArtistResponse]
-    duration_ms: int
+    duration_ms: NonNegativeInt
     name: str
     is_local: bool
     external_urls: ExternalUrlsResponse
-    external_ids: ExternalIds
+    external_ids: ExternalIdsResponse
+
+
+class PlaylistTracksResponse(_Schema):
+    total: NonNegativeInt
 
 
 class PlaylistResponse(_Schema):
-    class Tracks(_Schema):
-        total: int
-
     id: str
     uri: str
     collaborative: bool
@@ -83,7 +101,7 @@ class PlaylistResponse(_Schema):
     owner: UserResponse
     public: bool
     snapshot_id: str
-    tracks: Tracks
+    tracks: PlaylistTracksResponse
     external_urls: ExternalUrlsResponse
 
 
@@ -91,12 +109,12 @@ class SwipesResponse(_Schema):
     backup_playlist: PlaylistResponse | None = None
 
 
-class GlobalSwipeMetricsResponse(BaseModel):
-    total_swipes: int
-    total_cuts: int
-    cut_rate: float
-    total_sessions: int
-    total_users: int
+class GlobalSwipeMetricsResponse(_Schema):
+    total_swipes: NonNegativeInt
+    total_cuts: NonNegativeInt
+    cut_rate: Rate
+    total_sessions: NonNegativeInt
+    total_users: NonNegativeInt
 
     @classmethod
     def from_aggregates(
@@ -111,12 +129,12 @@ class GlobalSwipeMetricsResponse(BaseModel):
         )
 
 
-class UserSwipeMetricsResponse(BaseModel):
-    num_swipes: int
-    num_modified: int
-    num_cuts: int
-    num_kept: int
-    cut_rate: float
+class UserSwipeMetricsResponse(_Schema):
+    num_swipes: NonNegativeInt
+    num_modified: NonNegativeInt
+    num_cuts: NonNegativeInt
+    num_kept: NonNegativeInt
+    cut_rate: Rate
 
     @classmethod
     def from_aggregates(cls, agg: UserSwipeAggregates) -> "UserSwipeMetricsResponse":
@@ -129,25 +147,27 @@ class UserSwipeMetricsResponse(BaseModel):
         )
 
 
-class LeaderboardResponse(BaseModel):
-    class User(_Schema):
-        id: str
-        display_name: str | None
-        picture_url: str | None
+class LeaderboardUserResponse(_Schema):
+    id: str
+    display_name: str | None
+    picture_url: HttpUrl | None
 
-    class Metrics(BaseModel):
-        total_swipes: int
-        total_cuts: int
-        cut_rate: float
 
-    user: User
-    metrics: Metrics
+class LeaderboardMetricsResponse(_Schema):
+    total_swipes: NonNegativeInt
+    total_cuts: NonNegativeInt
+    cut_rate: Rate
+
+
+class LeaderboardResponse(_Schema):
+    user: LeaderboardUserResponse
+    metrics: LeaderboardMetricsResponse
 
     @classmethod
     def from_entry(cls, entry: LeaderboardEntry) -> "LeaderboardResponse":
         return cls(
-            user=cls.User.model_validate(entry.user),
-            metrics=cls.Metrics(
+            user=LeaderboardUserResponse.model_validate(entry.user),
+            metrics=LeaderboardMetricsResponse(
                 total_swipes=entry.total_swipes,
                 total_cuts=entry.total_cuts,
                 cut_rate=_cut_rate(entry.total_cuts, entry.total_swipes),
@@ -157,3 +177,42 @@ class LeaderboardResponse(BaseModel):
 
 def _cut_rate(cuts: int, swipes: int) -> float:
     return round(cuts / swipes, 2) if swipes > 0 else 0.0
+
+
+class QueueOverviewResponse(_Schema):
+    total_slots: PositiveInt
+    filled_slots: NonNegativeInt
+    open_slots: NonNegativeInt
+    num_waiting: NonNegativeInt
+    next_available_time: datetime | None
+
+
+class ActiveUserStatusResponse(_Schema):
+    status: Literal["active"] = "active"
+    email: EmailStr
+    estimated_end_time: datetime
+
+
+class QueuedUserStatusResponse(_Schema):
+    status: Literal["in_queue"] = "in_queue"
+    email: EmailStr
+    position_in_queue: PositiveInt
+    estimated_start_time: datetime
+
+
+class ConfirmationPendingResponse(_Schema):
+    status: Literal["confirmation_pending"] = "confirmation_pending"
+    email: EmailStr
+
+
+AccessStatusResponse = Annotated[
+    ConfirmationPendingResponse | ActiveUserStatusResponse | QueuedUserStatusResponse,
+    Field(discriminator="status"),
+]
+
+
+class TrackPreviewResponse(_Schema):
+    isrc: str
+    url: HttpUrl | None
+    expires_at: int | None
+    expires_in: int | None

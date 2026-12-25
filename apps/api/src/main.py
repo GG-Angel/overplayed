@@ -5,11 +5,13 @@ import uvicorn
 from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
 
-from src.server import build_app
+from src.core.config import Config
+from src.server import build_app, build_lifespan
 
 
 async def main():
-    app = build_app()
+    config = Config()
+    app = build_app(debug=config.app.debug, lifespan=build_lifespan(config))
     metrics_app = FastAPI()
 
     Instrumentator().instrument(app).expose(metrics_app)

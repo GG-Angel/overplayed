@@ -11,17 +11,13 @@ concurrency:
 
 jobs:
   lint-python:
-    name: Lint ${{ matrix.project }}
+    name: Lint and test api
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [api, queue]
     defaults:
       run:
-        working-directory: apps/${{ matrix.project }}
+        working-directory: apps/api
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,19 +34,22 @@ jobs:
       - name: Ruff lint
         uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
         with:
-          src: apps/${{ matrix.project }}
+          src: apps/api
           version-file: uv.lock
           args: check
 
       - name: Ruff format
         uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
         with:
-          src: apps/${{ matrix.project }}
+          src: apps/api
           version-file: uv.lock
           args: format --check
 
       - name: Type check
         run: uv run ty check
+
+      - name: Test
+        run: uv run pytest
 
   lint-web:
     name: Lint and build web
@@ -70,9 +69,8 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # enable later once eslint supports TS 7
-      # - name: ESLint
-      #   run: bun run lint
+      - name: Biome
+        run: bunx biome ci
 
       - name: Type check
         run: bun run typecheck
@@ -81,14 +79,18 @@ jobs:
         run: bun run build
 
   build-images:
-    name: Build ${{ matrix.context }} image
+    name: Build ${{ matrix.name }} image
     runs-on: ubuntu-latest
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        context: [api, queue]
+        include:
+          - name: api
+            file: apps/api/Dockerfile
+          - name: web
+            file: web/Dockerfile
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -100,7 +102,8 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          file: apps/${{ matrix.context }}/Dockerfile
+          file: ${{ matrix.file }}
+          build-args: VITE_APP_CLOUDFLARE_SITE_KEY=1x00000000000000000000AA
           push: false
-          cache-from: type=gha,scope=${{ matrix.context }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.context }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}

@@ -1,16 +1,16 @@
-import { useUserStats } from "@/api/queries";
-import LoadingState from "@/components/states/LoadingState";
+import { useGetUserSwipeStats } from "@/api/generated/stats";
 import Page from "@/components/layout/Page";
-import Image from "@/components/ui/Image";
-import CounterCard from "@/components/ui/cards/CounterCard";
-import { extractImageUrl, formatCount, formatPercentage } from "@/lib/utils";
-import Card from "@/components/ui/cards/Card";
-import { useProtectedContext } from "@/features/session/auth/ProtectedContext";
 import ErrorState from "@/components/states/ErrorState";
+import LoadingState from "@/components/states/LoadingState";
+import Card from "@/components/ui/cards/Card";
+import CounterCard from "@/components/ui/cards/CounterCard";
+import Image from "@/components/ui/Image";
+import { useProtectedContext } from "@/features/session/auth/ProtectedContext";
+import { extractImageUrl, formatCount, formatPercentage } from "@/lib/utils";
 
 const StatsPage = () => {
   const { user } = useProtectedContext();
-  const { data: metrics, isSuccess, isLoading } = useUserStats();
+  const { data: metrics, isSuccess, isLoading } = useGetUserSwipeStats();
 
   if (isLoading) return <LoadingState message="Loading statistics..." />;
   if (!isSuccess) return <ErrorState message="Failed to Load Stats" />;

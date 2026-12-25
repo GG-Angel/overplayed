@@ -1,10 +1,10 @@
-import { Heart, X } from "lucide-react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { useCallback, useEffect, useImperativeHandle, type Ref } from "react";
+import { Heart, X } from "lucide-react";
+import { type Ref, useCallback, useEffect, useImperativeHandle } from "react";
+import type { TrackResponse } from "@/api/generated/model";
+import TrackCard from "@/components/playlist/TrackCard";
 import { cn } from "@/lib/utils";
 import SwipeCardDecisionOverlay from "./SwipeCardDecisionOverlay";
-import type { Track } from "@/types/spotify";
-import TrackCard from "@/components/playlist/TrackCard";
 
 const OPACITY_DISTANCE = 200;
 const OVERLAY_DISTANCE = 80;
@@ -21,7 +21,7 @@ export type SwipeCardController = {
 };
 
 type SwipeCardProps = {
-  track: Track;
+  track: TrackResponse;
   className?: string;
   zIndex?: number;
   baseRotate?: number;

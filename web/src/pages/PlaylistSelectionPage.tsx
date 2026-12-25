@@ -1,32 +1,32 @@
-import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
-import LoadingState from "@/components/states/LoadingState";
-import { useCallback, useMemo, useState, type ComponentType } from "react";
-import MessageState from "@/components/states/MessageState";
-import Page from "@/components/layout/Page";
-import Dropdown from "@/components/ui/dropdown/Dropdown";
-import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
-import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
-import DropdownMenuSection from "@/components/ui/dropdown/DropdownMenuSection";
-import type { PlaylistDisplayProps } from "@/components/playlist/cover";
-import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
-import Input from "@/components/ui/Input";
 import {
   ArrowDown,
   ArrowUp,
   LayoutGrid,
   List,
+  type LucideIcon,
   Menu,
   Rows,
   Search,
-  type LucideIcon,
 } from "lucide-react";
-import { KAOMOJIS } from "@/lib/constants";
-import { usePlaylists } from "@/api/queries";
+import { type ComponentType, useCallback, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import type { PlaylistResponse } from "@/api/generated/model";
+import { useListPlaylists } from "@/api/generated/playlists";
+import Page from "@/components/layout/Page";
+import type { PlaylistDisplayProps } from "@/components/playlist/cover";
 import PlaylistCard from "@/components/playlist/PlaylistCard";
 import PlaylistCover from "@/components/playlist/PlaylistCover";
 import PlaylistRow from "@/components/playlist/PlaylistRow";
-import type { Playlist } from "@/types/spotify";
+import LoadingState from "@/components/states/LoadingState";
+import MessageState from "@/components/states/MessageState";
+import Dropdown from "@/components/ui/dropdown/Dropdown";
+import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
+import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
+import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
+import DropdownMenuSection from "@/components/ui/dropdown/DropdownMenuSection";
+import Input from "@/components/ui/Input";
+import { KAOMOJIS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 type PlaylistSortKey = "alphabetical" | "tracks";
 type PlaylistSortOrder = "ascending" | "descending";
@@ -60,7 +60,7 @@ const LAYOUT_CONFIG: Record<
 
 type PlaylistResultsProps = {
   isLoading: boolean;
-  playlists: Playlist[];
+  playlists: PlaylistResponse[];
   layout: PlaylistLayout;
   onSelect: (playlistId: string) => void;
 };
@@ -94,7 +94,7 @@ const PlaylistSelectionPage = () => {
   const [sortOrder, setSortOrder] = useState<PlaylistSortOrder>("descending");
   const [layout, setLayout] = useState<PlaylistLayout>("card");
   const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
-  const { data: playlists, isLoading } = usePlaylists();
+  const { data: playlists, isLoading } = useListPlaylists();
   const navigate = useNavigate();
 
   const SortIcon = sortOrder === "ascending" ? ArrowUp : ArrowDown;

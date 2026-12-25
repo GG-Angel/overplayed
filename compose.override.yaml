@@ -1,4 +1,11 @@
 services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        VITE_APP_CLOUDFLARE_SITE_KEY: ${VITE_APP_CLOUDFLARE_SITE_KEY:-1x00000000000000000000AA}
+
   api:
     build:
       context: .
@@ -6,16 +13,6 @@ services:
     environment:
       - APP_DEBUG=true
       - APP_FRONTEND_URL=http://127.0.0.1:5173
-      - APP_API_URL=http://127.0.0.1:8080
-
-  queue:
-    build:
-      context: .
-      dockerfile: apps/queue/Dockerfile
-    environment:
-      - APP_DEBUG=true
-      - APP_FRONTEND_URL=http://127.0.0.1:5173
-      - APP_API_URL=http://127.0.0.1:8080
 
   grafana:
     environment:

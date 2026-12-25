@@ -1,9 +1,9 @@
-import { Outlet } from "react-router-dom";
 import { useEffect, useMemo } from "react";
+import { Outlet } from "react-router-dom";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
-import useAuth from "./useAuth";
 import { ProtectedContext } from "./ProtectedContext";
+import useAuth from "./useAuth";
 
 export const ProtectedRoute = () => {
   const { user, isError, isLoading, isUnauthorized, login } = useAuth();

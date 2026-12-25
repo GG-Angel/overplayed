@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
 import { Heart, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type SwipeProgressProps = {
   likes: number;

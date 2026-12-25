@@ -1,28 +1,44 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { ExternalLink, Home, Play, RotateCcw } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getListPlaylistsQueryKey, useSubmitSwipes } from "@/api/generated/playlists";
 import MessageState from "@/components/states/MessageState";
 import { Spinner } from "@/components/ui/Spinner";
-import { KAOMOJIS } from "@/lib/constants";
 import { useSwipeContext } from "@/features/swipe/provider/SwipeContext";
 import useConfetti from "@/hooks/useConfetti";
+import { KAOMOJIS } from "@/lib/constants";
 import { removeFromStorage, storageKeys } from "@/lib/storage";
 import { formatPercentage, openExternalUrl } from "@/lib/utils";
-import { ExternalLink, Home, Play, RotateCcw } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import { useSubmitSwipes } from "@/api/mutations";
-import { useEffect } from "react";
 
 const SwipeSubmitPage = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { playlist, session, options, setHasSubmitted } = useSwipeContext();
-  const { mutate, isSuccess, isError, data } = useSubmitSwipes(playlist.id, {
-    options,
-    uris: session.dislikes.map((t) => t.uri),
-    tracks_swiped: session.swipes.length,
+  const [submission] = useState(() => ({
+    playlistId: playlist.id,
+    data: {
+      options,
+      uris: session.dislikes.map((t) => t.uri),
+      tracks_swiped: session.swipes.length,
+    },
+  }));
+  const { mutate, isSuccess, isError, data } = useSubmitSwipes({
+    mutation: {
+      // avoid immediate refetch to maintain pre-submission playlist info
+      onSuccess: () =>
+        queryClient.invalidateQueries({
+          queryKey: getListPlaylistsQueryKey(),
+          refetchType: "none",
+        }),
+    },
   });
+  const submit = useCallback(() => mutate(submission), [mutate, submission]);
 
   // submit swipes on page load
   useEffect(() => {
-    mutate();
-  }, []);
+    submit();
+  }, [submit]);
 
   useConfetti({ enabled: isSuccess });
 
@@ -82,7 +98,7 @@ const SwipeSubmitPage = () => {
         }
         actions={[
           { label: "Return Home", icon: Home, variant: "secondary", onClick: navigateHome },
-          { label: "Try Again", icon: RotateCcw, variant: "primary", onClick: mutate },
+          { label: "Try Again", icon: RotateCcw, variant: "primary", onClick: submit },
         ]}
       />
     );

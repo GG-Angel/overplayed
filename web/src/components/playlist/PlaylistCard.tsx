@@ -1,10 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
-import Image from "@/components/ui/Image";
 import {
   extractPlaylistCoverUrl,
   formatTrackCount,
   type PlaylistDisplayProps,
 } from "@/components/playlist/cover";
+import Image from "@/components/ui/Image";
 import Card from "../ui/cards/Card";
 
 const PlaylistCard = ({ playlist, onClick }: PlaylistDisplayProps) => {

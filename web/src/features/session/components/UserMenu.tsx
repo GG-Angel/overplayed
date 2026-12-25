@@ -1,17 +1,17 @@
-import Button from "@/components/ui/buttons/Button";
-import useAuth from "../auth/useAuth";
-import Avatar from "./Avatar";
-import DropdownAccessStatusItem from "./AccessStatus";
-import { Spinner } from "@/components/ui/Spinner";
-import Dropdown from "@/components/ui/dropdown/Dropdown";
-import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
-import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
-import { useNavigate } from "react-router-dom";
-import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
-import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
-import { openExternalUrl } from "@/lib/utils";
 import { ChartLine, ExternalLink, LogOut, User } from "lucide-react";
 import { useCallback, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Button from "@/components/ui/buttons/Button";
+import Dropdown from "@/components/ui/dropdown/Dropdown";
+import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
+import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
+import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
+import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
+import { Spinner } from "@/components/ui/Spinner";
+import { openExternalUrl } from "@/lib/utils";
+import useAuth from "../auth/useAuth";
+import DropdownAccessStatusItem from "./AccessStatus";
+import Avatar from "./Avatar";
 
 const UserMenu = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);

@@ -10,7 +10,7 @@ Do not open a public issue or pull request for a security vulnerability.
 
 A useful report includes:
 
-- The affected component (`web`, `api`, or `queue`) and, if possible, the relevant file or endpoint
+- The affected component (`web` or `api`) and, if possible, the relevant file or endpoint
 - Steps to reproduce, or a proof of concept
 - What an attacker could accomplish with it
 
@@ -22,8 +22,7 @@ once it's published.
 
 In scope:
 
-- The Overplayed web client
-- `api-overplayed.gaelangel.com` (API at `/api`, queue service at `/queue`)
+- `overplayed.gaelangel.com` (web client, with the API at `/api`)
 - Source code in this repository, including CI/CD workflows and deployment configuration
 
 Out of scope:

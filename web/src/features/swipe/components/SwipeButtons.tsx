@@ -1,5 +1,5 @@
-import IconButton from "@/components/ui/buttons/IconButton";
 import { Check, Heart, Undo, X } from "lucide-react";
+import IconButton from "@/components/ui/buttons/IconButton";
 
 type SwipeButtonsProps = {
   onUndo?: () => void;

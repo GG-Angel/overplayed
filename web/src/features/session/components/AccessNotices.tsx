@@ -1,8 +1,8 @@
+import { ThumbsUp } from "lucide-react";
+import { useState } from "react";
 import Button from "@/components/ui/buttons/Button";
 import ExternalLink from "@/components/ui/ExternalLink";
 import Modal, { type ModalProps } from "@/components/ui/Modal";
-import { ThumbsUp } from "lucide-react";
-import { useState } from "react";
 
 type NoticeModalProps = Pick<ModalProps, "onClose" | "children"> & {
   title: string;

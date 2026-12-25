@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
-import { useRef, type ComponentProps } from "react";
 import type { LucideIcon } from "lucide-react";
+import { type ComponentProps, useId, useRef } from "react";
+import { cn } from "@/lib/utils";
 import Card from "./cards/Card";
 
 export type InputProps = ComponentProps<"input"> & {
@@ -12,12 +12,27 @@ export type InputProps = ComponentProps<"input"> & {
   className?: string;
 };
 
-const Input = ({ label, hint, error, disabled, icon: Icon, className, ...props }: InputProps) => {
+const Input = ({
+  id,
+  label,
+  hint,
+  error,
+  disabled,
+  icon: Icon,
+  className,
+  ...props
+}: InputProps) => {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
   const searchRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      {label && <label className="font-medium text-sm">{label}</label>}
+      {label && (
+        <label htmlFor={inputId} className="font-medium text-sm">
+          {label}
+        </label>
+      )}
       <Card
         onClick={() => searchRef.current?.focus()}
         radius="xs"
@@ -28,7 +43,13 @@ const Input = ({ label, hint, error, disabled, icon: Icon, className, ...props }
         )}
       >
         {Icon && <Icon className="text-muted shrink-0" />}
-        <input ref={searchRef} className="w-full outline-none" disabled={disabled} {...props} />
+        <input
+          id={inputId}
+          ref={searchRef}
+          className="w-full outline-none"
+          disabled={disabled}
+          {...props}
+        />
       </Card>
       {hint && <p className="text-xs text-muted">{hint}</p>}
       {error && <p className="text-xs text-destructive">{error}</p>}

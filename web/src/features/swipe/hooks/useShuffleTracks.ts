@@ -1,8 +1,8 @@
-import { shuffleArray } from "@/lib/utils";
-import type { Track } from "@/types/spotify";
 import { useCallback, useState } from "react";
+import type { TrackResponse } from "@/api/generated/model";
+import { shuffleArray } from "@/lib/utils";
 
-const useShuffleTracks = (tracks: Track[], currentTrackIndex: number) => {
+const useShuffleTracks = (tracks: TrackResponse[], currentTrackIndex: number) => {
   const [indices, setIndices] = useState<number[]>([]);
 
   const shuffle = useCallback(() => {

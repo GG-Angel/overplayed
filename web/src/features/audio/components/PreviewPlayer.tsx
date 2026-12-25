@@ -1,21 +1,21 @@
-import { lazy, useCallback, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { lazy, useCallback, useRef, useState } from "react";
+import type { TrackPreviewResponse } from "@/api/generated/model";
 import IconButton from "@/components/ui/buttons/IconButton";
-import WaveformSkeleton from "./WaveformSkeleton";
-import VolumeControl from "./VolumeControl";
-import type { WaveformHandler } from "./Waveform";
+import Card from "@/components/ui/cards/Card";
+import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { PREVIEW_SHORTCUTS } from "@/lib/shortcuts";
-import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
-import type { TrackPreview } from "@/types/spotify";
-import Card from "@/components/ui/cards/Card";
+import { cn } from "@/lib/utils";
+import VolumeControl from "./VolumeControl";
+import type { WaveformHandler } from "./Waveform";
+import WaveformSkeleton from "./WaveformSkeleton";
 
 const Waveform = lazy(() => import("./Waveform"));
 
 type PreviewPlayerProps = {
-  preview: TrackPreview | null | undefined;
+  preview: TrackPreviewResponse | null | undefined;
   isLoading: boolean;
   isError: boolean;
   className?: string;

@@ -1,52 +1,77 @@
 import asyncio
-from typing import Any, cast
-from urllib.parse import urlsplit, urlunsplit
+from typing import Annotated, Any, cast
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi.responses import RedirectResponse
 from loguru import logger
+from pydantic import HttpUrl
 from spotipy import Spotify, SpotifyOAuth
 
+from src.core.config import AppConfig, SpotifyConfig
 from src.core.limiter import limiter
+from src.core.problems import (
+    InvalidRedirectError,
+    LogoutFailedError,
+    SessionExpiredError,
+    eh,
+)
 from src.services.spotify.cache import SpotifyCache
-from src.services.spotify.dependencies import get_spotify_cache, get_spotify_service
+from src.services.spotify.dependencies import (
+    get_session_id,
+    get_spotify_cache,
+    get_spotify_service,
+)
 from src.services.spotify.models import CurrentUser, TokenInfo
 from src.services.spotify.service import SpotifyService
 from src.services.spotify.utils import build_session_info
-from src.settings import Settings
-from src.state import get_oauth, get_settings
+from src.state import get_app_config, get_oauth, get_spotify_config
 
 router = APIRouter()
 
 
-@router.get("/login")
+@router.get(
+    "/login",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    response_description="Redirect to Spotify.",
+    responses={400: eh.generate_swagger_response(InvalidRedirectError)},
+)
 @limiter.limit("15/minute")
-def handle_login(
+def login(
     request: Request,
+    oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
     redirect_to: str = "/",
-    oauth: SpotifyOAuth = Depends(get_oauth),
 ) -> RedirectResponse:
-    """Provides the Spotify OAuth url for this application."""
+    """Redirects to the Spotify OAuth page for this application."""
     if not _is_valid_redirect_path(redirect_to):
-        raise HTTPException(status_code=400, detail="Invalid redirect path.")
+        raise InvalidRedirectError()
     return RedirectResponse(url=oauth.get_authorize_url(state=redirect_to))
 
 
-@router.get("/callback")
+@router.get(
+    "/callback",
+    response_class=RedirectResponse,
+    status_code=status.HTTP_307_TEMPORARY_REDIRECT,
+    response_description="Redirect to the frontend.",
+)
 @limiter.limit("15/minute")
-async def handle_callback(
+async def oauth_callback(
     request: Request,
+    oauth: Annotated[SpotifyOAuth, Depends(get_oauth)],
+    cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
+    app: Annotated[AppConfig, Depends(get_app_config)],
+    spotify_config: Annotated[SpotifyConfig, Depends(get_spotify_config)],
     code: str | None = None,
     error: str | None = None,
     state: str | None = None,
-    oauth: SpotifyOAuth = Depends(get_oauth),
-    cache: SpotifyCache = Depends(get_spotify_cache),
-    settings: Settings = Depends(get_settings),
 ) -> RedirectResponse:
     """Exchanges the OAuth code for an access token and starts a new session."""
 
     def redirect_error() -> RedirectResponse:
-        return RedirectResponse(f"{settings.app_frontend_url}/access?error=no_access")
+        return RedirectResponse(
+            urljoin(str(app.frontend_url), "/access?error=no_access")
+        )
 
     redirect_to = state or "/"
     if error or not code or not _is_valid_redirect_path(redirect_to):
@@ -62,30 +87,36 @@ async def handle_callback(
     except Exception:
         return redirect_error()
 
-    response = RedirectResponse(
-        url=_build_redirect_url(settings.app_frontend_url, redirect_to)
-    )
+    response = RedirectResponse(url=_build_redirect_url(app.frontend_url, redirect_to))
     response.set_cookie(
         key="session_id",
         value=session_id,
         httponly=True,
         samesite="lax",
-        max_age=settings.ttl_sessions,
-        secure=not settings.app_debug,
+        max_age=spotify_config.session_ttl,
+        secure=not app.debug,
     )
     logger.info(f"Authorized user: {user.display_name}")
     return response
 
 
-@router.post("/logout")
+@router.post(
+    "/logout",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        401: eh.generate_swagger_response(SessionExpiredError),
+        500: eh.generate_swagger_response(LogoutFailedError),
+    },
+)
 @limiter.limit("15/minute")
-async def handle_logout(
+async def logout(
     request: Request,
-    session_id: str = Cookie(),
-    cache: SpotifyCache = Depends(get_spotify_cache),
-    service: SpotifyService = Depends(get_spotify_service),
-    settings: Settings = Depends(get_settings),
-) -> JSONResponse:
+    response: Response,
+    session_id: Annotated[str, Depends(get_session_id)],
+    cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
+    service: Annotated[SpotifyService, Depends(get_spotify_service)],
+    app: Annotated[AppConfig, Depends(get_app_config)],
+) -> None:
     """Revoke the session token and delete the cookie on the client."""
     try:
         user = await service.get_current_user()
@@ -94,16 +125,14 @@ async def handle_logout(
         )
     except Exception as e:
         logger.error(f"Failed to log out user: {e}")
-        raise HTTPException(detail="Failed to log out.", status_code=500)
+        raise LogoutFailedError() from e
 
-    response = JSONResponse({"detail": "Logged out successfully."}, status_code=200)
     response.delete_cookie(
         key="session_id",
         httponly=True,
         samesite="lax",
-        secure=not settings.app_debug,
+        secure=not app.debug,
     )
-    return response
 
 
 def _is_valid_redirect_path(path: str) -> bool:
@@ -117,8 +146,8 @@ def _is_valid_redirect_path(path: str) -> bool:
     )
 
 
-def _build_redirect_url(url: str, path: str) -> str:
+def _build_redirect_url(url: HttpUrl, path: str) -> str:
     """Builds a redirect URL confined to the frontend's origin."""
-    parsed_url = urlsplit(url)
+    parsed_url = urlsplit(str(url))
     parsed_path = urlsplit(path)
     return urlunsplit((parsed_url.scheme, parsed_url.netloc, parsed_path.path, "", ""))
