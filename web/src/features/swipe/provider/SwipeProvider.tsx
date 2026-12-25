@@ -1,18 +1,15 @@
-import { Play, Undo2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import type { PlaylistResponse, SwipesFormOptions, TrackResponse } from "@/api/generated/model";
 import { useGetPlaylist } from "@/api/generated/playlists";
 import { usePlaylistTracks } from "@/api/queries";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
-import Button from "@/components/ui/buttons/Button";
-import Modal from "@/components/ui/Modal";
-import useNavBlocker from "@/hooks/useNavBlocker";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
 import useShuffleTracks from "../hooks/useShuffleTracks";
 import useSwipes, { type Swipe } from "../hooks/useSwipes";
 import { SwipeContext } from "./SwipeContext";
+import { useUnsavedCuts } from "./UnsavedCutsContext";
 
 type SwipeProviderProps = {
   playlist: PlaylistResponse;
@@ -97,33 +94,17 @@ const SwipeProviderInner = ({ playlist, tracks, hasLoadedAllTracks }: SwipeProvi
     ]
   );
 
-  const exitBlocker = useNavBlocker(
-    session.dislikes.length > 0 && !hasSubmitted,
-    `/playlists/${playlist.id}/swipe`
-  );
+  const { setHasUnsavedCuts } = useUnsavedCuts();
+  const hasUnsavedCuts = session.dislikes.length > 0 && !hasSubmitted;
+
+  useEffect(() => {
+    setHasUnsavedCuts(hasUnsavedCuts);
+    return () => setHasUnsavedCuts(false);
+  }, [hasUnsavedCuts, setHasUnsavedCuts]);
 
   return (
     <SwipeContext.Provider value={contextValue}>
       <Outlet />
-      {exitBlocker.state === "blocked" && (
-        <Modal onClose={() => exitBlocker.reset()} className="flex flex-col gap-6 max-w-2xl">
-          <div className="flex flex-col gap-2">
-            <h2>Leave without submitting?</h2>
-            <p className="text-muted">
-              Your swipes haven't been submitted yet. If your playlist changes before you return,
-              you'll lose your progress.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 lg:w-1/2 lg:self-end gap-2">
-            <Button icon={Undo2} variant="secondary" onClick={() => exitBlocker.proceed()}>
-              Leave
-            </Button>
-            <Button icon={Play} variant="primary" onClick={() => exitBlocker.reset()}>
-              Stay
-            </Button>
-          </div>
-        </Modal>
-      )}
     </SwipeContext.Provider>
   );
 };

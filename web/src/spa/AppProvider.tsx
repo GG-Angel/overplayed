@@ -3,6 +3,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { type ReactNode, useState } from "react";
 import { QUERY_CONFIG } from "@/api/queries";
 import AuthProvider from "@/features/session/auth/AuthProvider";
+import UnsavedCutsProvider from "@/features/swipe/provider/UnsavedCutsProvider";
 
 type AppProviderProps = {
   children?: ReactNode;
@@ -14,7 +15,9 @@ export const AppProvider = ({ children }: AppProviderProps) => {
   return (
     <QueryClientProvider client={queryClient}>
       {process.env.NODE_ENV === "development" && <ReactQueryDevtools />}
-      <AuthProvider>{children}</AuthProvider>
+      <AuthProvider>
+        <UnsavedCutsProvider>{children}</UnsavedCutsProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 };

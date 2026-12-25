@@ -1,6 +1,14 @@
 import { test as base, expect, type Locator, type Page, type Route } from "@playwright/test";
-import type { AccessRequest, Problem, QueueOverviewResponse } from "../src/api/generated/model";
+import type {
+  AccessRequest,
+  CurrentUserResponse,
+  PlaylistResponse,
+  Problem,
+  QueueOverviewResponse,
+  TrackResponse,
+} from "../src/api/generated/model";
 import type { GetAccessStatusQueryResult } from "../src/api/generated/queue";
+import { storageKeys } from "../src/lib/storage";
 
 type RequestFailure = Pick<Problem, "status" | "detail">;
 
@@ -112,5 +120,76 @@ export const test = base.extend<{ queueApi: FakeQueueApi }>({
     { auto: true },
   ],
 });
+
+export const USER: CurrentUserResponse = {
+  id: "listener",
+  uri: "spotify:user:listener",
+  display_name: "Listener",
+  external_urls: { spotify: "https://open.spotify.com/user/listener" },
+  email: "listener@example.com",
+  images: [],
+};
+
+export const TRACK: TrackResponse = {
+  id: "track",
+  uri: "spotify:track:track",
+  explicit: false,
+  album: {
+    id: "album",
+    uri: "spotify:album:album",
+    album_type: "single",
+    release_date: "2026-01-01",
+    artists: [],
+    total_tracks: 1,
+    name: "Album",
+    images: [],
+    external_urls: { spotify: "https://open.spotify.com/album/album" },
+  },
+  artists: [],
+  duration_ms: 1000,
+  name: "Track",
+  is_local: false,
+  external_urls: { spotify: "https://open.spotify.com/track/track" },
+  external_ids: { isrc: "" },
+};
+
+export const PLAYLIST: PlaylistResponse = {
+  id: "playlist",
+  uri: "spotify:playlist:playlist",
+  collaborative: false,
+  description: null,
+  images: [],
+  name: "Playlist",
+  owner: USER,
+  public: false,
+  snapshot_id: "snapshot",
+  tracks: { total: 1 },
+  external_urls: { spotify: "https://open.spotify.com/playlist/playlist" },
+};
+
+export const logInUntilSignOut = async (page: Page) => {
+  let isSignedIn = true;
+  await page.route("**/api/auth/sign-out", (route) => {
+    isSignedIn = false;
+    return route.fulfill({ json: { success: true } });
+  });
+  await page.route("**/api/users/me", (route) =>
+    isSignedIn ? route.fulfill({ json: USER }) : route.fulfill({ status: 401, json: {} })
+  );
+};
+
+export const installFakePlaylist = async (page: Page) => {
+  await page.route("**/api/playlists", (route) => route.fulfill({ json: [PLAYLIST] }));
+  await page.route("**/api/playlists/playlist", (route) => route.fulfill({ json: PLAYLIST }));
+  await page.route("**/api/playlists/playlist/tracks", (route) =>
+    route.fulfill({ body: JSON.stringify(TRACK) })
+  );
+};
+
+export const saveDislike = (page: Page) =>
+  page.addInitScript(([key, swipes]) => sessionStorage.setItem(key, swipes), [
+    storageKeys.swipes(PLAYLIST.id, PLAYLIST.snapshot_id),
+    JSON.stringify([{ item: TRACK, decision: "dislike" }]),
+  ] as const);
 
 export { expect } from "@playwright/test";
