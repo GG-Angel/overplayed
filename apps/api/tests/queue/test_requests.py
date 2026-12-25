@@ -1,5 +1,6 @@
 import asyncio
 from datetime import timedelta
+from typing import Any
 
 import pytest
 from sqlalchemy.exc import StatementError
@@ -50,9 +51,11 @@ async def test_request_saves_a_due_verification_job(repo, db_sessionmaker):
 
 
 async def test_request_is_not_saved_without_its_job(repo):
+    unserializable_variables: dict[str, Any] = {"email": object()}
+
     with pytest.raises(StatementError):
         await repo.request_access(
-            "a@x.com", token="t1", email_variables={"email": object()}, now=NOW
+            "a@x.com", token="t1", email_variables=unserializable_variables, now=NOW
         )
 
     assert await repo.get_by_email("a@x.com") is None
