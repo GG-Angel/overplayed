@@ -162,7 +162,7 @@ Release Please publishes the images. Deployment is manual.
 1. Record the digests of the running `web` and `api` images. Compose uses `:latest`, so nothing else identifies them for a rollback.
 2. Add `<APP_FRONTEND_URL>/api/auth/callback/spotify` to the Spotify app, plus the `127.0.0.1:5173` version for development. Keep the old callback for now.
 3. Set `BETTER_AUTH_SECRET`. If the Postgres password is not URL-safe, change it in Postgres and in `.env`.
-4. Set the repository variable `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY`, then merge the release PR to publish the `web` and `api` images.
+4. Set the repository variable `CLOUDFLARE_TURNSTILE_SITE_KEY`, then merge the release PR to publish the `web` and `api` images.
 5. Deploy with Compose. The migrations run before the services that need them.
 6. Once stable, remove the old callback from Spotify.
 

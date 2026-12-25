@@ -73,7 +73,7 @@ jobs:
             with:
               file: web/Dockerfile
               build-args: |
-                NEXT_PUBLIC_CLOUDFLARE_SITE_KEY=${{ vars.NEXT_PUBLIC_CLOUDFLARE_SITE_KEY }}
+                NEXT_PUBLIC_CLOUDFLARE_SITE_KEY=${{ vars.CLOUDFLARE_TURNSTILE_SITE_KEY }}
               push: true
               tags: |
                 ${{ env.REGISTRY }}/overplayed-web:${{ env.VERSION }}
