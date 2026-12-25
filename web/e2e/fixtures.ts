@@ -129,7 +129,7 @@ export const test = base.extend<{ queueApi: FakeQueueApi }>({
   ],
 });
 
-export const USER: CurrentUserResponse = {
+const USER: CurrentUserResponse = {
   id: "listener",
   uri: "spotify:user:listener",
   display_name: "Listener",
@@ -138,7 +138,7 @@ export const USER: CurrentUserResponse = {
   images: [],
 };
 
-export const TRACK: TrackResponse = {
+const TRACK: TrackResponse = {
   id: "track",
   uri: "spotify:track:track",
   explicit: false,
@@ -161,7 +161,7 @@ export const TRACK: TrackResponse = {
   external_ids: { isrc: "" },
 };
 
-export const PLAYLIST: PlaylistResponse = {
+const PLAYLIST: PlaylistResponse = {
   id: "playlist",
   uri: "spotify:playlist:playlist",
   collaborative: false,
