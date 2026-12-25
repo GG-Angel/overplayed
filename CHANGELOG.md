@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/GG-Angel/overplayed/compare/v1.1.1...v1.2.0) (2026-12-25)
+
+
+### Features
+
+* **web:** pile up removed tracks behind the success message ([#156](https://github.com/GG-Angel/overplayed/issues/156)) ([d52fa61](https://github.com/GG-Angel/overplayed/commit/d52fa61f3fba2671457b2012695ad1636a985b6b))
+
 ## [1.1.1](https://github.com/GG-Angel/overplayed/compare/v1.1.0...v1.1.1) (2026-12-25)
 
 
