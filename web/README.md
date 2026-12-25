@@ -15,7 +15,7 @@ bun install
 cp .env.example .env.local
 ```
 
-Fill in `.env.local`. `DATABASE_URL` takes the Postgres credentials from the root `.env`, and Cloudflare's test key `1x00000000000000000000AA` always passes. In the Spotify app, add the redirect URI `http://127.0.0.1:5173/api/auth/callback/spotify`.
+Fill in `.env.local`. `DATABASE_URL` takes the Postgres credentials from the root `.env`, and Cloudflare's test key `1x00000000000000000000AA` always passes if the root `.env` has the test secret `1x0000000000000000000000000000000AA`. In the Spotify app, add the redirect URI `http://127.0.0.1:5173/api/auth/callback/spotify`.
 
 Create the auth tables and start the app:
 

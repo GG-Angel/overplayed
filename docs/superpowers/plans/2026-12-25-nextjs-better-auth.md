@@ -150,7 +150,7 @@ web/
 
 **Interfaces:**
 - Consumes: `auth` from `src/server/auth.ts`.
-- Produces: `getSpotifyAccessToken(headers: Headers): Promise<string | null>` and `proxyToApi(request: Request): Promise<Response>`. `API_URL` names the Python API, defaulting to `http://127.0.0.1:8080`.
+- Produces: `getSpotifyAccessToken(headers: Headers): Promise<string | null>` and `proxyToApi(request: Request): Promise<Response>`. `API_URL` names the Python API.
 
 - [ ] **Step 1:** Write `spotify-token.test.ts` against the test database, with `fetch` stubbed as in Task 4 (share the login helper):
   - no session gives `null`; a fresh token is returned decrypted with no call to Spotify;

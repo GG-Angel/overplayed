@@ -130,6 +130,8 @@ test("logging out with unsubmitted cuts goes to the home page", async ({ page })
   await page.goto("/playlists/playlist/swipe");
   await expect(page.getByText("You've reached the end!")).toBeVisible();
 
+  await page.getByRole("link", { name: "Overplayed" }).click();
+  await page.getByRole("button", { name: "Stay" }).click();
   await logOut(page);
 
   await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();

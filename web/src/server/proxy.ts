@@ -2,7 +2,6 @@ import { getSpotifyAccessToken } from "@/server/spotify-token";
 
 export const proxyToApi = async (request: Request): Promise<Response> => {
   const { pathname, search } = new URL(request.url);
-  const apiUrl = process.env.API_URL ?? "http://127.0.0.1:8080";
   const accessToken = await getSpotifyAccessToken(request.headers);
   const clientIp = request.headers.get("CF-Connecting-IP");
 
@@ -15,7 +14,7 @@ export const proxyToApi = async (request: Request): Promise<Response> => {
   if (clientIp) headers.set("X-Forwarded-For", clientIp);
 
   try {
-    return await fetch(`${apiUrl}${pathname}${search}`, {
+    return await fetch(`${process.env.API_URL}${pathname}${search}`, {
       method: request.method,
       headers,
       body: request.body,
