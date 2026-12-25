@@ -3,7 +3,6 @@ from hashlib import sha256
 from pydantic import TypeAdapter
 
 from src.cache.client import RedisClient
-from src.core.config import SpotifyConfig
 from src.services.spotify.models import CurrentUser, Playlist, Track
 
 _TRACKS = TypeAdapter(list[Track])
@@ -92,7 +91,6 @@ class SpotifyCache:
 
     @staticmethod
     def _build_identity_key(access_token: str) -> str:
-        """identities:{sha256(access_token)}"""
         return RedisClient.key("identities", sha256(access_token.encode()).hexdigest())
 
     @staticmethod
@@ -114,14 +112,3 @@ class SpotifyCache:
     def _build_playlist_snapshot_key(playlist_id: str, snapshot_id: str) -> str:
         """playlistId:snapshotId"""
         return RedisClient.key(playlist_id, snapshot_id)
-
-
-def build_spotify_cache(redis: RedisClient, spotify: SpotifyConfig) -> SpotifyCache:
-    """Build a SpotifyCache wired to Redis and the config."""
-    return SpotifyCache(
-        redis=redis,
-        ttl_identities=spotify.identity_ttl,
-        ttl_users=spotify.user_ttl,
-        ttl_playlists=spotify.playlists_ttl,
-        ttl_playlist_tracks=spotify.playlist_tracks_ttl,
-    )

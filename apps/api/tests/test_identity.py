@@ -127,9 +127,11 @@ async def test_rejected_tokens_are_unauthorized(
     assert await redis_client.keys() == []
 
 
-async def test_other_spotify_errors_are_not_unauthorized(client, spotify):
+async def test_other_spotify_errors_are_not_unauthorized(client, spotify, redis_client):
     spotify.error_status = 500
 
     response = await get_me(client)
 
     assert response.status_code == 500
+    assert spotify.me_calls == 1
+    assert await redis_client.keys() == []

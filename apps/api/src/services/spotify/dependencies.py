@@ -8,17 +8,13 @@ from spotipy import Spotify, SpotifyException
 from src.cache.client import RedisClient, get_redis_client
 from src.core.config import SpotifyConfig
 from src.core.problems import SessionExpiredError
-from src.services.spotify.cache import SpotifyCache, build_spotify_cache
+from src.services.spotify.cache import SpotifyCache
 from src.services.spotify.client import SpotifyClient
 from src.services.spotify.models import CurrentUser, Playlist, PlaylistIdRegex
 from src.services.spotify.service import SpotifyService
 from src.state import State, get_spotify_config, get_state
 
-spotify_access_token = HTTPBearer(
-    auto_error=False,
-    scheme_name="SpotifyAccessToken",
-    description="Spotify access token.",
-)
+spotify_access_token = HTTPBearer(auto_error=False, scheme_name="SpotifyAccessToken")
 
 
 def get_access_token(
@@ -35,7 +31,13 @@ def get_spotify_cache(
     redis: Annotated[RedisClient, Depends(get_redis_client)],
     spotify: Annotated[SpotifyConfig, Depends(get_spotify_config)],
 ) -> SpotifyCache:
-    return build_spotify_cache(redis, spotify)
+    return SpotifyCache(
+        redis=redis,
+        ttl_identities=spotify.identity_ttl,
+        ttl_users=spotify.user_ttl,
+        ttl_playlists=spotify.playlists_ttl,
+        ttl_playlist_tracks=spotify.playlist_tracks_ttl,
+    )
 
 
 async def get_spotify_service(
