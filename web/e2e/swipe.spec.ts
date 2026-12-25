@@ -86,6 +86,21 @@ test("Return Home after a failed submission asks and replaces the submit page", 
   await expect(page).toHaveURL(`${SWIPE_URL}/review`);
 });
 
+test("removed tracks pile up behind the success message", async ({ page }) => {
+  await openSavedSwipes(page);
+  await page.route("**/api/playlists/playlist/swipes", (route) =>
+    route.fulfill({ json: { backup_playlist: null } })
+  );
+
+  await clickButton(page, "Finish");
+  await clickButton(page, "Delete Tracks");
+
+  await expect(page.getByText("Tracks Removed!")).toBeVisible();
+  await expect(page.getByText("Track", { exact: true })).toBeVisible();
+  await clickButton(page, "Return Home");
+  await expect(page).toHaveURL("/");
+});
+
 test("Back leaves without asking and returning restores the swipe", async ({ page }) => {
   await openSavedSwipes(page);
 
