@@ -6,13 +6,13 @@ The Overplayed web app. Next.js serves the React app, handles Spotify login with
 
 You need [Bun](https://bun.sh) and Docker.
 
-**1. Add the redirect URI to your Spotify app**
+### 1. Add the redirect URI to your Spotify app
 
-```
+```text
 http://127.0.0.1:5173/api/auth/callback/spotify
 ```
 
-**2. Start the backend**
+### 2. Start the backend
 
 In the root folder, copy `.env.example` to `.env` and fill it in. Then run:
 
@@ -22,7 +22,7 @@ docker compose up -d --build api worker
 
 This also starts Postgres and Redis.
 
-**3. Configure the web app**
+### 3. Configure the web app
 
 In this folder, run:
 
@@ -41,7 +41,7 @@ Then fill in `.env.local`:
 
 The test key only works if `CLOUDFLARE_TURNSTILE_SECRET` in the root `.env` is the test secret, `1x0000000000000000000000000000000AA`.
 
-**4. Create the auth tables**
+### 4. Create the auth tables
 
 ```sh
 bunx --bun prisma migrate dev
