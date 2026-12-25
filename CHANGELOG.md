@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/GG-Angel/overplayed/compare/v1.1.0...v1.1.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **api:** date swipe sessions correctly and skip items that aren't tracks ([#153](https://github.com/GG-Angel/overplayed/issues/153)) ([a8c67f3](https://github.com/GG-Angel/overplayed/commit/a8c67f3e2243457d8e829a2998dc4aa807632494))
+
 ## [1.1.0](https://github.com/GG-Angel/overplayed/compare/v1.0.0...v1.1.0) (2026-12-25)
 
 
