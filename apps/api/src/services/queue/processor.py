@@ -67,6 +67,10 @@ class QueueProcessor:
         """Reconcile, evict and fill once. Returns the seconds until the next cycle."""
         users_on_spotify = await self._spotify.list_users()
         now = self._now_factory()
+        logger.info(
+            f"Running the queue with {len(users_on_spotify)} of "
+            f"{self._user_limit} slots taken"
+        )
 
         emails_on_spotify = {user.email for user in users_on_spotify}
         requests = await self._requests.get_by_emails_or_holding_slot(emails_on_spotify)
@@ -147,8 +151,8 @@ class QueueProcessor:
 
             try:
                 user = await self._spotify.add_user(request.email)
-            except SpotifyUnavailableError as e:
-                logger.warning(f"Spotify is not accepting users, requeueing: {e}")
+            except SpotifyUnavailableError:
+                logger.exception("Spotify is not accepting users, requeueing")
                 await self._requests.requeue(request.email)
                 break
             except SpotifyUnrecognizedError as e:
@@ -159,8 +163,8 @@ class QueueProcessor:
                 )
                 num_unrecognized_errors += 1
                 continue
-            except SpotifyOutcomeUnknownError as e:
-                logger.warning(f"Unknown whether {request.email} was added: {e}")
+            except SpotifyOutcomeUnknownError:
+                logger.exception(f"Unknown whether {request.email} was added")
                 return self._recheck_delay
 
             await self._requests.activate(
@@ -178,8 +182,8 @@ class QueueProcessor:
         """Remove a user from Spotify and, if that worked, from the given list."""
         try:
             await self._spotify.remove_user(user.id)
-        except Exception as e:
-            logger.warning(f"Failed to remove user {user.email}, skipping: {e}")
+        except Exception:
+            logger.exception(f"Failed to remove user {user.email}, skipping")
             return False
 
         users_on_spotify.remove(user)
@@ -190,8 +194,8 @@ class QueueProcessor:
         try:
             await self._session_terminator.end_all_sessions(email)
             await self._requests.expire(email)
-        except Exception as e:
-            logger.warning(f"Failed to end access of {email}, skipping: {e}")
+        except Exception:
+            logger.exception(f"Failed to end access of {email}, skipping")
 
 
 def _is_leftover_access(user: SpotifyUser, request: AccessRequestRow) -> bool:

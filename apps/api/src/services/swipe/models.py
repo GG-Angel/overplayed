@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from pydantic import BaseModel, Field, PositiveInt
 
@@ -11,6 +12,7 @@ class SwipesFormOptions(BaseModel):
 
 
 class SwipesForm(BaseModel):
+    submission_id: UUID
     options: SwipesFormOptions
     uris: list[Annotated[str, Field(pattern=TrackUriRegex)]] = Field(min_length=1)
     tracks_swiped: PositiveInt

@@ -18,6 +18,7 @@ const SwipeSubmitPage = () => {
   const [submission] = useState(() => ({
     playlistId: playlist.id,
     data: {
+      submission_id: crypto.randomUUID(),
       options,
       uris: session.dislikes.map((t) => t.uri),
       tracks_swiped: session.swipes.length,

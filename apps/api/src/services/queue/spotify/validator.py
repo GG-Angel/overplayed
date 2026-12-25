@@ -28,7 +28,9 @@ class SpotifyUserValidator:
             validation = await self._validate_email(email)
 
             if not _has_email_verdict(validation):
-                raise SpotifyValidationError("Signup form key invalid after refresh.")
+                raise SpotifyValidationError(
+                    f"No email verdict after refreshing the form key: {validation}"
+                )
 
         return _is_email_already_registered(validation)
 

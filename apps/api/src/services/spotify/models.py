@@ -76,6 +76,11 @@ class Album(Resource):
     external_urls: ExternalUrls
 
 
+class SavedTracksSummary(BaseModel):
+    total: NonNegativeInt
+    last_added_at: str | None
+
+
 class Track(Resource):
     class ExternalIds(BaseModel):
         isrc: str

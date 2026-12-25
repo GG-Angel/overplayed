@@ -4,7 +4,12 @@ from collections.abc import AsyncGenerator, AsyncIterator, Callable
 from loguru import logger
 from spotipy import Spotify
 
-from src.services.spotify.models import CurrentUser, Playlist, Track
+from src.services.spotify.models import (
+    CurrentUser,
+    Playlist,
+    SavedTracksSummary,
+    Track,
+)
 from src.services.spotify.utils import spotify_fields
 
 
@@ -52,10 +57,14 @@ class SpotifyClient:
         self._log(f"Got {len(playlists)} playlists")
         return playlists
 
-    async def get_saved_tracks_total(self) -> int:
-        """Gets the user's total saved tracks."""
+    async def get_saved_tracks_summary(self) -> SavedTracksSummary:
+        """Gets how many tracks the user has saved and when they last saved one."""
         response = await self._run(self.spotify.current_user_saved_tracks, limit=1)
-        return response["total"]
+        newest = response["items"]
+        return SavedTracksSummary(
+            total=response["total"],
+            last_added_at=newest[0]["added_at"] if newest else None,
+        )
 
     async def get_saved_tracks(self) -> AsyncIterator[Track]:
         """Yields a user's saved tracks as they're received."""

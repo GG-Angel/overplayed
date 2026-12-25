@@ -10,7 +10,7 @@ from fastapi_problem.handler import add_exception_handler
 
 from src.core.config import Config
 from src.core.database import build_engine, build_sessionmaker
-from src.core.limiter import limiter
+from src.core.limiter import build_rate_limiter
 from src.core.oauth import build_spotify_oauth
 from src.core.problems import RateLimitedError, eh
 from src.core.redis import build_redis_pool
@@ -46,6 +46,9 @@ def build_lifespan(config: Config) -> Lifespan:
                     db_engine=db_engine,
                     db_sessionmaker=db_sessionmaker,
                     redis_pool=redis_pool,
+                    rate_limiter=build_rate_limiter(
+                        config.redis, enabled=not config.app.debug
+                    ),
                     oauth=oauth,
                     queue_service=queue_service,
                     turnstile_verifier=TurnstileVerifier(
@@ -72,8 +75,6 @@ def build_app(debug: bool = False, lifespan: Lifespan | None = None) -> FastAPI:
         generate_unique_id_function=_operation_id,
     )
 
-    limiter.enabled = not debug
-    app.state.limiter = limiter
     add_exception_handler(app, eh)
 
     rate_limited = APIRouter(

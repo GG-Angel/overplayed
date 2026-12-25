@@ -6,11 +6,14 @@ from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
 
 from src.core.config import Config
+from src.core.log import configure_logging
 from src.server import build_app, build_lifespan
 
 
 async def main():
     config = Config()
+    configure_logging(debug=config.app.debug)
+
     app = build_app(debug=config.app.debug, lifespan=build_lifespan(config))
     metrics_app = FastAPI()
 

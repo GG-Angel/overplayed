@@ -79,7 +79,7 @@ class SpotifyUserClient:
         except Exception as e:
             raise SpotifyOutcomeUnknownError(f"Adding user {email} failed.") from e
 
-        logger.debug(f"Added user: {user.email}")
+        logger.info(f"Added user: {user.email}")
         return user
 
     async def remove_user(self, user_id: str) -> None:
@@ -95,7 +95,7 @@ class SpotifyUserClient:
                     f"Removing user {user_id} returned status {response.status}."
                 )
 
-        logger.debug(f"Removed user: {user_id}")
+        logger.info(f"Removed user: {user_id}")
 
     async def _build_add_user_error(
         self, email: str, response: ClientResponse

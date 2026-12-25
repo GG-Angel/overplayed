@@ -12,6 +12,7 @@ from redis.asyncio import Redis
 from src.cache.client import RedisClient
 from src.core.config import Config, PostgresConfig
 from src.core.database import build_engine, build_sessionmaker
+from src.core.log import configure_logging
 from src.core.redis import build_redis_pool
 from src.services.queue.dispatcher import EmailDispatcher, ResendEmailSender
 from src.services.queue.notifications import listen_for_notifications
@@ -37,8 +38,8 @@ async def run_repeatedly(
 
         try:
             delay_seconds = await step()
-        except Exception as e:
-            logger.exception(f"Worker step failed: {e!r}")
+        except Exception:
+            logger.exception("Worker step failed")
             delay_seconds = error_delay
 
         with suppress(TimeoutError):
@@ -95,6 +96,8 @@ async def run_until_stopped(worker: Coroutine[Any, Any, None]) -> None:
 
 async def main() -> None:
     config = Config()
+    configure_logging(debug=config.app.debug)
+
     db_engine = build_engine(config.postgres)
     db_sessionmaker = build_sessionmaker(db_engine)
 

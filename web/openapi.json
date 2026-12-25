@@ -912,7 +912,7 @@
                 },
                 "example": {
                   "type": "invalid-swipes",
-                  "title": "Swipe counts do not fit the playlist.",
+                  "title": "More tracks were cut than swiped.",
                   "status": 400,
                   "detail": "Additional error context."
                 }
@@ -2349,6 +2349,11 @@
       },
       "SwipesForm": {
         "properties": {
+          "submission_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Submission Id"
+          },
           "options": {
             "$ref": "#/components/schemas/SwipesFormOptions"
           },
@@ -2369,6 +2374,7 @@
         },
         "type": "object",
         "required": [
+          "submission_id",
           "options",
           "uris",
           "tracks_swiped"

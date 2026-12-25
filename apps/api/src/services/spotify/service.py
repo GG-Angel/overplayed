@@ -51,7 +51,7 @@ class SpotifyService:
         owned_playlists.append(
             build_liked_songs_playlist(
                 user=await self.get_current_user(),
-                total=await self.spotify.get_saved_tracks_total(),
+                saved_tracks=await self.spotify.get_saved_tracks_summary(),
             )
         )
         await self.cache.set_playlists(self.user_id, owned_playlists)
@@ -107,7 +107,7 @@ class SpotifyService:
             try:
                 await self._publish_tracks(playlist, stream)
             except Exception as error:
-                logger.error(f"Failed to fetch tracks for {playlist.id}: {error}")
+                logger.exception(f"Failed to fetch tracks for {playlist.id}")
                 await stream.close(error)  # tells followers to stop
                 return
 
@@ -139,8 +139,8 @@ class SpotifyService:
                 playlist.snapshot_id,
                 tracks,
             )
-        except Exception as error:
-            logger.error(f"Failed to cache tracks for {playlist.id}: {error}")
+        except Exception:
+            logger.exception(f"Failed to cache tracks for {playlist.id}")
 
     async def create_playlist(self, name: str, description: str) -> Playlist:
         new_playlist = await self.spotify.create_playlist(name, description)

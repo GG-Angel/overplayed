@@ -14,6 +14,7 @@ from src.core.config import (
     PreviewsConfig,
     SpotifyConfig,
 )
+from src.core.limiter import RateLimiter
 from src.services.queue import QueueService
 from src.services.spotify.stream import TrackStream, TrackStreamKey
 from src.services.turnstile import TurnstileVerifier
@@ -30,6 +31,7 @@ class State:
         db_engine: AsyncEngine,
         db_sessionmaker: async_sessionmaker[AsyncSession],
         redis_pool: ConnectionPool,
+        rate_limiter: RateLimiter,
         queue_service: QueueService,
         turnstile_verifier: TurnstileVerifier,
     ):
@@ -39,6 +41,7 @@ class State:
         self.db_engine = db_engine
         self.db_sessionmaker = db_sessionmaker
         self.redis_pool = redis_pool
+        self.rate_limiter = rate_limiter
         self.queue_service = queue_service
         self.turnstile_verifier = turnstile_verifier
 
@@ -67,6 +70,10 @@ def get_previews_config(
 
 def get_encryption_key(state: Annotated[State, Depends(get_state)]) -> SecretBytes:
     return state.config.encryption_key
+
+
+def get_rate_limiter(state: Annotated[State, Depends(get_state)]) -> RateLimiter:
+    return state.rate_limiter
 
 
 def get_oauth(state: Annotated[State, Depends(get_state)]) -> SpotifyOAuth:

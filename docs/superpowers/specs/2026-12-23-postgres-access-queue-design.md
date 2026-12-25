@@ -15,7 +15,7 @@ A user's progress through the access queue is currently spread across Redis keys
 
 ## Non-goals
 
-- Moving rate limits to Redis. This is required before running more than one API instance (see Scaling).
+- Moving rate limits to Redis. This was needed before running more than one API instance and was done separately (see Scaling).
 - Migrating existing Redis queue data or keeping old behavior.
 
 ## Approaches considered
@@ -186,7 +186,7 @@ This change removes the queue's own obstacles to running several API instances. 
 
 | Obstacle | Effect | Plan |
 |---|---|---|
-| Rate limits are in memory | Each instance allows the full limit, so limits multiply | Move to Redis before scaling. Already in `TODO.md` |
+| Rate limits are in memory | Each instance allows the full limit, so limits multiply | Done separately: counts are now in Redis |
 | `container_name` on the `api` service | Compose cannot start a second instance | Removed in this change |
 | Caddy proxies to `api:8080` | Needs dynamic upstreams to spread traffic evenly | When scaling |
 | Prometheus scrapes one fixed target | Metrics mix instances | When scaling |

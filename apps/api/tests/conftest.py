@@ -30,9 +30,10 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 from testcontainers.community.postgres import PostgresContainer
+from testcontainers.community.redis import RedisContainer
 
 from alembic import command
-from src.core.config import PostgresConfig
+from src.core.config import PostgresConfig, RedisConfig
 from src.core.database import build_sessionmaker
 
 
@@ -61,11 +62,23 @@ async def db_sessionmaker(
         await connection.execute(
             text(
                 "TRUNCATE access_requests, email_jobs, user_additions, "
-                "spotify_credentials CASCADE"
+                "spotify_credentials, users CASCADE"
             )
         )
     yield build_sessionmaker(engine)
     await engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def redis_config() -> Iterator[RedisConfig]:
+    with RedisContainer("redis:8.10.2-alpine", password="redis") as redis:
+        os.environ.update(
+            {
+                "REDIS_HOST": redis.get_container_host_ip(),
+                "REDIS_PORT": str(redis.get_exposed_port(6379)),
+            }
+        )
+        yield RedisConfig()
 
 
 @pytest.fixture

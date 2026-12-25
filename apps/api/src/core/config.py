@@ -25,7 +25,8 @@ class AppConfig(BaseSettings):
     )
 
     debug: bool = False
-    """For local use: shows API docs, disables rate limits, allows cookies over HTTP."""
+    """For local use: shows API docs and debug logs, disables rate limits, allows cookies
+    over HTTP."""
 
     frontend_url: HttpUrl = Field(init=False)
 
