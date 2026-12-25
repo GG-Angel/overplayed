@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { type ComponentProps, useId, useRef } from "react";
+import { type ComponentProps, useId } from "react";
 import { cn } from "@/lib/utils";
 import Card from "./cards/Card";
 
@@ -24,7 +24,6 @@ const Input = ({
 }: InputProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
-  const searchRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
@@ -34,7 +33,7 @@ const Input = ({
         </label>
       )}
       <Card
-        onClick={() => searchRef.current?.focus()}
+        onClick={(event) => event.currentTarget.querySelector("input")?.focus()}
         radius="xs"
         padding="none"
         className={cn(
@@ -43,13 +42,7 @@ const Input = ({
         )}
       >
         {Icon && <Icon className="text-muted shrink-0" />}
-        <input
-          id={inputId}
-          ref={searchRef}
-          className="w-full outline-none"
-          disabled={disabled}
-          {...props}
-        />
+        <input id={inputId} className="w-full outline-none" disabled={disabled} {...props} />
       </Card>
       {hint && <p className="text-xs text-muted">{hint}</p>}
       {error && <p className="text-xs text-destructive">{error}</p>}
