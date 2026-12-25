@@ -79,12 +79,10 @@ const installFakeTurnstile = (page: Page) =>
     route.fulfill({ contentType: "text/javascript", body: FAKE_TURNSTILE_SCRIPT })
   );
 
-const installFakeAuth = async (page: Page) => {
-  await page.route("**/api/auth/sign-in/social", (route) =>
+const installFakeSignIn = (page: Page) =>
+  page.route("**/api/auth/sign-in/social", (route) =>
     route.fulfill({ json: { url: SPOTIFY_URL, redirect: true } })
   );
-  await page.route("**/api/auth/sign-out", (route) => route.fulfill({ json: { success: true } }));
-};
 
 export const expectClickToLogIn = async (page: Page, button: Locator) => {
   const signIn = page.waitForRequest("**/api/auth/sign-in/social");
@@ -108,7 +106,7 @@ export const test = base.extend<{ queueApi: FakeQueueApi }>({
 
       const queueApi = new FakeQueueApi();
       await queueApi.install(page);
-      await installFakeAuth(page);
+      await installFakeSignIn(page);
       await use(queueApi);
     },
     { auto: true },
