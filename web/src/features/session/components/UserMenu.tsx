@@ -19,7 +19,7 @@ const UserMenu = () => {
   const navigate = useNavigate();
 
   const handleLogout = useCallback(() => {
-    navigate("/");
+    navigate("/", { state: { isLoggingOut: true } });
     logout();
   }, [logout, navigate]);
 

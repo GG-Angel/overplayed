@@ -1,4 +1,10 @@
-import type { CurrentUserResponse } from "../src/api/generated/model";
+import type { Page } from "@playwright/test";
+import type {
+  CurrentUserResponse,
+  PlaylistResponse,
+  TrackResponse,
+} from "../src/api/generated/model";
+import { storageKeys } from "../src/lib/storage";
 import { expect, expectClickToLogIn, test } from "./fixtures";
 
 const USER: CurrentUserResponse = {
@@ -8,6 +14,54 @@ const USER: CurrentUserResponse = {
   external_urls: { spotify: "https://open.spotify.com/user/listener" },
   email: "listener@example.com",
   images: [],
+};
+
+const TRACK: TrackResponse = {
+  id: "track",
+  uri: "spotify:track:track",
+  explicit: false,
+  album: {
+    id: "album",
+    uri: "spotify:album:album",
+    album_type: "single",
+    release_date: "2026-01-01",
+    artists: [],
+    total_tracks: 1,
+    name: "Album",
+    images: [],
+    external_urls: { spotify: "https://open.spotify.com/album/album" },
+  },
+  artists: [],
+  duration_ms: 1000,
+  name: "Track",
+  is_local: false,
+  external_urls: { spotify: "https://open.spotify.com/track/track" },
+  external_ids: { isrc: "" },
+};
+
+const PLAYLIST: PlaylistResponse = {
+  id: "playlist",
+  uri: "spotify:playlist:playlist",
+  collaborative: false,
+  description: null,
+  images: [],
+  name: "Playlist",
+  owner: USER,
+  public: false,
+  snapshot_id: "snapshot",
+  tracks: { total: 1 },
+  external_urls: { spotify: "https://open.spotify.com/playlist/playlist" },
+};
+
+const logInUntilSignOut = async (page: Page) => {
+  let isSignedIn = true;
+  await page.route("**/api/auth/sign-out", (route) => {
+    isSignedIn = false;
+    return route.fulfill({ json: { success: true } });
+  });
+  await page.route("**/api/users/me", (route) =>
+    isSignedIn ? route.fulfill({ json: USER }) : route.fulfill({ status: 401, json: {} })
+  );
 };
 
 test("logging in sends the visitor to Spotify", async ({ page }) => {
@@ -47,20 +101,37 @@ for (const { name, respond } of signInFailures) {
   });
 }
 
-test("logging out shows the login button", async ({ page }) => {
-  let signOuts = 0;
-  await page.route("**/api/auth/sign-out", (route) => {
-    signOuts += 1;
-    return route.fulfill({ json: { success: true } });
-  });
-  await page.route("**/api/users/me", (route) =>
-    signOuts ? route.fulfill({ status: 401, json: {} }) : route.fulfill({ json: USER })
-  );
-  await page.goto("/");
+const logOut = async (page: Page) => {
+  const signOut = page.waitForRequest("**/api/auth/sign-out");
   await page.getByRole("button", { name: "Profile picture" }).click();
-
   await page.getByText("Log out").click();
+  await signOut;
+};
+
+test("logging out shows the login button", async ({ page }) => {
+  await logInUntilSignOut(page);
+  await page.goto("/");
+
+  await logOut(page);
 
   await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
-  expect(signOuts).toBe(1);
+});
+
+test("logging out with unsubmitted cuts goes to the home page", async ({ page }) => {
+  await logInUntilSignOut(page);
+  await page.route("**/api/playlists/playlist", (route) => route.fulfill({ json: PLAYLIST }));
+  await page.route("**/api/playlists/playlist/tracks", (route) =>
+    route.fulfill({ body: JSON.stringify(TRACK) })
+  );
+  await page.addInitScript(([key, swipes]) => sessionStorage.setItem(key, swipes), [
+    storageKeys.swipes(PLAYLIST.id, PLAYLIST.snapshot_id),
+    JSON.stringify([{ item: TRACK, decision: "dislike" }]),
+  ] as const);
+  await page.goto("/playlists/playlist/swipe");
+  await expect(page.getByText("You've reached the end!")).toBeVisible();
+
+  await logOut(page);
+
+  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
+  await expect(page).toHaveURL("/");
 });
