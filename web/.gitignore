@@ -8,8 +8,8 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
-dist-ssr
+.next
+next-env.d.ts
 *.local
 
 # Editor directories and files
@@ -27,5 +27,5 @@ dist-ssr
 test-results
 playwright-report
 
-# Orval
-src/api/generated
+# Prisma
+src/server/generated

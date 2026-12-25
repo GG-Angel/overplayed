@@ -1,8 +1,8 @@
 import { Check, Clock, Hourglass, Mail, MailX } from "lucide-react";
 import type { GetAccessStatusQueryResult } from "@/api/generated/queue";
-import SpotifyIcon from "@/assets/spotify.svg?react";
 import Button from "@/components/ui/buttons/Button";
 import StatusCard from "@/components/ui/cards/StatusCard";
+import SpotifyIcon from "@/components/ui/SpotifyIcon";
 import { formatDateTime } from "@/lib/utils";
 import useAuth from "../auth/useAuth";
 

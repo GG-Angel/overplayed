@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Outlet } from "react-router-dom";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
@@ -13,8 +13,12 @@ export const ProtectedRoute = () => {
     return { user };
   }, [user]);
 
+  const hasStartedLogin = useRef(false);
+
   useEffect(() => {
-    if (isUnauthorized) login();
+    if (!isUnauthorized || hasStartedLogin.current) return;
+    hasStartedLogin.current = true;
+    login();
   }, [isUnauthorized, login]);
 
   if (isError) return <ErrorState message="Login required" />;

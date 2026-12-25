@@ -1,8 +1,10 @@
-import { test as base, type Page, type Route } from "@playwright/test";
+import { test as base, expect, type Locator, type Page, type Route } from "@playwright/test";
 import type { AccessRequest, Problem, QueueOverviewResponse } from "../src/api/generated/model";
 import type { GetAccessStatusQueryResult } from "../src/api/generated/queue";
 
 type RequestFailure = Pick<Problem, "status" | "detail">;
+
+const SPOTIFY_URL = "https://accounts.spotify.com/authorize";
 
 const FAKE_TURNSTILE_SCRIPT = `
   let numTokens = 0;
@@ -77,6 +79,25 @@ const installFakeTurnstile = (page: Page) =>
     route.fulfill({ contentType: "text/javascript", body: FAKE_TURNSTILE_SCRIPT })
   );
 
+const installFakeSignIn = (page: Page) =>
+  page.route("**/api/auth/sign-in/social", (route) =>
+    route.fulfill({ json: { url: SPOTIFY_URL, redirect: true } })
+  );
+
+export const expectClickToLogIn = async (page: Page, button: Locator) => {
+  const signIn = page.waitForRequest("**/api/auth/sign-in/social");
+  const spotifyVisit = page.waitForRequest(SPOTIFY_URL);
+
+  await button.click();
+
+  expect((await signIn).postDataJSON()).toEqual({
+    provider: "spotify",
+    callbackURL: "/",
+    errorCallbackURL: "/access?error=no_access",
+  });
+  await spotifyVisit;
+};
+
 export const test = base.extend<{ queueApi: FakeQueueApi }>({
   queueApi: [
     async ({ page, baseURL }, use) => {
@@ -85,6 +106,7 @@ export const test = base.extend<{ queueApi: FakeQueueApi }>({
 
       const queueApi = new FakeQueueApi();
       await queueApi.install(page);
+      await installFakeSignIn(page);
       await use(queueApi);
     },
     { auto: true },

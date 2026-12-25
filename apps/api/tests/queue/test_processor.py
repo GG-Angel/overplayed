@@ -33,8 +33,6 @@ class ProcessorEnv:
         self.repo = repo
         self.db_sessionmaker = db_sessionmaker
         self.spotify = FakeSpotify()
-        self.ended_sessions: list[str] = []
-        self.fail_ending_sessions = False
         self.processor = self.build_processor()
         self._last_queued_at = NOW - timedelta(minutes=10)
 
@@ -44,7 +42,6 @@ class ProcessorEnv:
         return QueueProcessor(
             self.repo,
             self.spotify,
-            session_terminator=self,
             user_limit=user_limit,
             daily_add_limit=daily_add_limit,
             access_duration=timedelta(hours=24),
@@ -52,11 +49,6 @@ class ProcessorEnv:
             recheck_delay=RECHECK_DELAY,
             now_factory=lambda: self.spotify.now,
         )
-
-    async def end_all_sessions(self, email: str) -> None:
-        if self.fail_ending_sessions:
-            raise RuntimeError("redis down")
-        self.ended_sessions.append(email)
 
     async def request_access(self, email: str) -> None:
         await request_access(self.repo, email, email)
@@ -251,7 +243,6 @@ async def test_expired_user_is_evicted_and_the_next_is_admitted(env):
 
     assert await env.status_of("old@x.com") is AccessStatus.EXPIRED
     assert await env.status_of("new@x.com") is AccessStatus.ACTIVE
-    assert env.ended_sessions == ["old@x.com"]
 
 
 async def test_failed_removal_keeps_its_slot_and_spares_the_others(env):
@@ -266,36 +257,30 @@ async def test_failed_removal_keeps_its_slot_and_spares_the_others(env):
     assert await env.status_of("old@x.com") is AccessStatus.EXPIRED
     assert await env.status_of("a@x.com") is AccessStatus.ACTIVE
     assert await env.status_of("b@x.com") is AccessStatus.QUEUED
-    assert env.ended_sessions == ["old@x.com"]
 
 
-async def test_eviction_retries_when_ending_sessions_fails(env):
+async def test_failed_expiry_spares_the_others_and_is_retried(env, monkeypatch):
+    env.spotify.add_existing("stuck@x.com", created_at=NOW - timedelta(hours=26))
     env.spotify.add_existing("old@x.com", created_at=NOW - timedelta(hours=25))
-    env.fail_ending_sessions = True
-    await env.processor.run_cycle()
+    expire = env.repo.expire
 
-    assert await env.status_of("old@x.com") is AccessStatus.ACTIVE
+    async def expire_all_but_stuck(email):
+        if email == "stuck@x.com":
+            raise RuntimeError("database down")
+        await expire(email)
 
-    env.fail_ending_sessions = False
-    await env.processor.run_cycle()
-
-    assert await env.status_of("old@x.com") is AccessStatus.EXPIRED
-
-
-async def test_removed_user_stays_active_until_their_sessions_end(env):
-    env.spotify.add_existing("old@x.com", created_at=NOW - timedelta(hours=25))
-    env.fail_ending_sessions = True
+    monkeypatch.setattr(env.repo, "expire", expire_all_but_stuck)
 
     for _ in range(4):
         await env.processor.run_cycle()
 
-    assert await env.status_of("old@x.com") is AccessStatus.ACTIVE
+    assert await env.status_of("stuck@x.com") is AccessStatus.ACTIVE
+    assert await env.status_of("old@x.com") is AccessStatus.EXPIRED
 
-    env.fail_ending_sessions = False
+    monkeypatch.undo()
     await env.processor.run_cycle()
 
-    assert await env.status_of("old@x.com") is AccessStatus.EXPIRED
-    assert env.ended_sessions == ["old@x.com"]
+    assert await env.status_of("stuck@x.com") is AccessStatus.EXPIRED
 
 
 async def test_active_user_missing_from_spotify_loses_access(env):
@@ -305,7 +290,6 @@ async def test_active_user_missing_from_spotify_loses_access(env):
     await env.processor.run_cycle()
 
     assert await env.status_of("a@x.com") is AccessStatus.EXPIRED
-    assert env.ended_sessions == ["a@x.com"]
 
 
 async def test_queued_user_found_on_spotify_is_onboarded_once(env):

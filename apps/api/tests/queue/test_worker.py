@@ -61,11 +61,6 @@ async def never_finish() -> float:
     return 300.0
 
 
-class NoOpSessionTerminator:
-    async def end_all_sessions(self, email: str) -> None:
-        pass
-
-
 async def test_clicking_a_link_wakes_the_worker(postgres_config, repo):
     woken = asyncio.Event()
     async with listen_for_notifications(postgres_config, {QUEUE_CHANNEL: woken.set}):
@@ -82,7 +77,6 @@ async def test_link_clicked_while_worker_is_down(
     processor = QueueProcessor(
         repo,
         spotify,
-        NoOpSessionTerminator(),
         user_limit=5,
         daily_add_limit=5,
         access_duration=timedelta(hours=24),

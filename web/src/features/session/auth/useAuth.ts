@@ -1,35 +1,38 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { getLoginUrl, useLogout } from "@/api/generated/auth";
 import { getListPlaylistsQueryKey } from "@/api/generated/playlists";
 import { getGetUserSwipeStatsQueryKey } from "@/api/generated/stats";
 import { getGetCurrentUserQueryKey, useGetCurrentUser } from "@/api/generated/users";
+import { LOGIN_ERROR_PATH } from "@/lib/constants";
 import { useAuthContext } from "./AuthContext";
+import { authClient } from "./authClient";
 
 const useAuth = () => {
   const { data: user, isLoading, error } = useGetCurrentUser();
   const { setHasRequestedAccess } = useAuthContext();
   const queryClient = useQueryClient();
 
-  const login = useCallback(() => {
+  const login = useCallback(async () => {
     window.addEventListener("pagehide", () => {
       setHasRequestedAccess(true);
     });
 
-    window.location.href = getLoginUrl();
+    const { error } = await authClient.signIn
+      .social({ provider: "spotify", callbackURL: "/", errorCallbackURL: LOGIN_ERROR_PATH })
+      .catch((error: unknown) => ({ error }));
+    if (error) window.location.assign(LOGIN_ERROR_PATH);
   }, [setHasRequestedAccess]);
 
-  const { mutate: logout, isPending: isLoggingOut } = useLogout({
-    mutation: {
-      onSettled: () =>
-        Promise.all(
-          [
-            getGetCurrentUserQueryKey(),
-            getListPlaylistsQueryKey(),
-            getGetUserSwipeStatsQueryKey(),
-          ].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
-        ),
-    },
+  const { mutate: logout, isPending: isLoggingOut } = useMutation({
+    mutationFn: () => authClient.signOut(),
+    onSettled: () =>
+      Promise.all(
+        [
+          getGetCurrentUserQueryKey(),
+          getListPlaylistsQueryKey(),
+          getGetUserSwipeStatsQueryKey(),
+        ].map((queryKey) => queryClient.resetQueries({ queryKey }))
+      ),
   });
 
   const isUnauthorized = error?.status === 401;

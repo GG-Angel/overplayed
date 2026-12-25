@@ -11,10 +11,9 @@ from fastapi_problem.handler import add_exception_handler
 from src.core.config import Config
 from src.core.database import build_engine, build_sessionmaker
 from src.core.limiter import build_rate_limiter
-from src.core.oauth import build_spotify_oauth
 from src.core.problems import RateLimitedError, eh
 from src.core.redis import build_redis_pool
-from src.routes import auth, playlists, previews, queue, stats, users
+from src.routes import playlists, previews, queue, stats, users
 from src.services.queue import build_queue_service
 from src.services.queue.spotify.validator import build_spotify_user_validator
 from src.services.turnstile import TurnstileVerifier
@@ -29,7 +28,6 @@ def build_lifespan(config: Config) -> Lifespan:
         db_engine = build_engine(config.postgres)
         db_sessionmaker = build_sessionmaker(db_engine)
         redis_pool = build_redis_pool(config.redis)
-        oauth = build_spotify_oauth(config.spotify, config.app)
 
         try:
             async with ClientSession() as session:
@@ -49,7 +47,6 @@ def build_lifespan(config: Config) -> Lifespan:
                     rate_limiter=build_rate_limiter(
                         config.redis, enabled=not config.app.debug
                     ),
-                    oauth=oauth,
                     queue_service=queue_service,
                     turnstile_verifier=TurnstileVerifier(
                         session, config.turnstile.secret.get_secret_value()
@@ -81,7 +78,6 @@ def build_app(debug: bool = False, lifespan: Lifespan | None = None) -> FastAPI:
         responses={429: eh.generate_swagger_response(RateLimitedError)}
     )
 
-    rate_limited.include_router(auth.router, prefix="/auth", tags=["auth"])
     rate_limited.include_router(users.router, prefix="/users", tags=["users"])
     rate_limited.include_router(
         playlists.router, prefix="/playlists", tags=["playlists"]

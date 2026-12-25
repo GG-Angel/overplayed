@@ -5,14 +5,9 @@ os.environ.update(
     {
         "APP_FRONTEND_URL": "http://localhost:3000",
         "SPOTIFY_CLIENT_ID": "client-id",
-        "SPOTIFY_CLIENT_SECRET": "client-secret",
         "SPOTIFY_AUTH_CLIENT_ID": "auth-client-id",
         "SPOTIFY_REFRESH_TOKEN": "refresh-token",
-        "POSTGRES_USER": "postgres",
-        "POSTGRES_PASSWORD": "postgres",
-        "POSTGRES_HOST": "localhost",
-        "POSTGRES_PORT": "5432",
-        "POSTGRES_DB": "postgres",
+        "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/postgres",
         "REDIS_USER": "default",
         "REDIS_PASSWORD": "redis",
         "REDIS_HOST": "localhost",
@@ -39,16 +34,8 @@ from src.core.database import build_sessionmaker
 
 @pytest.fixture(scope="session")
 def postgres_config() -> Iterator[PostgresConfig]:
-    with PostgresContainer("postgres:18.4-alpine3.24") as postgres:
-        os.environ.update(
-            {
-                "POSTGRES_USER": postgres.username,
-                "POSTGRES_PASSWORD": postgres.password,
-                "POSTGRES_HOST": postgres.get_container_host_ip(),
-                "POSTGRES_PORT": str(postgres.get_exposed_port(5432)),
-                "POSTGRES_DB": postgres.dbname,
-            }
-        )
+    with PostgresContainer("postgres:18.4-alpine3.24", password="p/w+@%:") as postgres:
+        os.environ["DATABASE_URL"] = postgres.get_connection_url(driver=None)
         command.upgrade(Config("alembic.ini"), "head")
         yield PostgresConfig()
 
@@ -57,7 +44,7 @@ def postgres_config() -> Iterator[PostgresConfig]:
 async def db_sessionmaker(
     postgres_config: PostgresConfig,
 ) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
-    engine = create_async_engine(str(postgres_config.url), poolclass=NullPool)
+    engine = create_async_engine(postgres_config.asyncpg_url, poolclass=NullPool)
     async with engine.begin() as connection:
         await connection.execute(
             text(
