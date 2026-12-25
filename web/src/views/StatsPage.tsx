@@ -1,3 +1,5 @@
+"use client";
+
 import { useGetUserSwipeStats } from "@/api/generated/stats";
 import Page from "@/components/layout/Page";
 import ErrorState from "@/components/states/ErrorState";

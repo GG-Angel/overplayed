@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { Outlet, useParams } from "react-router-dom";
+"use client";
+
+import { useParams } from "next/navigation";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import type { PlaylistResponse, SwipesFormOptions, TrackResponse } from "@/api/generated/model";
 import { useGetPlaylist } from "@/api/generated/playlists";
 import { usePlaylistTracks } from "@/api/queries";
@@ -12,6 +14,10 @@ import { SwipeContext } from "./SwipeContext";
 import { useUnsavedCuts } from "./UnsavedCutsContext";
 
 type SwipeProviderProps = {
+  children: ReactNode;
+};
+
+type SwipeProviderInnerProps = SwipeProviderProps & {
   playlist: PlaylistResponse;
   tracks: TrackResponse[];
   hasLoadedAllTracks: boolean;
@@ -22,12 +28,10 @@ const initialOptions: SwipesFormOptions = {
   remove_from_likes: false,
 };
 
-const SwipeProvider = () => {
-  const { playlistId } = useParams();
+const SwipeProvider = ({ children }: SwipeProviderProps) => {
+  const { playlistId } = useParams<{ playlistId: string }>();
   const playlist = useGetPlaylist(playlistId);
   const tracks = usePlaylistTracks(playlistId);
-
-  if (!playlistId) return <ErrorState message="No Playlist Provided" />;
 
   if (playlist.isError) return <ErrorState message="Failed to Load Playlist" />;
   if (tracks.isError) return <ErrorState message="Failed to Load Tracks" />;
@@ -42,11 +46,18 @@ const SwipeProvider = () => {
       playlist={playlist.data}
       tracks={tracks.data}
       hasLoadedAllTracks={!tracks.isFetching}
-    />
+    >
+      {children}
+    </SwipeProviderInner>
   );
 };
 
-const SwipeProviderInner = ({ playlist, tracks, hasLoadedAllTracks }: SwipeProviderProps) => {
+const SwipeProviderInner = ({
+  children,
+  playlist,
+  tracks,
+  hasLoadedAllTracks,
+}: SwipeProviderInnerProps) => {
   const [options, setOptions] = useState<SwipesFormOptions>(initialOptions);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [persistedSwipes] = useState<Swipe<TrackResponse>[]>(
@@ -102,11 +113,7 @@ const SwipeProviderInner = ({ playlist, tracks, hasLoadedAllTracks }: SwipeProvi
     return () => setHasUnsavedCuts(false);
   }, [hasUnsavedCuts, setHasUnsavedCuts]);
 
-  return (
-    <SwipeContext.Provider value={contextValue}>
-      <Outlet />
-    </SwipeContext.Provider>
-  );
+  return <SwipeContext.Provider value={contextValue}>{children}</SwipeContext.Provider>;
 };
 
 export default SwipeProvider;

@@ -92,6 +92,14 @@ const installFakeSignIn = (page: Page) =>
     route.fulfill({ json: { url: SPOTIFY_URL, redirect: true } })
   );
 
+export const recordSignIns = (page: Page) => {
+  const signIns: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/auth/sign-in/social")) signIns.push(request.url());
+  });
+  return signIns;
+};
+
 export const expectClickToLogIn = async (page: Page, button: Locator) => {
   const signIn = page.waitForRequest("**/api/auth/sign-in/social");
   const spotifyVisit = page.waitForRequest(SPOTIFY_URL);

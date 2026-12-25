@@ -1,57 +1,22 @@
-import { useQueryClient } from "@tanstack/react-query";
+"use client";
+
 import { Info, Key } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import {
-  type GetAccessStatusQueryResult,
-  getGetAccessStatusQueryKey,
-  useGetAccessStatus,
-  useGetQueueOverview,
-  useRequestAccess,
-} from "@/api/generated/queue";
+import { useGetQueueOverview } from "@/api/generated/queue";
 import Page from "@/components/layout/Page";
 import Divider from "@/components/ui/Divider";
-import {
-  EmailCollectionModal,
-  RedirectErrorModal,
-} from "@/features/session/components/AccessNotices";
-import AccessRequestForm, {
-  type AccessRequestFormValues,
-} from "@/features/session/components/AccessRequestForm";
-import AccessResult from "@/features/session/components/AccessResult";
+import { EmailCollectionModal } from "@/features/session/components/AccessNotices";
 import AvailabilityMeter from "@/features/session/components/AvailabilityMeter";
-import { loadFromStorage, storageKeys } from "@/lib/storage";
 
-const WAITING_REFETCH_INTERVAL_MS = 10 * 1000;
-
-const isWaiting = (access: GetAccessStatusQueryResult | undefined) =>
-  access?.status === "confirmation_pending" || access?.status === "in_queue";
-
-const getInitialFormValues = (emailParam: string | null): AccessRequestFormValues => {
-  if (emailParam) return { email: emailParam };
-  return loadFromStorage(localStorage, storageKeys.accessForm, { email: "" });
-};
+const AccessRequestSection = dynamic(
+  () => import("@/features/session/components/AccessRequestSection"),
+  { ssr: false, loading: () => <div className="h-57.5 sm:h-44.5" /> }
+);
 
 const AccessPage = () => {
-  const [searchParams] = useSearchParams();
-  const [initialFormValues] = useState(() => getInitialFormValues(searchParams.get("email")));
-  const [checkedEmail, setCheckedEmail] = useState(initialFormValues.email);
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
-
-  const queryClient = useQueryClient();
   const { data: queueOverview } = useGetQueueOverview();
-  const requestAccess = useRequestAccess();
-  const accessStatus = useGetAccessStatus(checkedEmail || undefined, {
-    query: {
-      refetchInterval: ({ state }) => (isWaiting(state.data) ? WAITING_REFETCH_INTERVAL_MS : false),
-    },
-  });
-
-  const handleCheckStatus = (email: string) => {
-    requestAccess.reset();
-    queryClient.resetQueries({ queryKey: getGetAccessStatusQueryKey(email) });
-    setCheckedEmail(email);
-  };
 
   return (
     <Page width="xl" className="pt-2 pb-8">
@@ -83,21 +48,9 @@ const AccessPage = () => {
 
       <Divider />
 
-      <AccessRequestForm
-        initialValues={initialFormValues}
-        requestAccess={requestAccess}
-        onRequested={setCheckedEmail}
-        onCheckStatus={handleCheckStatus}
-      />
-
-      <AccessResult
-        email={checkedEmail}
-        requestAccess={requestAccess}
-        accessStatus={accessStatus}
-      />
+      <AccessRequestSection />
 
       {isEmailModalOpen && <EmailCollectionModal onClose={() => setIsEmailModalOpen(false)} />}
-      <RedirectErrorModal errorCode={searchParams.get("error")} />
     </Page>
   );
 };

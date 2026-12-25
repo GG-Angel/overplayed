@@ -4,6 +4,7 @@ import {
   expectClickToLogIn,
   installFakePlaylist,
   logInUntilSignOut,
+  recordSignIns,
   saveDislike,
   test,
 } from "./fixtures";
@@ -15,10 +16,7 @@ test("logging in sends the visitor to Spotify", async ({ page }) => {
 });
 
 test("a protected page starts login once", async ({ page }) => {
-  const signIns: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().endsWith("/api/auth/sign-in/social")) signIns.push(request.url());
-  });
+  const signIns = recordSignIns(page);
   const spotifyVisit = page.waitForRequest("https://accounts.spotify.com/**");
 
   await page.goto("/playlists");
@@ -59,6 +57,42 @@ test("logging out shows the login button", async ({ page }) => {
   await logOut(page);
 
   await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
+});
+
+test("logging out of a protected page goes to the home page", async ({ page }) => {
+  const signIns = recordSignIns(page);
+  await logInUntilSignOut(page);
+  await page.goto("/statistics");
+
+  await logOut(page);
+
+  await expect(page.getByRole("button", { name: "Request Access" })).toBeVisible();
+  await expect(page).toHaveURL("/");
+  expect(signIns).toEqual([]);
+});
+
+test("logging out does not start a login while the home page loads", async ({ page }) => {
+  const signIns = recordSignIns(page);
+  let releaseHome = () => {};
+  const homeReleased = new Promise<void>((resolve) => {
+    releaseHome = resolve;
+  });
+  await page.route(
+    (url) => url.pathname === "/",
+    async (route) => {
+      await homeReleased;
+      await route.fallback();
+    }
+  );
+  await logInUntilSignOut(page);
+  await page.goto("/statistics");
+
+  await logOut(page);
+  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
+  releaseHome();
+
+  await expect(page).toHaveURL("/");
+  expect(signIns).toEqual([]);
 });
 
 test("logging out with unsubmitted cuts goes to the home page", async ({ page }) => {

@@ -48,7 +48,7 @@ const UnsavedCutsProvider = ({ children }: UnsavedCutsProviderProps) => {
             </p>
           </div>
           <div className="grid grid-cols-2 lg:w-1/2 lg:self-end gap-2">
-            <Button icon={Undo2} variant="secondary" onClick={() => proceed()}>
+            <Button icon={Undo2} variant="secondary" onClick={proceed}>
               Leave
             </Button>
             <Button icon={Play} variant="primary" onClick={() => setPendingNavigate(null)}>

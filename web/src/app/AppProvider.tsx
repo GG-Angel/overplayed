@@ -1,3 +1,5 @@
+"use client";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { type ReactNode, useState } from "react";
@@ -6,7 +8,7 @@ import AuthProvider from "@/features/session/auth/AuthProvider";
 import UnsavedCutsProvider from "@/features/swipe/provider/UnsavedCutsProvider";
 
 type AppProviderProps = {
-  children?: ReactNode;
+  children: ReactNode;
 };
 
 export const AppProvider = ({ children }: AppProviderProps) => {

@@ -1,11 +1,17 @@
 import type { ReactNode } from "react";
+import Navbar from "./Navbar";
 
 type AppLayoutProps = {
-  children?: ReactNode;
+  children: ReactNode;
 };
 
 const AppLayout = ({ children }: AppLayoutProps) => {
-  return <div className="flex flex-col h-svh">{children}</div>;
+  return (
+    <div className="flex flex-col h-svh">
+      <Navbar />
+      <div className="flex-1 min-h-0 flex flex-col">{children}</div>
+    </div>
+  );
 };
 
 export default AppLayout;

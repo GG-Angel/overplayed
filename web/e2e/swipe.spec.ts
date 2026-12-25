@@ -49,6 +49,16 @@ test("the logo asks before leaving with unsubmitted cuts", async ({ page }) => {
   await expect(leaveDialog(page)).toBeHidden();
 });
 
+test("the logo leaves without asking when there are no cuts", async ({ page }) => {
+  await page.goto(SWIPE_URL);
+  await expect(page.getByRole("button", { name: "Dislike" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Overplayed" }).click();
+
+  await expect(page).toHaveURL("/");
+  await expect(leaveDialog(page)).toBeHidden();
+});
+
 test("Statistics asks before leaving with unsubmitted cuts", async ({ page }) => {
   await openSavedSwipes(page);
 

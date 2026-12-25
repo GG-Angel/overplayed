@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import AppLayout from "@/components/layout/AppLayout";
+import { AppProvider } from "./AppProvider";
 import "@/index.css";
 
 const SITE_URL = "https://overplayed.gaelangel.com/";
@@ -27,7 +29,11 @@ const RootLayout = ({ children }: RootLayoutProps) => {
   return (
     <html lang="en" style={{ backgroundColor: "oklch(0.1822 0 0)" }}>
       <body>
-        <div id="root">{children}</div>
+        <div id="root">
+          <AppProvider>
+            <AppLayout>{children}</AppLayout>
+          </AppProvider>
+        </div>
       </body>
     </html>
   );

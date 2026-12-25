@@ -1,5 +1,6 @@
 import { SkipForward } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { useGetPlaylist } from "@/api/generated/playlists";
 import { extractPlaylistCoverUrl } from "@/components/playlist/cover";
 import { useUnsavedCuts } from "@/features/swipe/provider/UnsavedCutsContext";
@@ -26,16 +27,16 @@ const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
 };
 
 const Logo = () => {
-  const { playlistId } = useParams();
-  const navigate = useNavigate();
+  const { playlistId } = useParams<{ playlistId?: string }>();
+  const router = useRouter();
   const { leave } = useUnsavedCuts();
 
   return (
     <Link
-      to="/"
-      onClick={(event) => {
+      href="/"
+      onNavigate={(event) => {
         event.preventDefault();
-        leave(() => navigate("/"));
+        leave(() => router.push("/"));
       }}
       aria-label="Overplayed - Navigate Home"
       className="inline-flex items-center gap-1.5 h-9 select-none overflow-hidden"

@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { loadFromStorage, saveToStorage, storageKeys } from "@/lib/storage";
 import { AuthContext } from "./AuthContext";
 
@@ -7,9 +7,11 @@ type AuthProviderProps = {
 };
 
 const AuthProvider = ({ children }: AuthProviderProps) => {
-  const [hasRequestedAccess, setHasRequestedAccess] = useState(() =>
-    loadFromStorage(localStorage, storageKeys.hasRequestedAccess, false)
-  );
+  const [hasRequestedAccess, setHasRequestedAccess] = useState(false);
+
+  useEffect(() => {
+    setHasRequestedAccess(loadFromStorage(localStorage, storageKeys.hasRequestedAccess, false));
+  }, []);
 
   const setHasRequestedAccessCallback = useCallback((value: boolean) => {
     saveToStorage(localStorage, storageKeys.hasRequestedAccess, value);
