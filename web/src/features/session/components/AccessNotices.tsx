@@ -43,7 +43,7 @@ export const EmailCollectionModal = ({ onClose }: Pick<ModalProps, "onClose">) =
 };
 
 // keyed by the ?error= param the server redirects back with
-const authErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undefined> = {
+const redirectErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undefined> = {
   no_access: {
     title: "You don't have access yet",
     dismissLabel: "Understood.",
@@ -69,13 +69,13 @@ const authErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undef
       </p>
     ),
   },
-  unknown_user: {
-    title: "We couldn't find that Spotify account",
+  rate_limited: {
+    title: "Too many attempts",
     dismissLabel: "Got it.",
     children: (
       <p>
-        That email doesn't belong to a Spotify account. Request access again using the exact email
-        on your account, and we'll send you a fresh link.
+        You've opened your verification link too many times. Check your status below, or try the
+        link again in an hour.
       </p>
     ),
   },
@@ -83,17 +83,14 @@ const authErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undef
     title: "Something went wrong on our end",
     dismissLabel: "Got it.",
     children: (
-      <p>
-        We couldn't finish confirming your request. Your link has already been used up, so please
-        request access again to get a fresh one.
-      </p>
+      <p>We couldn't finish confirming your request. Please try your link again in a moment.</p>
     ),
   },
 };
 
-export const AuthErrorModal = ({ error }: { error: string | null }) => {
+export const RedirectErrorModal = ({ errorCode }: { errorCode: string | null }) => {
   const [isDismissed, setIsDismissed] = useState(false);
-  const notice = authErrorNotices[error ?? ""];
+  const notice = redirectErrorNotices[errorCode ?? ""];
 
   if (!notice || isDismissed) return null;
   return <NoticeModal {...notice} onClose={() => setIsDismissed(true)} />;

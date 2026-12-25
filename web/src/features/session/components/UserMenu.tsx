@@ -10,8 +10,8 @@ import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
 import { Spinner } from "@/components/ui/Spinner";
 import { openExternalUrl } from "@/lib/utils";
 import useAuth from "../auth/useAuth";
-import DropdownAccessStatusItem from "./AccessStatus";
 import Avatar from "./Avatar";
+import DropdownAccessStatusItem from "./DropdownAccessStatusItem";
 
 const UserMenu = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);

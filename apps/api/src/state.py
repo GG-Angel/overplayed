@@ -3,6 +3,7 @@ from typing import Annotated
 
 from aiohttp import ClientSession
 from fastapi import Depends, Request
+from pydantic import SecretBytes
 from redis.asyncio import ConnectionPool
 from spotipy import SpotifyOAuth
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -11,7 +12,6 @@ from src.core.config import (
     AppConfig,
     Config,
     PreviewsConfig,
-    RedisConfig,
     SpotifyConfig,
 )
 from src.services.queue import QueueService
@@ -65,8 +65,8 @@ def get_previews_config(
     return state.config.previews
 
 
-def get_redis_config(state: Annotated[State, Depends(get_state)]) -> RedisConfig:
-    return state.config.redis
+def get_encryption_key(state: Annotated[State, Depends(get_state)]) -> SecretBytes:
+    return state.config.encryption_key
 
 
 def get_oauth(state: Annotated[State, Depends(get_state)]) -> SpotifyOAuth:

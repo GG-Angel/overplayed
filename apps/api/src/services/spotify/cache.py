@@ -2,11 +2,11 @@ from secrets import token_urlsafe
 
 from cryptography.fernet import Fernet
 from loguru import logger
-from pydantic import TypeAdapter
+from pydantic import SecretBytes, TypeAdapter
 
 from src.cache.client import RedisClient
 from src.cache.codec import Codec
-from src.core.config import RedisConfig, SpotifyConfig
+from src.core.config import SpotifyConfig
 from src.services.spotify.models import CurrentUser, Playlist, SessionInfo, Track
 
 _SESSION_ID_LEN = 32
@@ -17,7 +17,7 @@ class SpotifyCache:
     def __init__(
         self,
         redis: RedisClient,
-        redis_key: bytes,
+        encryption_key: bytes,
         *,
         ttl_sessions: int,
         ttl_users: int,
@@ -25,7 +25,7 @@ class SpotifyCache:
         ttl_playlist_tracks: int,
     ):
         self._client = redis
-        self._codec = Codec(Fernet(redis_key))
+        self._codec = Codec(Fernet(encryption_key))
         self._ttl_sessions = ttl_sessions
         self._ttl_users = ttl_users
         self._ttl_playlists = ttl_playlists
@@ -143,7 +143,7 @@ class SpotifyCache:
     @staticmethod
     def _build_session_key_from_email(email: str) -> str:
         """sessions:from_email:{email}"""
-        return RedisClient.key("sessions", "from_email", email)
+        return RedisClient.key("sessions", "from_email", email.lower())
 
     @staticmethod
     def _build_user_key(user_id: str) -> str:
@@ -175,12 +175,12 @@ class SpotifyCache:
 
 
 def build_spotify_cache(
-    redis: RedisClient, spotify: SpotifyConfig, redis_config: RedisConfig
+    redis: RedisClient, spotify: SpotifyConfig, encryption_key: SecretBytes
 ) -> SpotifyCache:
     """Build a SpotifyCache wired to Redis and the config."""
     return SpotifyCache(
         redis=redis,
-        redis_key=redis_config.key.get_secret_value(),
+        encryption_key=encryption_key.get_secret_value(),
         ttl_sessions=spotify.session_ttl,
         ttl_users=spotify.user_ttl,
         ttl_playlists=spotify.playlists_ttl,

@@ -8,12 +8,9 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import declarative_base
 
 from src.core.config import PostgresConfig
 from src.state import State, get_state
-
-Base = declarative_base()
 
 
 def build_engine(config: PostgresConfig) -> AsyncEngine:

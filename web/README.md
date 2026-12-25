@@ -1,3 +1,17 @@
+# Overplayed Web
+
+## Testing
+
+| Command              | What it runs                                                                     |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `bun run test`       | Vitest: components and hooks, in `src/**/*.test.tsx` next to the code they cover |
+| `bun run test:watch` | The same, rerun on every change                                                  |
+| `bun run test:e2e`   | Playwright: whole flows in Chromium against a production build, in `e2e/`        |
+
+Before the first browser run, install Chromium with `bunx playwright install chromium`.
+
+Browser tests never reach the real API, Spotify or Cloudflare. `e2e/fixtures.ts` answers every request with fake data typed by the generated API client.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

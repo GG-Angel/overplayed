@@ -1,65 +1,86 @@
+from typing import Any
+
+from aiohttp import ClientSession
+
 from src.services.queue.errors import SpotifyValidationError
-from src.services.queue.spotify.http import SpotifyHttpClient
+
+_SIGNUP_PAGE_URL = "https://www.spotify.com/us/signup"
+_SIGNUP_VALIDATION_URL = (
+    "https://spclient.wg.spotify.com/signup/public/v2/account/validate"
+)
+_SIGNUP_FORM_KEY_PREFIX = '"signupServiceAppKey":"'
+_SIGNUP_FORM_KEY_SUFFIX = '"'
 
 
 class SpotifyUserValidator:
     """A class to validate if a Spotify user exists by checking their email address."""
 
-    def __init__(self, http_client: SpotifyHttpClient, signup_form_key: str):
-        self._http = http_client
+    def __init__(self, http_session: ClientSession, signup_form_key: str):
+        self._http_session = http_session
         self._signup_form_key = signup_form_key
 
-    @staticmethod
-    async def get_signup_form_key(http: SpotifyHttpClient) -> str:
-        """Fetch the signup form key from Spotify's signup page."""
-        async with http.get("https://www.spotify.com/us/signup") as response:
-            text = await response.text()
-            marker = '"signupServiceAppKey":"'
+    async def user_exists(self, email: str) -> bool:
+        """Check if a Spotify user exists by validating the email for a signup."""
+        validation = await self._validate_email(email)
 
-            start = text.find(marker)
-            if start == -1:
-                raise SpotifyValidationError("Signup key not found in source.")
-            start += len(marker)
-            end = text.find('"', start)
-            if end == -1:
-                raise SpotifyValidationError("Signup key not terminated in source.")
+        if not _has_email_verdict(validation):
+            self._signup_form_key = await _fetch_signup_form_key(self._http_session)
+            validation = await self._validate_email(email)
 
-            return text[start:end]
+            if not _has_email_verdict(validation):
+                raise SpotifyValidationError("Signup form key invalid after refresh.")
 
-    async def user_exists(self, email: str, *, _retried: bool = False) -> bool:
-        """Check if a Spotify user exists by validating the email address."""
-        async with self._http.post(
-            "https://spclient.wg.spotify.com/signup/public/v2/account/validate",
+        return _is_email_already_registered(validation)
+
+    async def _validate_email(self, email: str) -> dict[str, Any]:
+        async with self._http_session.post(
+            _SIGNUP_VALIDATION_URL,
             json={
                 "fields": [{"field": "FIELD_EMAIL", "value": email}],
                 "client_info": {"api_key": self._signup_form_key},
             },
         ) as response:
-            data = await response.json()
-            if "error" not in data:
-                return False  # no error means the user does not exist
+            return await response.json()
 
-            error = data["error"]
-            if "already_exists" in error:
-                return True  # user exists
 
-            if "field_errors" in error.get("invalid_argument", {}):
-                return False  # invalid email
+def _has_email_verdict(validation: dict[str, Any]) -> bool:
+    is_email_available = "error" not in validation
+    if is_email_available or _is_email_already_registered(validation):
+        return True
 
-            if _retried:
-                raise SpotifyValidationError("Signup form key invalid after refresh.")
+    is_email_malformed = "field_errors" in validation["error"].get(
+        "invalid_argument", {}
+    )
+    return is_email_malformed
 
-            # if we haven't retried yet, refresh the signup form key and try again
-            self._signup_form_key = await self.get_signup_form_key(self._http)
-            return await self.user_exists(email, _retried=True)
+
+def _is_email_already_registered(validation: dict[str, Any]) -> bool:
+    return "already_exists" in validation.get("error", {})
+
+
+async def _fetch_signup_form_key(http_session: ClientSession) -> str:
+    async with http_session.get(_SIGNUP_PAGE_URL) as response:
+        html = await response.text()
+
+    return _extract_signup_form_key(html)
+
+
+def _extract_signup_form_key(html: str) -> str:
+    prefix_start = html.find(_SIGNUP_FORM_KEY_PREFIX)
+    if prefix_start == -1:
+        raise SpotifyValidationError("Signup key not found in source.")
+
+    key_start = prefix_start + len(_SIGNUP_FORM_KEY_PREFIX)
+    key_end = html.find(_SIGNUP_FORM_KEY_SUFFIX, key_start)
+    if key_end == -1:
+        raise SpotifyValidationError("Signup key not terminated in source.")
+
+    return html[key_start:key_end]
 
 
 async def build_spotify_user_validator(
-    http_client: SpotifyHttpClient,
+    http_session: ClientSession,
 ) -> SpotifyUserValidator:
     """Build a SpotifyUserValidator with a current signup form key."""
-    signup_form_key = await SpotifyUserValidator.get_signup_form_key(http_client)
-    return SpotifyUserValidator(
-        http_client=http_client,
-        signup_form_key=signup_form_key,
-    )
+    signup_form_key = await _fetch_signup_form_key(http_session)
+    return SpotifyUserValidator(http_session, signup_form_key)

@@ -197,7 +197,7 @@ class QueuedUserStatusResponse(_Schema):
     status: Literal["in_queue"] = "in_queue"
     email: EmailStr
     position_in_queue: PositiveInt
-    estimated_start_time: datetime
+    estimated_start_time: datetime | None
 
 
 class ConfirmationPendingResponse(_Schema):
@@ -205,8 +205,22 @@ class ConfirmationPendingResponse(_Schema):
     email: EmailStr
 
 
+class ConfirmationFailedResponse(_Schema):
+    status: Literal["confirmation_failed"] = "confirmation_failed"
+    email: EmailStr
+
+
+class AccessEndedResponse(_Schema):
+    status: Literal["access_ended"] = "access_ended"
+    email: EmailStr
+
+
 AccessStatusResponse = Annotated[
-    ConfirmationPendingResponse | ActiveUserStatusResponse | QueuedUserStatusResponse,
+    ConfirmationPendingResponse
+    | ConfirmationFailedResponse
+    | QueuedUserStatusResponse
+    | ActiveUserStatusResponse
+    | AccessEndedResponse,
     Field(discriminator="status"),
 ]
 

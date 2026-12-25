@@ -1,12 +1,8 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, StringConstraints
 from pydantic.alias_generators import to_camel
-
-
-class SpotifyUserCreationRequest(BaseModel):
-    name: str
-    email: EmailStr
 
 
 class SpotifyUser(BaseModel):
@@ -18,7 +14,7 @@ class SpotifyUser(BaseModel):
 
     id: str
     name: str
-    email: EmailStr
+    email: Annotated[str, StringConstraints(to_lower=True)]
     client_id: str
     created_at: datetime
 

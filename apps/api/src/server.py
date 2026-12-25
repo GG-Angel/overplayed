@@ -7,9 +7,7 @@ from aiohttp import ClientSession
 from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
 from fastapi_problem.handler import add_exception_handler
-from redis.asyncio import Redis
 
-from src.cache.client import RedisClient
 from src.core.config import Config
 from src.core.database import build_engine, build_sessionmaker
 from src.core.limiter import limiter
@@ -17,18 +15,8 @@ from src.core.oauth import build_spotify_oauth
 from src.core.problems import RateLimitedError, eh
 from src.core.redis import build_redis_pool
 from src.routes import auth, playlists, previews, queue, stats, users
-from src.services.queue import (
-    build_email_service,
-    build_queue_repository,
-    build_queue_service,
-    build_queue_worker,
-)
-from src.services.queue.spotify import (
-    build_spotify_token_provider,
-    build_spotify_user_manager,
-    build_spotify_user_validator,
-)
-from src.services.spotify.cache import build_spotify_cache
+from src.services.queue import build_queue_service
+from src.services.queue.spotify.validator import build_spotify_user_validator
 from src.services.turnstile import TurnstileVerifier
 from src.state import APP_STATE_KEY, State
 
@@ -43,27 +31,14 @@ def build_lifespan(config: Config) -> Lifespan:
         redis_pool = build_redis_pool(config.redis)
         oauth = build_spotify_oauth(config.spotify, config.app)
 
-        redis = Redis(connection_pool=redis_pool)
-
         try:
             async with ClientSession() as session:
-                token_provider = build_spotify_token_provider(
-                    session, redis, config.spotify, config.redis
-                )
                 queue_service = build_queue_service(
-                    build_spotify_user_manager(
-                        session, redis, token_provider, config.spotify, config.queue
-                    ),
+                    db_sessionmaker,
                     await build_spotify_user_validator(session),
-                    build_email_service(redis, config.queue, config.app, config.resend),
-                    build_queue_repository(redis),
-                    build_spotify_cache(
-                        RedisClient(redis), config.spotify, config.redis
-                    ),
-                    redis,
                     config.queue,
+                    config.app,
                 )
-                queue_worker = build_queue_worker(queue_service, config.queue)
 
                 app.state[APP_STATE_KEY] = State(
                     config=config,
@@ -78,16 +53,8 @@ def build_lifespan(config: Config) -> Lifespan:
                     ),
                 )
 
-                await token_provider.seed_token(
-                    config.spotify.refresh_token.get_secret_value()
-                )
-                queue_worker.start()
-                try:
-                    yield
-                finally:
-                    await queue_worker.stop()
+                yield
         finally:
-            await redis.aclose()
             await db_engine.dispose()
             await redis_pool.disconnect()
 

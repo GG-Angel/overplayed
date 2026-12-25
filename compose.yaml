@@ -18,7 +18,20 @@ services:
   api:
     image: ghcr.io/gg-angel/overplayed-api:latest
     platform: linux/amd64
-    container_name: overplayed-api
+    env_file: .env
+    restart: unless-stopped
+    depends_on:
+      - redis
+      - postgres
+    networks:
+      - external
+      - internal
+
+  worker:
+    image: ghcr.io/gg-angel/overplayed-api:latest
+    platform: linux/amd64
+    container_name: overplayed-worker
+    command: [".venv/bin/python", "-m", "src.worker"]
     env_file: .env
     restart: unless-stopped
     depends_on:

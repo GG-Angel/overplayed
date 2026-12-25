@@ -1,0 +1,94 @@
+import { test as base, type Page, type Route } from "@playwright/test";
+import type { AccessRequest, Problem, QueueOverviewResponse } from "../src/api/generated/model";
+import type { GetAccessStatusQueryResult } from "../src/api/generated/queue";
+
+type RequestFailure = Pick<Problem, "status" | "detail">;
+
+const FAKE_TURNSTILE_SCRIPT = `
+  let numTokens = 0;
+  let giveToken;
+  window.turnstile = {
+    render: (_element, options) => {
+      giveToken = () => options.callback("token-" + ++numTokens);
+      giveToken();
+      return "widget";
+    },
+    reset: () => giveToken(),
+    remove: () => {},
+  };
+`;
+
+const respondWithProblem = (route: Route, { status, detail }: RequestFailure) =>
+  route.fulfill({
+    status,
+    json: { type: "problem", title: "Problem", status, detail } satisfies Problem,
+  });
+
+export class FakeQueueApi {
+  overview: QueueOverviewResponse = {
+    total_slots: 5,
+    filled_slots: 2,
+    open_slots: 3,
+    num_waiting: 0,
+    next_available_time: null,
+  };
+  requestFailure: RequestFailure | null = null;
+  readonly receivedRequests: AccessRequest[] = [];
+  private readonly accessByEmail = new Map<string, GetAccessStatusQueryResult>();
+
+  setAccess(access: GetAccessStatusQueryResult) {
+    this.accessByEmail.set(access.email, access);
+  }
+
+  async install(page: Page) {
+    await page.route("**/api/**", (route) => respondWithProblem(route, { status: 401 }));
+    await page.route("**/api/queue/overview", (route) => route.fulfill({ json: this.overview }));
+    await page.route("**/api/queue/users/*", (route) => this.respondWithAccess(route));
+    await page.route("**/api/queue/requests", (route) => this.receiveRequest(route));
+  }
+
+  private respondWithAccess(route: Route) {
+    const { pathname } = new URL(route.request().url());
+    const email = decodeURIComponent(pathname.split("/").at(-1) ?? "");
+    const access = this.accessByEmail.get(email);
+
+    return access ? route.fulfill({ json: access }) : respondWithProblem(route, { status: 404 });
+  }
+
+  private receiveRequest(route: Route) {
+    const request: AccessRequest = route.request().postDataJSON();
+    this.receivedRequests.push(request);
+
+    if (this.requestFailure) return respondWithProblem(route, this.requestFailure);
+
+    this.setAccess({ status: "confirmation_pending", email: request.email });
+    return route.fulfill({ status: 204 });
+  }
+}
+
+const blockExternalRequests = (page: Page, appOrigin: string | undefined) =>
+  page.route(
+    (url) => url.origin !== appOrigin,
+    (route) => route.abort()
+  );
+
+const installFakeTurnstile = (page: Page) =>
+  page.route("https://challenges.cloudflare.com/**", (route) =>
+    route.fulfill({ contentType: "text/javascript", body: FAKE_TURNSTILE_SCRIPT })
+  );
+
+export const test = base.extend<{ queueApi: FakeQueueApi }>({
+  queueApi: [
+    async ({ page, baseURL }, use) => {
+      await blockExternalRequests(page, baseURL);
+      await installFakeTurnstile(page);
+
+      const queueApi = new FakeQueueApi();
+      await queueApi.install(page);
+      await use(queueApi);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect } from "@playwright/test";
