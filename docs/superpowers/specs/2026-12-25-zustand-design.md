@@ -1,6 +1,6 @@
 # Zustand for client state
 
-Status: awaiting approval.
+Status: approved.
 
 ## Why
 
