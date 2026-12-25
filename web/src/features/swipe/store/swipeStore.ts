@@ -7,11 +7,14 @@ export type Swipe = {
   decision: "like" | "dislike";
 };
 
-export type SwipeState = {
+type SwipeSession = {
   swipes: Swipe[];
   options: SwipesFormOptions;
   shuffledIndices: number[];
   hasSubmitted: boolean;
+};
+
+type SwipeActions = {
   recordSwipe: (swipe: Swipe) => void;
   undoSwipe: () => void;
   shuffle: (trackCount: number) => void;
@@ -20,44 +23,55 @@ export type SwipeState = {
   markSubmitted: () => void;
 };
 
+export type SwipeState = SwipeSession & SwipeActions;
+
+const DEFAULT_OPTIONS: SwipesFormOptions = {
+  backup_enabled: true,
+  remove_from_likes: false,
+};
+
+const shuffleUnswiped = ({ swipes, shuffledIndices }: SwipeSession, trackCount: number) => {
+  const indices = Array.from({ length: trackCount }, (_, i) => shuffledIndices[i] ?? i);
+  const swiped = indices.slice(0, swipes.length);
+  const unswiped = indices.slice(swipes.length);
+
+  return [...swiped, ...shuffleArray(unswiped)];
+};
+
 export const createSwipeStore = (initialSwipes: Swipe[]) =>
   createStore<SwipeState>()((set) => ({
     swipes: initialSwipes,
-    options: { backup_enabled: true, remove_from_likes: false },
+    options: DEFAULT_OPTIONS,
     shuffledIndices: [],
     hasSubmitted: false,
-    recordSwipe: (swipe) => set(({ swipes }) => ({ swipes: [...swipes, swipe] })),
-    undoSwipe: () => set(({ swipes }) => ({ swipes: swipes.slice(0, -1) })),
+
+    recordSwipe: (swipe) => set((state) => ({ swipes: [...state.swipes, swipe] })),
+
+    undoSwipe: () => set((state) => ({ swipes: state.swipes.slice(0, -1) })),
+
     shuffle: (trackCount) =>
-      set(({ swipes, shuffledIndices }) => {
-        const indices = [...shuffledIndices];
-        for (let i = indices.length; i < trackCount; i++) indices.push(i);
-        return {
-          shuffledIndices: [
-            ...indices.slice(0, swipes.length),
-            ...shuffleArray(indices.slice(swipes.length)),
-          ],
-        };
-      }),
+      set((state) => ({ shuffledIndices: shuffleUnswiped(state, trackCount) })),
+
     toggleBackup: () =>
       set(({ options }) => ({
         options: { ...options, backup_enabled: !options.backup_enabled },
       })),
+
     toggleRemoveFromLikes: () =>
       set(({ options }) => ({
         options: { ...options, remove_from_likes: !options.remove_from_likes },
       })),
+
     markSubmitted: () => set({ hasSubmitted: true }),
   }));
 
-export const splitSwipes = (swipes: Swipe[]) => {
-  const likes: TrackResponse[] = [];
-  const dislikes: TrackResponse[] = [];
-  for (const { item, decision } of swipes) {
-    (decision === "like" ? likes : dislikes).push(item);
-  }
-  return { likes, dislikes };
-};
+const getTracksByDecision = (swipes: Swipe[], decision: Swipe["decision"]) =>
+  swipes.filter((swipe) => swipe.decision === decision).map((swipe) => swipe.item);
+
+export const splitSwipes = (swipes: Swipe[]) => ({
+  likes: getTracksByDecision(swipes, "like"),
+  dislikes: getTracksByDecision(swipes, "dislike"),
+});
 
 export const hasUnsavedCuts = ({ swipes, hasSubmitted }: SwipeState) =>
   !hasSubmitted && swipes.some((swipe) => swipe.decision === "dislike");
