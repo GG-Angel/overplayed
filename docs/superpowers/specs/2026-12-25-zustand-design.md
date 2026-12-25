@@ -23,11 +23,11 @@ Zustand puts those rules in two small stores. This is about clearer code: no spe
 
 ## Approaches considered
 
-| Approach for the swipe session     | Trade-off                                                                                                                                                |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Leave it in React state            | Least change, but the swipe rules stay split between hooks and a provider.                                                                               |
+| Approach for the swipe session      | Trade-off                                                                                                                                                  |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Leave it in React state             | Least change, but the swipe rules stay split between hooks and a provider.                                                                                 |
 | **One store per playlist (chosen)** | The rules sit in one testable file, and React still discards the session when you leave the playlist. It needs a small context to hand the store to pages. |
-| One global store                   | No context, but it must be reset by hand. A missed reset could carry one playlist's cuts into another.                                                   |
+| One global store                    | No context, but it must be reset by hand. A missed reset could carry one playlist's cuts into another.                                                     |
 
 Zustand recommends the chosen approach for [state that belongs to a route](https://zustand.docs.pmnd.rs/learn/guides/nextjs).
 
@@ -35,21 +35,21 @@ Zustand recommends the chosen approach for [state that belongs to a route](https
 
 `web/src/features/swipe/store/swipeStore.ts` exports `createSwipeStore(initialSwipes)`, built with `createStore` from `zustand/vanilla`.
 
-| State             | Starts as                                             |
-| ----------------- | ----------------------------------------------------- |
-| `swipes`          | `initialSwipes`                                       |
-| `options`         | back up removed tracks: on; remove from likes: off    |
-| `shuffledIndices` | empty                                                 |
-| `hasSubmitted`    | `false`                                               |
+| State             | Starts as                                          |
+| ----------------- | -------------------------------------------------- |
+| `swipes`          | `initialSwipes`                                    |
+| `options`         | back up removed tracks: on; remove from likes: off |
+| `shuffledIndices` | empty                                              |
+| `hasSubmitted`    | `false`                                            |
 
-| Action                      | Effect                                                                   |
-| --------------------------- | ------------------------------------------------------------------------ |
-| `recordSwipe(swipe)`        | Adds a swipe.                                                            |
-| `undoSwipe()`               | Removes the last swipe.                                                  |
-| `shuffle(trackCount)`       | Shuffles the tracks not swiped yet. Swiped tracks keep their positions.  |
-| `toggleBackup()`            | Flips the backup option.                                                 |
-| `toggleRemoveFromLikes()`   | Flips the liked songs option.                                            |
-| `markSubmitted()`           | Sets `hasSubmitted`.                                                     |
+| Action                    | Effect                                                                  |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `recordSwipe(swipe)`      | Adds a swipe.                                                           |
+| `undoSwipe()`             | Removes the last swipe.                                                 |
+| `shuffle(trackCount)`     | Shuffles the tracks not swiped yet. Swiped tracks keep their positions. |
+| `toggleBackup()`          | Flips the backup option.                                                |
+| `toggleRemoveFromLikes()` | Flips the liked songs option.                                           |
+| `markSubmitted()`         | Sets `hasSubmitted`.                                                    |
 
 The same file exports two plain functions for values worked out from the state:
 
@@ -71,14 +71,14 @@ Saving to `sessionStorage` stays in `useDebouncedStorage`. Zustand's `persist` m
 
 `web/src/features/swipe/store/unsavedCutsStore.ts` exports `useUnsavedCutsStore`, one store for the whole app. The logo and user menu need it, and they sit outside the swipe pages.
 
-| Member                     | Behavior                                                                                 |
-| -------------------------- | ---------------------------------------------------------------------------------------- |
-| `hasUnsavedCuts`           | Starts `false`.                                                                          |
-| `pendingNavigate`          | The navigation waiting for an answer, or `null`.                                         |
-| `setHasUnsavedCuts(value)` | Updates the flag. `false` also clears `pendingNavigate`, which closes the dialog.        |
-| `leave(navigate)`          | Navigates straight away, or stores the navigation if there are unsaved cuts.             |
-| `stay()`                   | Clears `pendingNavigate`.                                                                |
-| `proceed()`                | Clears `pendingNavigate`, then runs the navigation.                                      |
+| Member                     | Behavior                                                                          |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| `hasUnsavedCuts`           | Starts `false`.                                                                   |
+| `pendingNavigate`          | The navigation waiting for an answer, or `null`.                                  |
+| `setHasUnsavedCuts(value)` | Updates the flag. `false` also clears `pendingNavigate`, which closes the dialog. |
+| `leave(navigate)`          | Navigates straight away, or stores the navigation if there are unsaved cuts.      |
+| `stay()`                   | Clears `pendingNavigate`.                                                         |
+| `proceed()`                | Clears `pendingNavigate`, then runs the navigation.                               |
 
 `SwipeProvider` keeps its effect that reports `hasUnsavedCuts` to this store and resets it when the swipe pages close.
 
