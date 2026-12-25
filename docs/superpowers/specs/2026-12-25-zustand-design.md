@@ -92,7 +92,7 @@ Only the landing page reads this value, so it needs no shared state. The landing
 
 `AuthContext.ts` and `AuthProvider.tsx` are deleted.
 
-**Behavior change:** if a visitor starts a login from the landing page and presses Back from Spotify, the browser may restore the page as they left it. The buttons then show their earlier layout until a reload.
+**Behavior change:** if a visitor starts a login from the landing page and presses Back from Spotify, the browser may restore the page as they left it. The buttons then show their earlier layout until a reload. Opening the landing page from another page may also show that layout for one frame.
 
 ## Unchanged
 
