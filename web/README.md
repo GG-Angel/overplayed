@@ -1,54 +1,88 @@
 # Overplayed Web
 
-## Development
+The Overplayed web app. Next.js serves the React app, handles Spotify login with Better Auth, and forwards API requests to the Python API.
 
-You need Bun and Docker. In the root folder, copy `.env.example` to `.env`, fill it in, then start the API, worker, Postgres and Redis:
+## Setup
+
+You need [Bun](https://bun.sh) and Docker.
+
+**1. Add the redirect URI to your Spotify app**
+
+```
+http://127.0.0.1:5173/api/auth/callback/spotify
+```
+
+**2. Start the backend**
+
+In the root folder, copy `.env.example` to `.env` and fill it in. Then run:
 
 ```sh
 docker compose up -d --build api worker
 ```
 
-In this folder, install the dependencies and create the app's own configuration:
+This also starts Postgres and Redis.
+
+**3. Configure the web app**
+
+In this folder, run:
 
 ```sh
 bun install
 cp .env.example .env.local
 ```
 
-Fill in `.env.local`. `DATABASE_URL` takes the Postgres credentials from the root `.env`, and Cloudflare's test key `1x00000000000000000000AA` always passes if the root `.env` has the test secret `1x0000000000000000000000000000000AA`. In the Spotify app, add the redirect URI `http://127.0.0.1:5173/api/auth/callback/spotify`.
+Then fill in `.env.local`:
 
-Create the auth tables and start the app:
+| Variable                                                           | Value                                                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Same as in the root `.env`                                        |
+| `DATABASE_URL`                                                     | Use the Postgres user, password and database from the root `.env` |
+| `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY`                                  | `1x00000000000000000000AA`, a test key that always passes         |
+
+The test key only works if `CLOUDFLARE_TURNSTILE_SECRET` in the root `.env` is the test secret, `1x0000000000000000000000000000000AA`.
+
+**4. Create the auth tables**
 
 ```sh
 bunx --bun prisma migrate dev
+```
+
+## Running the app
+
+```sh
 bun run dev
 ```
 
-Open `http://127.0.0.1:5173`. Spotify does not accept `localhost`.
+Open <http://127.0.0.1:5173>. Don't use `localhost`, because Spotify login won't work there.
 
-To run the web app in a container too, use `docker compose up -d --build` instead of `bun run dev`. Both use port 5173.
-
-## Changing the auth tables
-
-Better Auth's tables live in the Postgres schema `auth`, and Prisma manages them. After a Better Auth upgrade or a change to `src/server/auth.ts` that alters them, update the models and create a migration:
-
-```sh
-bunx --bun auth generate
-bunx --bun prisma migrate dev --name <change>
-```
-
-Commit both `prisma/schema.prisma` and the new migration.
+To run everything in containers instead, stop `bun run dev` and run `docker compose up -d --build`. Both use port 5173.
 
 ## Testing
 
-| Command              | What it runs                                                              |
-| -------------------- | ------------------------------------------------------------------------- |
-| `bun run test`       | Vitest: components, hooks and server code, next to the code they cover    |
-| `bun run test:watch` | The same, rerun on every change                                           |
-| `bun run test:e2e`   | Playwright: whole flows in Chromium against a production build, in `e2e/` |
+| Command              | What it runs                                        |
+| -------------------- | --------------------------------------------------- |
+| `bun run test`       | Unit tests for components, hooks and server code    |
+| `bun run test:watch` | The same, rerun on every change                     |
+| `bun run test:e2e`   | Browser tests against a production build, in `e2e/` |
 
-`bun run test` needs Docker running, because the server tests use a real Postgres.
+- **Unit tests** need Docker running, because the server tests use a real Postgres.
+- **Browser tests** need Chromium. Install it once with `bunx playwright install chromium`.
+- Browser tests use fake data from `e2e/fixtures.ts`. They never reach the real API, Spotify or Cloudflare.
 
-Before the first browser run, install Chromium with `bunx playwright install chromium`.
+## Changing the auth tables
 
-Browser tests never reach the real API, Spotify or Cloudflare. `e2e/fixtures.ts` answers every request with fake data typed by the generated API client.
+Prisma manages Better Auth's tables, in the Postgres schema `auth`. If a Better Auth upgrade or a change to `src/server/auth.ts` affects them:
+
+1. Update the models:
+
+   ```sh
+   bunx --bun auth generate
+   ```
+
+2. Create a migration:
+
+   ```sh
+   bunx --bun prisma migrate dev --name <change>
+   ```
+
+3. Commit `prisma/schema.prisma` and the new migration.
