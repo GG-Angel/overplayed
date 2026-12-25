@@ -8,7 +8,7 @@ import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
 import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
 import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
 import { Spinner } from "@/components/ui/Spinner";
-import { useUnsavedCuts } from "@/features/swipe/provider/UnsavedCutsContext";
+import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import { openExternalUrl } from "@/lib/utils";
 import useAuth from "../auth/useAuth";
 import Avatar from "./Avatar";
@@ -18,7 +18,7 @@ const UserMenu = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { user, isLoading, login, logout, isLoggingOut } = useAuth();
   const router = useRouter();
-  const { leave } = useUnsavedCuts();
+  const leave = useUnsavedCutsStore((state) => state.leave);
 
   const handleLogout = useCallback(() => {
     router.push("/");

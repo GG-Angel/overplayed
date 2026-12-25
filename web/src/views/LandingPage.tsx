@@ -5,6 +5,7 @@ import { Key, Scissors, Undo } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useListPlaylists } from "@/api/generated/playlists";
 import { useGetGlobalSwipeStats } from "@/api/generated/stats";
 import { useGetCurrentUser, useGetSwipeLeaderboard } from "@/api/generated/users";
@@ -17,10 +18,10 @@ import Image from "@/components/ui/Image";
 import Skeleton from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import SpotifyIcon from "@/components/ui/SpotifyIcon";
-import { useAuthContext } from "@/features/session/auth/AuthContext";
 import useAuth from "@/features/session/auth/useAuth";
 import SwipeButtons from "@/features/swipe/components/SwipeButtons";
 import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
+import { loadFromStorage, storageKeys } from "@/lib/storage";
 import { cn, fallbackImageUrl, formatCount, formatPercentage } from "@/lib/utils";
 
 const ExampleCards = dynamic(() => import("@/features/swipe/components/ExampleCards"), {
@@ -51,7 +52,11 @@ const STEPS = [
 const CallToAction = () => {
   const router = useRouter();
   const { user, isLoading, login } = useAuth();
-  const { hasRequestedAccess } = useAuthContext();
+  const [hasRequestedAccess, setHasRequestedAccess] = useState(false);
+
+  useEffect(() => {
+    setHasRequestedAccess(loadFromStorage(localStorage, storageKeys.hasRequestedAccess, false));
+  }, []);
 
   return (
     <div className="flex flex-col-reverse items-center justify-center xs:flex-row gap-3 w-full max-w-xl self-center">

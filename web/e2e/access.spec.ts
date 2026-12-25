@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { storageKeys } from "../src/lib/storage";
 import { expect, expectClickToLogIn, test } from "./fixtures";
 
 const EMAIL = "listener@example.com";
@@ -72,6 +73,18 @@ test("the page remembers a request after a reload", async ({ page }) => {
 
   await expect(emailInput(page)).toHaveValue(EMAIL);
   await expect(heading(page, "Verification Pending")).toBeVisible();
+});
+
+test("the landing page offers login to a visitor who has requested access", async ({ page }) => {
+  const logInButton = page.getByRole("button", { name: "Log in with Spotify" });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Request Access" })).toBeVisible();
+  await expect(logInButton).toBeHidden();
+
+  await page.evaluate((key) => localStorage.setItem(key, "true"), storageKeys.hasRequestedAccess);
+  await page.reload();
+
+  await expect(logInButton).toBeVisible();
 });
 
 test("a verification link leads to the user's place in line", async ({ page, queueApi }) => {

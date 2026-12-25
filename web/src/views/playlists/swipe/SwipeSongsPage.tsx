@@ -14,7 +14,8 @@ import SwipeButtons from "@/features/swipe/components/SwipeButtons";
 import type { SwipeCardController, SwipeDirection } from "@/features/swipe/components/SwipeCard";
 import SwipeCardStack from "@/features/swipe/components/SwipeCardStack";
 import SwipeProgress from "@/features/swipe/components/SwipeProgress";
-import { useSwipeContext } from "@/features/swipe/provider/SwipeContext";
+import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
+import { splitSwipes } from "@/features/swipe/store/swipeStore";
 import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { SWIPE_SHORTCUTS } from "@/lib/shortcuts";
@@ -23,8 +24,13 @@ import { storageKeys } from "@/lib/storage";
 const MAX_CARD_STACK_HEIGHT = 3; // maximum number of cards to display in the stack
 
 const SwipeSongsPage = () => {
-  const { session, playlist, tracks, shuffle, currentIndex, hasLoadedAllTracks, tracksLoaded } =
-    useSwipeContext();
+  const { playlist, tracks, tracksLoaded, hasLoadedAllTracks } = useSwipeContext();
+  const swipes = useSwipeStore((state) => state.swipes);
+  const recordSwipe = useSwipeStore((state) => state.recordSwipe);
+  const undoSwipe = useSwipeStore((state) => state.undoSwipe);
+  const shuffle = useSwipeStore((state) => state.shuffle);
+  const { likes, dislikes } = splitSwipes(swipes);
+  const currentIndex = swipes.length;
   usePreloadTrackAudio(tracks, currentIndex);
   const [isSwiping, setIsSwiping] = useState(false);
   const currentSwipeCardRef = useRef<SwipeCardController | null>(null);
@@ -40,9 +46,9 @@ const SwipeSongsPage = () => {
 
   const handleShuffle = useCallback(() => {
     if (!hasLoadedAllTracks) return;
-    shuffle();
+    shuffle(tracks.length);
     setShuffleCount((prev) => prev + 1);
-  }, [hasLoadedAllTracks, shuffle]);
+  }, [hasLoadedAllTracks, shuffle, tracks.length]);
 
   const triggerSwipe = useCallback(
     (direction: SwipeDirection) => {
@@ -53,9 +59,9 @@ const SwipeSongsPage = () => {
     [canSwipe]
   );
 
-  const recordSwipe = (direction: SwipeDirection) => {
+  const handleSwipeEnd = (direction: SwipeDirection) => {
     if (!currentTrack || hasReachedEnd) return;
-    session.recordSwipe({
+    recordSwipe({
       item: currentTrack,
       decision: direction === "left" ? "dislike" : "like",
     });
@@ -68,7 +74,7 @@ const SwipeSongsPage = () => {
     {
       dislike: () => triggerSwipe("left"),
       like: () => triggerSwipe("right"),
-      undo: session.undoSwipe,
+      undo: undoSwipe,
       shuffle: handleShuffle,
     },
     !isShortcutsModalOpen
@@ -78,15 +84,15 @@ const SwipeSongsPage = () => {
   useDebouncedStorage(
     sessionStorage,
     storageKeys.swipes(playlist.id, playlist.snapshot_id),
-    session.swipes
+    swipes
   );
 
   return (
     <Page gap="sm" className="items-center h-full py-6 overflow-x-hidden overflow-y-auto">
       <SwipeProgress
         className="w-full max-w-3xl"
-        likes={session.likes.length}
-        dislikes={session.dislikes.length}
+        likes={likes.length}
+        dislikes={dislikes.length}
         total={playlist.tracks.total}
       />
       <div className="flex-1 flex flex-col w-full items-center justify-center gap-6 shrink-0 py-4">
@@ -96,7 +102,7 @@ const SwipeSongsPage = () => {
             tracks={tracks.slice(currentIndex, currentIndex + MAX_CARD_STACK_HEIGHT)}
             canSwipe={canSwipe}
             onSwipeStart={() => setIsSwiping(true)}
-            onSwipeEnd={recordSwipe}
+            onSwipeEnd={handleSwipeEnd}
           />
         ) : (
           <p className="text-center">
@@ -109,7 +115,7 @@ const SwipeSongsPage = () => {
         )}
         <div className="flex flex-col items-center gap-3">
           <SwipeButtons
-            onUndo={session.undoSwipe}
+            onUndo={undoSwipe}
             onDislike={() => triggerSwipe("left")}
             onLike={() => triggerSwipe("right")}
             onFinish={() => router.push(`/playlists/${playlist.id}/swipe/review`)}

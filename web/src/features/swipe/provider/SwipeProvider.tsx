@@ -1,17 +1,17 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
-import type { PlaylistResponse, SwipesFormOptions, TrackResponse } from "@/api/generated/model";
+import { type ReactNode, useEffect, useState } from "react";
+import { useStore } from "zustand";
+import type { PlaylistResponse, TrackResponse } from "@/api/generated/model";
 import { useGetPlaylist } from "@/api/generated/playlists";
 import { usePlaylistTracks } from "@/api/queries";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
-import useShuffleTracks from "../hooks/useShuffleTracks";
-import useSwipes, { type Swipe } from "../hooks/useSwipes";
+import { createSwipeStore, hasUnsavedCuts, type Swipe } from "../store/swipeStore";
+import { useUnsavedCutsStore } from "../store/unsavedCutsStore";
 import { SwipeContext } from "./SwipeContext";
-import { useUnsavedCuts } from "./UnsavedCutsContext";
 
 type SwipeProviderProps = {
   children: ReactNode;
@@ -21,11 +21,6 @@ type SwipeProviderInnerProps = SwipeProviderProps & {
   playlist: PlaylistResponse;
   tracks: TrackResponse[];
   hasLoadedAllTracks: boolean;
-};
-
-const initialOptions: SwipesFormOptions = {
-  backup_enabled: true,
-  remove_from_likes: false,
 };
 
 const SwipeProvider = ({ children }: SwipeProviderProps) => {
@@ -58,62 +53,44 @@ const SwipeProviderInner = ({
   tracks,
   hasLoadedAllTracks,
 }: SwipeProviderInnerProps) => {
-  const [options, setOptions] = useState<SwipesFormOptions>(initialOptions);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-  const [persistedSwipes] = useState<Swipe<TrackResponse>[]>(
-    loadFromStorage<Swipe<TrackResponse>[]>(
+  const [savedSwipes] = useState(() =>
+    loadFromStorage<Swipe[]>(
       sessionStorage,
       storageKeys.swipes(playlist.id, playlist.snapshot_id),
       []
     )
   );
-  const session = useSwipes<TrackResponse>(persistedSwipes);
-  const currentIndex = session.swipes.length;
+  const [store] = useState(() => createSwipeStore(savedSwipes));
+  const shuffledIndices = useStore(store, (state) => state.shuffledIndices);
+  const unsavedCuts = useStore(store, hasUnsavedCuts);
+  const setHasUnsavedCuts = useUnsavedCutsStore((state) => state.setHasUnsavedCuts);
 
-  const orderedTracks = useMemo(() => {
-    const persistedTracks = persistedSwipes.map((swipe) => swipe.item);
-    const persistedTrackIds = new Set(persistedTracks.map((track) => track.id));
-    return [...persistedTracks, ...tracks.filter((track) => !persistedTrackIds.has(track.id))];
-  }, [persistedSwipes, tracks]);
-
-  const { tracks: shuffledTracks, shuffle } = useShuffleTracks(orderedTracks, currentIndex);
-
-  const contextValue = useMemo(
-    () => ({
-      session,
-      options,
-      setOptions,
-      hasSubmitted,
-      setHasSubmitted,
-      shuffle,
-      currentIndex,
-      hasLoadedAllTracks,
-      playlist,
-      tracks: shuffledTracks,
-      tracksLoaded: tracks.length,
-    }),
-    [
-      session,
-      options,
-      hasSubmitted,
-      shuffle,
-      currentIndex,
-      hasLoadedAllTracks,
-      playlist,
-      shuffledTracks,
-      tracks.length,
-    ]
-  );
-
-  const { setHasUnsavedCuts } = useUnsavedCuts();
-  const hasUnsavedCuts = session.dislikes.length > 0 && !hasSubmitted;
+  const savedTracks = savedSwipes.map((swipe) => swipe.item);
+  const savedTrackIds = new Set(savedTracks.map((track) => track.id));
+  const orderedTracks = [...savedTracks, ...tracks.filter((track) => !savedTrackIds.has(track.id))];
+  const shuffledTracks = [
+    ...shuffledIndices.map((i) => orderedTracks[i]),
+    ...orderedTracks.slice(shuffledIndices.length),
+  ];
 
   useEffect(() => {
-    setHasUnsavedCuts(hasUnsavedCuts);
+    setHasUnsavedCuts(unsavedCuts);
     return () => setHasUnsavedCuts(false);
-  }, [hasUnsavedCuts, setHasUnsavedCuts]);
+  }, [unsavedCuts, setHasUnsavedCuts]);
 
-  return <SwipeContext.Provider value={contextValue}>{children}</SwipeContext.Provider>;
+  return (
+    <SwipeContext.Provider
+      value={{
+        store,
+        playlist,
+        tracks: shuffledTracks,
+        tracksLoaded: tracks.length,
+        hasLoadedAllTracks,
+      }}
+    >
+      {children}
+    </SwipeContext.Provider>
+  );
 };
 
 export default SwipeProvider;

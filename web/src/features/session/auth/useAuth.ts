@@ -4,26 +4,25 @@ import { getListPlaylistsQueryKey } from "@/api/generated/playlists";
 import { getGetUserSwipeStatsQueryKey } from "@/api/generated/stats";
 import { getGetCurrentUserQueryKey, useGetCurrentUser } from "@/api/generated/users";
 import { LOGIN_ERROR_PATH } from "@/lib/constants";
-import { useAuthContext } from "./AuthContext";
+import { saveToStorage, storageKeys } from "@/lib/storage";
 import { authClient } from "./authClient";
 
 const LOGOUT_MUTATION_KEY = ["logout"];
 
 const useAuth = () => {
   const { data: user, isLoading, error } = useGetCurrentUser();
-  const { setHasRequestedAccess } = useAuthContext();
   const queryClient = useQueryClient();
 
   const login = useCallback(async () => {
     window.addEventListener("pagehide", () => {
-      setHasRequestedAccess(true);
+      saveToStorage(localStorage, storageKeys.hasRequestedAccess, true);
     });
 
     const { error } = await authClient.signIn
       .social({ provider: "spotify", callbackURL: "/", errorCallbackURL: LOGIN_ERROR_PATH })
       .catch((error: unknown) => ({ error }));
     if (error) window.location.assign(LOGIN_ERROR_PATH);
-  }, [setHasRequestedAccess]);
+  }, []);
 
   const { mutate: logout } = useMutation({
     mutationKey: LOGOUT_MUTATION_KEY,
