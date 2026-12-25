@@ -11,7 +11,7 @@ services:
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
       - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID}
       - SPOTIFY_CLIENT_SECRET=${SPOTIFY_CLIENT_SECRET}
-      - DATABASE_URL=${DATABASE_URL}
+      - &database-url DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       - API_URL=http://api:8080
     depends_on:
       api:
@@ -26,6 +26,8 @@ services:
     image: ghcr.io/gg-angel/overplayed-api:latest
     platform: linux/amd64
     env_file: .env
+    environment:
+      - *database-url
     restart: unless-stopped
     depends_on:
       redis:
@@ -42,6 +44,8 @@ services:
     container_name: overplayed-worker
     command: [".venv/bin/python", "-m", "src.worker"]
     env_file: .env
+    environment:
+      - *database-url
     restart: unless-stopped
     depends_on:
       migrate-api:
@@ -55,7 +59,7 @@ services:
     platform: linux/amd64
     restart: "no"
     environment:
-      - DATABASE_URL=${DATABASE_URL}
+      - *database-url
     depends_on:
       postgres:
         condition: service_healthy
@@ -68,7 +72,7 @@ services:
     command: [".venv/bin/alembic", "upgrade", "head"]
     restart: "no"
     environment:
-      - DATABASE_URL=${DATABASE_URL}
+      - *database-url
     depends_on:
       postgres:
         condition: service_healthy
