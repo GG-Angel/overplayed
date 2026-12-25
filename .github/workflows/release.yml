@@ -72,20 +72,9 @@ jobs:
             uses: docker/build-push-action@v7
             with:
               file: web/Dockerfile
-              target: web
               build-args: |
                 NEXT_PUBLIC_CLOUDFLARE_SITE_KEY=${{ vars.NEXT_PUBLIC_CLOUDFLARE_SITE_KEY }}
               push: true
               tags: |
                 ${{ env.REGISTRY }}/overplayed-web:${{ env.VERSION }}
                 ${{ env.REGISTRY }}/overplayed-web:latest
-
-          - name: Publish auth migrations
-            uses: docker/build-push-action@v7
-            with:
-              file: web/Dockerfile
-              target: migrate-auth
-              push: true
-              tags: |
-                ${{ env.REGISTRY }}/overplayed-migrate-auth:${{ env.VERSION }}
-                ${{ env.REGISTRY }}/overplayed-migrate-auth:latest

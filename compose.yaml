@@ -55,8 +55,10 @@ services:
       - internal
 
   migrate-auth:
-    image: ghcr.io/gg-angel/overplayed-migrate-auth:latest
+    image: ghcr.io/gg-angel/overplayed-web:latest
     platform: linux/amd64
+    working_dir: /migrate
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
     restart: "no"
     environment:
       - *database-url
