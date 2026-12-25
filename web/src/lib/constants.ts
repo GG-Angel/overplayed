@@ -7,4 +7,4 @@ export const KAOMOJIS = {
   proud: "ദ്ദി(｡•̀ ,<)~✩‧₊",
   working: "ᕙ(  •̀ ᗜ •́  )ᕗ",
 } as const;
-export const LOGIN_ERROR_PATH = "/access?error=no_access" as const;
+export const LOGIN_ERROR_PATH = "/access?error=no_access";
