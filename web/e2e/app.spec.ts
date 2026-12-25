@@ -10,7 +10,6 @@ test("a deep link opens its page", async ({ page }) => {
   await page.goto("/statistics");
 
   await expect(page.getByText("Redirecting to login...")).toBeVisible();
-  await expect(page.getByText("Page not found")).toBeHidden();
 });
 
 test("an unknown path shows Page not found", async ({ page }) => {

@@ -7,7 +7,7 @@
     "dev": "orval && next dev --hostname 127.0.0.1 --port 5173",
     "build": "orval && next build",
     "lint": "biome lint",
-    "typecheck": "orval && next typegen && tsc -b",
+    "typecheck": "orval && tsc -b",
     "test": "orval && vitest run",
     "test:watch": "orval && vitest",
     "test:e2e": "orval && playwright test",
