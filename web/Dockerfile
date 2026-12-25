@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 
 COPY --from=oven/bun:1.3.13-alpine /usr/local/bin/bun /usr/local/bin/bun
 
@@ -13,7 +13,7 @@ COPY web/ ./
 ARG NEXT_PUBLIC_CLOUDFLARE_SITE_KEY
 RUN NEXT_TELEMETRY_DISABLED=1 bun run build
 
-FROM node:24-alpine
+FROM node:26-alpine
 
 WORKDIR /app
 
