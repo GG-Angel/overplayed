@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!public", "!**/*.svg", "!openapi.json"]
+    "includes": ["**", "!public", "!openapi.json"]
   },
   "formatter": {
     "enabled": true,
@@ -28,7 +28,10 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "performance": {
+        "noImgElement": "off"
+      }
     }
   }
 }
