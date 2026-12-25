@@ -51,7 +51,7 @@ class SpotifyService:
         owned_playlists.append(
             build_liked_songs_playlist(
                 user=await self.get_current_user(),
-                total=await self.spotify.get_saved_tracks_total(),
+                saved_tracks=await self.spotify.get_saved_tracks_summary(),
             )
         )
         await self.cache.set_playlists(self.user_id, owned_playlists)

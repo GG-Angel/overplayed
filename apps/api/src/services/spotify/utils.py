@@ -8,6 +8,7 @@ from src.services.spotify.models import (
     CurrentUser,
     ExternalUrls,
     Playlist,
+    SavedTracksSummary,
     SessionInfo,
     TokenInfo,
     User,
@@ -39,18 +40,20 @@ def spotify_fields(model: type[BaseModel], is_nested: bool = False) -> str:
     return f"items({fields_str})" if is_nested else fields_str
 
 
-def build_liked_songs_playlist(user: CurrentUser, total: int) -> Playlist:
+def build_liked_songs_playlist(
+    user: CurrentUser, saved_tracks: SavedTracksSummary
+) -> Playlist:
     return Playlist(
         id=LIKED_SONGS_ID,
         uri=LIKED_SONGS_ID,
-        snapshot_id=f"liked-{total}",
+        snapshot_id=f"liked-{saved_tracks.total}-{saved_tracks.last_added_at}",
         collaborative=False,
         public=False,
         images=None,
         name="Liked Songs",
         description=None,
         owner=User.model_validate(user.model_dump()),
-        tracks=Playlist.Tracks(total=total),
+        tracks=Playlist.Tracks(total=saved_tracks.total),
         external_urls=ExternalUrls(
             spotify="https://open.spotify.com/collection/tracks"
         ),
