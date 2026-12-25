@@ -10,7 +10,7 @@ COPY web/ ./
 ARG VITE_APP_CLOUDFLARE_SITE_KEY
 RUN bun run build
 
-FROM caddy:2.11.7-alpine
+FROM caddy:2.11.9-alpine
 
 COPY infra/caddy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv
