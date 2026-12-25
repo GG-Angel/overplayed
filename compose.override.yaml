@@ -3,8 +3,13 @@ services:
     build:
       context: .
       dockerfile: web/Dockerfile
+      target: web
       args:
-        VITE_APP_CLOUDFLARE_SITE_KEY: ${VITE_APP_CLOUDFLARE_SITE_KEY:-1x00000000000000000000AA}
+        NEXT_PUBLIC_CLOUDFLARE_SITE_KEY: ${NEXT_PUBLIC_CLOUDFLARE_SITE_KEY:-1x00000000000000000000AA}
+    ports: !override
+      - 127.0.0.1:5173:8080
+    environment:
+      - APP_FRONTEND_URL=http://127.0.0.1:5173
 
   api:
     build:
@@ -13,6 +18,8 @@ services:
     environment:
       - APP_DEBUG=true
       - APP_FRONTEND_URL=http://127.0.0.1:5173
+    ports:
+      - 127.0.0.1:8080:8080
 
   worker:
     build:
@@ -21,6 +28,17 @@ services:
     environment:
       - APP_DEBUG=true
       - APP_FRONTEND_URL=http://127.0.0.1:5173
+
+  migrate-auth:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      target: migrate-auth
+
+  migrate-api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
 
   grafana:
     environment:

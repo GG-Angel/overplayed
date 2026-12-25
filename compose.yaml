@@ -6,11 +6,18 @@ services:
     container_name: overplayed-web
     ports:
       - 127.0.0.1:8080:8080
-    volumes:
-      - caddy-data:/data
-      - caddy-config:/config
+    environment:
+      - APP_FRONTEND_URL=${APP_FRONTEND_URL}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - SPOTIFY_CLIENT_ID=${SPOTIFY_CLIENT_ID}
+      - SPOTIFY_CLIENT_SECRET=${SPOTIFY_CLIENT_SECRET}
+      - DATABASE_URL=${DATABASE_URL}
+      - API_URL=http://api:8080
     depends_on:
-      - api
+      api:
+        condition: service_started
+      migrate-auth:
+        condition: service_completed_successfully
     networks:
       - external
       - internal
@@ -21,8 +28,10 @@ services:
     env_file: .env
     restart: unless-stopped
     depends_on:
-      - redis
-      - postgres
+      redis:
+        condition: service_started
+      migrate-api:
+        condition: service_completed_successfully
     networks:
       - external
       - internal
@@ -35,10 +44,35 @@ services:
     env_file: .env
     restart: unless-stopped
     depends_on:
-      - redis
-      - postgres
+      migrate-api:
+        condition: service_completed_successfully
     networks:
       - external
+      - internal
+
+  migrate-auth:
+    image: ghcr.io/gg-angel/overplayed-migrate-auth:latest
+    platform: linux/amd64
+    restart: "no"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+
+  migrate-api:
+    image: ghcr.io/gg-angel/overplayed-api:latest
+    platform: linux/amd64
+    command: [".venv/bin/alembic", "upgrade", "head"]
+    restart: "no"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
       - internal
 
   grafana:
@@ -88,6 +122,10 @@ services:
     env_file: .env
     volumes:
       - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      start_period: 30s
     networks:
       - internal
 
@@ -101,5 +139,3 @@ volumes:
   postgres-data:
   grafana-data:
   prometheus-data:
-  caddy-data:
-  caddy-config:

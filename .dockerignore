@@ -3,7 +3,6 @@
 **/__pycache__
 **/*.pyc
 **/.pytest_cache
-**/.env
+**/.env*
 web/node_modules
-web/dist
 web/.next
