@@ -25,8 +25,7 @@ class AppConfig(BaseSettings):
     )
 
     debug: bool = False
-    """For local use: shows API docs and debug logs, disables rate limits, allows cookies
-    over HTTP."""
+    """For local use: shows API docs and debug logs, disables rate limits."""
 
     frontend_url: HttpUrl = Field(init=False)
 
@@ -41,8 +40,6 @@ class SpotifyConfig(BaseSettings):
     )
 
     client_id: str = Field(init=False)
-    client_secret: SecretStr = Field(init=False)
-    scope: str = "user-read-email user-library-read user-library-modify playlist-read-private playlist-modify-private playlist-modify-public"
 
     auth_client_id: str = Field(init=False)
     """Client ID of Spotify's developer dashboard, used to manage the app's users."""
@@ -53,7 +50,7 @@ class SpotifyConfig(BaseSettings):
     token_renewal_lead_time: PositiveInt = 60
     """Seconds before expiry to renew the dashboard access token."""
 
-    session_ttl: PositiveInt = 60 * 60 * 24 * 2
+    identity_ttl: PositiveInt = 60 * 10
     user_ttl: PositiveInt = 60 * 60 * 2
     playlists_ttl: PositiveInt = 90
     playlist_tracks_ttl: PositiveInt = 60 * 60
@@ -238,7 +235,7 @@ class Config(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     encryption_key: SecretBytes = Field(init=False, min_length=44, max_length=44)
-    """Fernet key for sessions in Redis and the Spotify refresh token in Postgres."""
+    """Fernet key for the Spotify refresh token in Postgres."""
 
     app: AppConfig = Field(default_factory=AppConfig)
     spotify: SpotifyConfig = Field(default_factory=SpotifyConfig)

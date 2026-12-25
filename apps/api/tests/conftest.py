@@ -5,7 +5,6 @@ os.environ.update(
     {
         "APP_FRONTEND_URL": "http://localhost:3000",
         "SPOTIFY_CLIENT_ID": "client-id",
-        "SPOTIFY_CLIENT_SECRET": "client-secret",
         "SPOTIFY_AUTH_CLIENT_ID": "auth-client-id",
         "SPOTIFY_REFRESH_TOKEN": "refresh-token",
         "POSTGRES_USER": "postgres",

@@ -3,9 +3,7 @@ from typing import Annotated
 
 from aiohttp import ClientSession
 from fastapi import Depends, Request
-from pydantic import SecretBytes
 from redis.asyncio import ConnectionPool
-from spotipy import SpotifyOAuth
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from src.core.config import (
@@ -27,7 +25,6 @@ class State:
         self,
         config: Config,
         session: ClientSession,
-        oauth: SpotifyOAuth,
         db_engine: AsyncEngine,
         db_sessionmaker: async_sessionmaker[AsyncSession],
         redis_pool: ConnectionPool,
@@ -37,7 +34,6 @@ class State:
     ):
         self.config = config
         self.session = session
-        self.oauth = oauth
         self.db_engine = db_engine
         self.db_sessionmaker = db_sessionmaker
         self.redis_pool = redis_pool
@@ -68,16 +64,8 @@ def get_previews_config(
     return state.config.previews
 
 
-def get_encryption_key(state: Annotated[State, Depends(get_state)]) -> SecretBytes:
-    return state.config.encryption_key
-
-
 def get_rate_limiter(state: Annotated[State, Depends(get_state)]) -> RateLimiter:
     return state.rate_limiter
-
-
-def get_oauth(state: Annotated[State, Depends(get_state)]) -> SpotifyOAuth:
-    return state.oauth
 
 
 def get_session(state: Annotated[State, Depends(get_state)]) -> ClientSession:

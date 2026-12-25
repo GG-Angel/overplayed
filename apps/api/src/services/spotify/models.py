@@ -7,20 +7,6 @@ TrackUriRegex = rf"^spotify:track:{SpotifyIdPattern}$"
 PlaylistIdRegex = rf"^({LIKED_SONGS_ID}|{SpotifyIdPattern})$"
 
 
-class TokenInfo(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str
-    expires_in: int
-    expires_at: int
-    scope: str
-
-
-class SessionInfo(TokenInfo):
-    user_id: str
-    email: EmailStr
-
-
 class ExternalUrls(BaseModel):
     spotify: HttpUrl
 

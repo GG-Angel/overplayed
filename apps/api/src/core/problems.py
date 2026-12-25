@@ -2,15 +2,10 @@ from fastapi_problem.error import (
     BadRequestProblem,
     ForbiddenProblem,
     NotFoundProblem,
-    ServerProblem,
     StatusProblem,
     UnauthorisedProblem,
 )
 from fastapi_problem.handler import StripExtrasPostHook, new_exception_handler
-
-
-class InvalidRedirectError(BadRequestProblem):
-    title = "Redirect path is not relative."
 
 
 class InvalidSwipesError(BadRequestProblem):
@@ -40,10 +35,6 @@ class AccessNotRequestedError(NotFoundProblem):
 class RateLimitedError(StatusProblem):
     status = 429
     title = "Rate limit exceeded."
-
-
-class LogoutFailedError(ServerProblem):
-    title = "Session could not be ended."
 
 
 eh = new_exception_handler(
