@@ -9,7 +9,7 @@ import PageLayout from "@/components/layout/PageLayout";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
 import { ProtectedRoute } from "@/features/session/auth/ProtectedRoute";
-import LandingPage from "../pages/LandingPage";
+import LandingPage from "../views/LandingPage";
 
 const NotFound = <Route path="*" element={<ErrorState message="Page not found" />} />;
 
@@ -26,12 +26,12 @@ const router = createBrowserRouter(
       hydrateFallbackElement={<LoadingState />}
     >
       <Route index Component={LandingPage} />
-      <Route path="access" lazy={lazyComponent(() => import("../pages/AccessPage"))} />
+      <Route path="access" lazy={lazyComponent(() => import("../views/AccessPage"))} />
       <Route path="statistics" Component={ProtectedRoute}>
-        <Route index lazy={lazyComponent(() => import("../pages/StatsPage"))} />
+        <Route index lazy={lazyComponent(() => import("../views/StatsPage"))} />
       </Route>
       <Route path="playlists" Component={ProtectedRoute}>
-        <Route index lazy={lazyComponent(() => import("../pages/PlaylistSelectionPage"))} />
+        <Route index lazy={lazyComponent(() => import("../views/PlaylistSelectionPage"))} />
         <Route path=":playlistId">
           <Route
             path="swipe"
@@ -39,15 +39,15 @@ const router = createBrowserRouter(
           >
             <Route
               index
-              lazy={lazyComponent(() => import("../pages/playlists/swipe/SwipeSongsPage"))}
+              lazy={lazyComponent(() => import("../views/playlists/swipe/SwipeSongsPage"))}
             />
             <Route
               path="review"
-              lazy={lazyComponent(() => import("../pages/playlists/swipe/ReviewSwipesPage"))}
+              lazy={lazyComponent(() => import("../views/playlists/swipe/ReviewSwipesPage"))}
             />
             <Route
               path="submit"
-              lazy={lazyComponent(() => import("../pages/playlists/swipe/SwipeSubmitPage"))}
+              lazy={lazyComponent(() => import("../views/playlists/swipe/SwipeSubmitPage"))}
             />
             {NotFound}
           </Route>
