@@ -42,6 +42,9 @@ jobs:
           - name: Check types
             run: uv run ty check
 
+          - name: Check the OpenAPI schema is up to date
+            run: uv run python -m src.openapi | diff ../../web/openapi.json -
+
           - name: Run tests
             run: uv run pytest
 
