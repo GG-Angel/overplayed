@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from enum import StrEnum
+from uuid import UUID
 
 from sqlalchemy import (
     DateTime,
@@ -61,13 +62,17 @@ class User(Base):
 
 class SwipeSession(Base):
     __tablename__ = "swipe_sessions"
+    __table_args__ = (
+        UniqueConstraint("submission_id", name="uq_swipe_sessions_submission_id"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    submission_id: Mapped[UUID] = mapped_column(nullable=False)
     user_id: Mapped[str] = mapped_column(
         String(255), ForeignKey(User.id, ondelete="CASCADE"), index=True, nullable=False
     )
     playlist_id: Mapped[str] = mapped_column(String(255), nullable=False)
-    snapshot_id: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    snapshot_id: Mapped[str] = mapped_column(String(255), nullable=False)
     total_tracks: Mapped[int] = mapped_column(nullable=False)
     tracks_swiped: Mapped[int] = mapped_column(nullable=False)
     tracks_cut: Mapped[int] = mapped_column(nullable=False)

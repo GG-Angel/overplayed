@@ -62,7 +62,7 @@ async def db_sessionmaker(
         await connection.execute(
             text(
                 "TRUNCATE access_requests, email_jobs, user_additions, "
-                "spotify_credentials CASCADE"
+                "spotify_credentials, users CASCADE"
             )
         )
     yield build_sessionmaker(engine)

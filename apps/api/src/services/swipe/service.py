@@ -52,6 +52,7 @@ class SwipeService:
         )
         await self.db.record_swipe_session(
             SwipeSession(
+                submission_id=form.submission_id,
                 user_id=self.spotify.user_id,
                 playlist_id=source.id,
                 snapshot_id=source.snapshot_id,

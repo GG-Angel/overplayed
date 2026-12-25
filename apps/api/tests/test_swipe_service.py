@@ -1,4 +1,5 @@
 from unittest.mock import AsyncMock
+from uuid import uuid4
 
 import pytest
 from fastapi import BackgroundTasks
@@ -47,11 +48,13 @@ async def test_retry_removes_tracks_after_the_playlist_shrank(spotify, db):
 
 async def test_records_swipes_that_fit_the_playlist(spotify, db):
     spotify.get_playlist.return_value = _build_playlist(total=200)
+    form = _build_form(num_cut=150, tracks_swiped=200)
 
-    await _submit(spotify, db, _build_form(num_cut=150, tracks_swiped=200))
+    await _submit(spotify, db, form)
 
     session = db.record_swipe_session.await_args.args[0]
     assert (session.tracks_swiped, session.tracks_cut) == (200, 150)
+    assert session.submission_id == form.submission_id
 
 
 async def test_does_not_record_more_swipes_than_the_playlist_has(spotify, db):
@@ -79,6 +82,7 @@ async def _submit(spotify, db, form: SwipesForm) -> None:
 
 def _build_form(*, num_cut: int, tracks_swiped: int) -> SwipesForm:
     return SwipesForm(
+        submission_id=uuid4(),
         options=SwipesFormOptions(backup_enabled=False, remove_from_likes=False),
         uris=[f"spotify:track:{i:022}" for i in range(num_cut)],
         tracks_swiped=tracks_swiped,
