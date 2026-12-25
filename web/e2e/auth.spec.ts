@@ -1,68 +1,13 @@
 import type { Page } from "@playwright/test";
-import type {
-  CurrentUserResponse,
-  PlaylistResponse,
-  TrackResponse,
-} from "../src/api/generated/model";
-import { storageKeys } from "../src/lib/storage";
-import { expect, expectClickToLogIn, test } from "./fixtures";
-
-const USER: CurrentUserResponse = {
-  id: "listener",
-  uri: "spotify:user:listener",
-  display_name: "Listener",
-  external_urls: { spotify: "https://open.spotify.com/user/listener" },
-  email: "listener@example.com",
-  images: [],
-};
-
-const TRACK: TrackResponse = {
-  id: "track",
-  uri: "spotify:track:track",
-  explicit: false,
-  album: {
-    id: "album",
-    uri: "spotify:album:album",
-    album_type: "single",
-    release_date: "2026-01-01",
-    artists: [],
-    total_tracks: 1,
-    name: "Album",
-    images: [],
-    external_urls: { spotify: "https://open.spotify.com/album/album" },
-  },
-  artists: [],
-  duration_ms: 1000,
-  name: "Track",
-  is_local: false,
-  external_urls: { spotify: "https://open.spotify.com/track/track" },
-  external_ids: { isrc: "" },
-};
-
-const PLAYLIST: PlaylistResponse = {
-  id: "playlist",
-  uri: "spotify:playlist:playlist",
-  collaborative: false,
-  description: null,
-  images: [],
-  name: "Playlist",
-  owner: USER,
-  public: false,
-  snapshot_id: "snapshot",
-  tracks: { total: 1 },
-  external_urls: { spotify: "https://open.spotify.com/playlist/playlist" },
-};
-
-const logInUntilSignOut = async (page: Page) => {
-  let isSignedIn = true;
-  await page.route("**/api/auth/sign-out", (route) => {
-    isSignedIn = false;
-    return route.fulfill({ json: { success: true } });
-  });
-  await page.route("**/api/users/me", (route) =>
-    isSignedIn ? route.fulfill({ json: USER }) : route.fulfill({ status: 401, json: {} })
-  );
-};
+import {
+  expect,
+  expectClickToLogIn,
+  installFakePlaylist,
+  logInUntilSignOut,
+  recordSignIns,
+  saveDislike,
+  test,
+} from "./fixtures";
 
 test("logging in sends the visitor to Spotify", async ({ page }) => {
   await page.goto("/");
@@ -71,10 +16,7 @@ test("logging in sends the visitor to Spotify", async ({ page }) => {
 });
 
 test("a protected page starts login once", async ({ page }) => {
-  const signIns: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().endsWith("/api/auth/sign-in/social")) signIns.push(request.url());
-  });
+  const signIns = recordSignIns(page);
   const spotifyVisit = page.waitForRequest("https://accounts.spotify.com/**");
 
   await page.goto("/playlists");
@@ -117,16 +59,46 @@ test("logging out shows the login button", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
 });
 
+test("logging out of a protected page goes to the home page", async ({ page }) => {
+  const signIns = recordSignIns(page);
+  await logInUntilSignOut(page);
+  await page.goto("/statistics");
+
+  await logOut(page);
+
+  await expect(page.getByRole("button", { name: "Request Access" })).toBeVisible();
+  await expect(page).toHaveURL("/");
+  expect(signIns).toEqual([]);
+});
+
+test("logging out does not start a login while the home page loads", async ({ page }) => {
+  const signIns = recordSignIns(page);
+  let releaseHome = () => {};
+  const homeReleased = new Promise<void>((resolve) => {
+    releaseHome = resolve;
+  });
+  await page.route(
+    (url) => url.pathname === "/",
+    async (route) => {
+      await homeReleased;
+      await route.fallback();
+    }
+  );
+  await logInUntilSignOut(page);
+  await page.goto("/statistics");
+
+  await logOut(page);
+  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
+  releaseHome();
+
+  await expect(page).toHaveURL("/");
+  expect(signIns).toEqual([]);
+});
+
 test("logging out with unsubmitted cuts goes to the home page", async ({ page }) => {
   await logInUntilSignOut(page);
-  await page.route("**/api/playlists/playlist", (route) => route.fulfill({ json: PLAYLIST }));
-  await page.route("**/api/playlists/playlist/tracks", (route) =>
-    route.fulfill({ body: JSON.stringify(TRACK) })
-  );
-  await page.addInitScript(([key, swipes]) => sessionStorage.setItem(key, swipes), [
-    storageKeys.swipes(PLAYLIST.id, PLAYLIST.snapshot_id),
-    JSON.stringify([{ item: TRACK, decision: "dislike" }]),
-  ] as const);
+  await installFakePlaylist(page);
+  await saveDislike(page);
   await page.goto("/playlists/playlist/swipe");
   await expect(page.getByText("You've reached the end!")).toBeVisible();
 

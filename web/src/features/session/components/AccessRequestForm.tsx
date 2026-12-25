@@ -1,6 +1,8 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { CircleQuestionMark, Send } from "lucide-react";
-import { type SubmitEventHandler, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import z from "zod";
 import type {
   RequestAccessMutationError,
@@ -40,44 +42,34 @@ const AccessRequestForm = ({
   onCheckStatus,
 }: AccessRequestFormProps) => {
   const { setHasRequestedAccess } = useAuthContext();
-  const [values, setValues] = useState(initialValues);
-  const [errors, setErrors] = useState<Partial<AccessRequestFormValues>>({});
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(formSchema),
+    defaultValues: initialValues,
+    mode: "onTouched",
+  });
+  const email = useWatch({ control, name: "email" });
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileRef = useRef<TurnstileHandle>(null);
 
   const clearTurnstileToken = () => setTurnstileToken("");
 
-  const validateForm = (): AccessRequestFormValues | null => {
-    const result = formSchema.safeParse(values);
+  const checkStatus = handleSubmit((values) => onCheckStatus(values.email));
 
-    if (!result.success) {
-      const messages = result.error.issues.map((issue) => [issue.path[0], issue.message]);
-      setErrors(Object.fromEntries(messages));
-      return null;
-    }
-
-    setErrors({});
-    return result.data;
-  };
-
-  const handleCheckStatus = () => {
-    const validValues = validateForm();
-    if (validValues) onCheckStatus(validValues.email);
-  };
-
-  const handleSubmit: SubmitEventHandler<HTMLFormElement> = (e) => {
-    e.preventDefault();
-
-    const validValues = validateForm();
-    if (!validValues || !turnstileToken) return;
+  const sendRequest = handleSubmit((values) => {
+    if (!turnstileToken) return;
 
     requestAccess.mutate(
-      { data: { ...validValues, "cf-turnstile-response": turnstileToken } },
+      { data: { ...values, "cf-turnstile-response": turnstileToken } },
       {
         onSuccess: () => {
-          saveToStorage(localStorage, storageKeys.accessForm, validValues);
+          saveToStorage(localStorage, storageKeys.accessForm, values);
           setHasRequestedAccess(true);
-          onRequested(validValues.email);
+          onRequested(values.email);
         },
         onSettled: () => {
           clearTurnstileToken();
@@ -85,20 +77,18 @@ const AccessRequestForm = ({
         },
       }
     );
-  };
+  });
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+    <form className="flex flex-col gap-4" onSubmit={sendRequest}>
       <div className="flex flex-col flex-1 gap-1.5">
         <Input
           type="email"
           label="Spotify account email"
           placeholder="user@example.com"
-          value={values.email}
-          error={errors.email}
+          error={errors.email?.message}
           disabled={requestAccess.isPending}
-          onChange={(e) => setValues({ email: e.target.value })}
-          onBlur={validateForm}
+          {...register("email")}
         />
         <span className="text-sm text-muted">
           You can find your email{" "}
@@ -115,8 +105,8 @@ const AccessRequestForm = ({
           variant="secondary"
           size="lg"
           type="button"
-          disabled={requestAccess.isPending || !values.email}
-          onClick={handleCheckStatus}
+          disabled={requestAccess.isPending || !email}
+          onClick={checkStatus}
         >
           Check Status
         </Button>
@@ -125,7 +115,7 @@ const AccessRequestForm = ({
           className="sm:flex-1"
           type="submit"
           size="lg"
-          disabled={requestAccess.isPending || !turnstileToken || !values.email}
+          disabled={requestAccess.isPending || !turnstileToken || !email}
         >
           Send Request
         </Button>

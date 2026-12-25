@@ -1,6 +1,6 @@
 import { ChartLine, ExternalLink, LogOut, User } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import Button from "@/components/ui/buttons/Button";
 import Dropdown from "@/components/ui/dropdown/Dropdown";
 import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
@@ -8,6 +8,7 @@ import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
 import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
 import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
 import { Spinner } from "@/components/ui/Spinner";
+import { useUnsavedCuts } from "@/features/swipe/provider/UnsavedCutsContext";
 import { openExternalUrl } from "@/lib/utils";
 import useAuth from "../auth/useAuth";
 import Avatar from "./Avatar";
@@ -16,12 +17,13 @@ import DropdownAccessStatusItem from "./DropdownAccessStatusItem";
 const UserMenu = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { user, isLoading, login, logout, isLoggingOut } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const { leave } = useUnsavedCuts();
 
   const handleLogout = useCallback(() => {
-    navigate("/", { state: { isLoggingOut: true } });
+    router.push("/");
     logout();
-  }, [logout, navigate]);
+  }, [logout, router]);
 
   if (isLoading) {
     return (
@@ -61,7 +63,7 @@ const UserMenu = () => {
           Profile
           <ExternalLink className="size-4 ml-auto opacity-50" />
         </DropdownMenuButton>
-        <DropdownMenuButton onClick={() => navigate("/statistics")}>
+        <DropdownMenuButton onClick={() => leave(() => router.push("/statistics"))}>
           <ChartLine className="size-4.5" />
           Statistics
         </DropdownMenuButton>

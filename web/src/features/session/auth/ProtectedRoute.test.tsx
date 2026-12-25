@@ -11,7 +11,7 @@ const mockUnauthorized = (login: () => Promise<void>) =>
 
 const renderTree = () => (
   <StrictMode>
-    <ProtectedRoute />
+    <ProtectedRoute>Playlists</ProtectedRoute>
   </StrictMode>
 );
 

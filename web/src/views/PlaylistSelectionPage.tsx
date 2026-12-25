@@ -1,3 +1,5 @@
+"use client";
+
 import {
   ArrowDown,
   ArrowUp,
@@ -8,8 +10,8 @@ import {
   Rows,
   Search,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { type ComponentType, useCallback, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import type { PlaylistResponse } from "@/api/generated/model";
 import { useListPlaylists } from "@/api/generated/playlists";
 import Page from "@/components/layout/Page";
@@ -95,7 +97,7 @@ const PlaylistSelectionPage = () => {
   const [layout, setLayout] = useState<PlaylistLayout>("card");
   const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
   const { data: playlists, isLoading } = useListPlaylists();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const SortIcon = sortOrder === "ascending" ? ArrowUp : ArrowDown;
 
@@ -193,7 +195,7 @@ const PlaylistSelectionPage = () => {
         isLoading={isLoading}
         playlists={sortedPlaylists}
         layout={layout}
-        onSelect={(playlistId) => navigate(`${playlistId}/swipe`)}
+        onSelect={(playlistId) => router.push(`/playlists/${playlistId}/swipe`)}
       />
     </Page>
   );

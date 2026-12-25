@@ -1,12 +1,13 @@
+"use client";
+
 import { motion } from "framer-motion";
 import { Key, Scissors, Undo } from "lucide-react";
-import { useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import type { TrackResponse } from "@/api/generated/model";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useListPlaylists } from "@/api/generated/playlists";
 import { useGetGlobalSwipeStats } from "@/api/generated/stats";
 import { useGetCurrentUser, useGetSwipeLeaderboard } from "@/api/generated/users";
-import carouselTracks from "@/assets/carousel-tracks.json";
 import Page from "@/components/layout/Page";
 import Button from "@/components/ui/buttons/Button";
 import Card from "@/components/ui/cards/Card";
@@ -19,12 +20,14 @@ import SpotifyIcon from "@/components/ui/SpotifyIcon";
 import { useAuthContext } from "@/features/session/auth/AuthContext";
 import useAuth from "@/features/session/auth/useAuth";
 import SwipeButtons from "@/features/swipe/components/SwipeButtons";
-import SwipeCardStack from "@/features/swipe/components/SwipeCardStack";
-import useAutoSwipe from "@/features/swipe/hooks/useAutoSwipe";
 import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
-import { cn, fallbackImageUrl, formatCount, formatPercentage, shuffleArray } from "@/lib/utils";
+import { cn, fallbackImageUrl, formatCount, formatPercentage } from "@/lib/utils";
 
-const CAROUSEL_TRACKS: TrackResponse[] = carouselTracks;
+const ExampleCards = dynamic(() => import("@/features/swipe/components/ExampleCards"), {
+  ssr: false,
+  loading: () => <div className="h-78 sm:h-86 lg:h-98" />,
+});
+
 const LEADERBOARD_ROWS = 5;
 const LEADERBOARD_SKELETON_KEYS = Array.from(
   { length: LEADERBOARD_ROWS },
@@ -46,7 +49,7 @@ const STEPS = [
 ];
 
 const CallToAction = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { user, isLoading, login } = useAuth();
   const { hasRequestedAccess } = useAuthContext();
 
@@ -61,7 +64,7 @@ const CallToAction = () => {
             className="self-center"
             size="lg"
             icon={SpotifyIcon}
-            onClick={() => navigate("/playlists")}
+            onClick={() => router.push("/playlists")}
           >
             View your playlists
           </Button>
@@ -76,7 +79,7 @@ const CallToAction = () => {
               )}
               size="lg"
               variant={hasRequestedAccess ? "secondary" : "primary"}
-              onClick={() => navigate("/access")}
+              onClick={() => router.push("/access")}
             >
               Request Access
               <motion.div
@@ -176,7 +179,6 @@ const Leaderboard = () => {
 };
 
 const LandingPage = () => {
-  const carousel = useAutoSwipe(useMemo(() => shuffleArray(CAROUSEL_TRACKS), []));
   const { data: metrics } = useGetGlobalSwipeStats();
   const { isSuccess: isLoggedIn } = useGetCurrentUser();
   const { data: playlists } = useListPlaylists({ query: { enabled: isLoggedIn } });
@@ -214,11 +216,7 @@ const LandingPage = () => {
         radius="lg"
         padding="lg"
       >
-        <SwipeCardStack
-          topCardRef={carousel.currentCardRef}
-          tracks={carousel.displayedTracks}
-          onSwipeEnd={carousel.moveToNextTrack}
-        />
+        <ExampleCards />
         <SwipeButtons />
       </Card>
 
@@ -269,7 +267,7 @@ const LandingPage = () => {
           <Divider />
           <p className="text-muted text-center wrap-break-word">
             Your playlist{" "}
-            <Link to={`/playlists/${largestPlaylist.id}/swipe`} className="text-accent underline">
+            <Link href={`/playlists/${largestPlaylist.id}/swipe`} className="text-accent underline">
               {largestPlaylist.name}
             </Link>{" "}
             has {formatCount(largestPlaylist.tracks.total)} tracks. You could cut about{" "}

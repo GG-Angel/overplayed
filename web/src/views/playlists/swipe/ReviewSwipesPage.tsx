@@ -1,6 +1,8 @@
+"use client";
+
 import { Home, Play, Trash2, Undo2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import Page from "@/components/layout/Page";
 import TrackCard from "@/components/playlist/TrackCard";
 import MessageState from "@/components/states/MessageState";
@@ -15,7 +17,7 @@ import { cn, formatCount, pluralize } from "@/lib/utils";
 
 const ReviewSwipesPage = () => {
   const { playlist, session, options, setOptions } = useSwipeContext();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const toggleBackup = useCallback(
     () => setOptions((prev) => ({ ...prev, backup_enabled: !prev.backup_enabled })),
@@ -27,9 +29,9 @@ const ReviewSwipesPage = () => {
     [setOptions]
   );
 
-  const navigateHome = () => navigate("/", { replace: true });
-  const navigateToSwipe = () => navigate("..");
-  const navigateToSubmit = () => navigate("../submit");
+  const navigateHome = () => router.replace("/");
+  const navigateToSwipe = () => router.push(`/playlists/${playlist.id}/swipe`);
+  const navigateToSubmit = () => router.push(`/playlists/${playlist.id}/swipe/submit`);
 
   useConfetti({ enabled: session.swipes.length > 0 && session.dislikes.length === 0 });
 

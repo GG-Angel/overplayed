@@ -1,19 +1,23 @@
+"use client";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Home, Play, RotateCcw } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { getListPlaylistsQueryKey, useSubmitSwipes } from "@/api/generated/playlists";
 import MessageState from "@/components/states/MessageState";
 import { Spinner } from "@/components/ui/Spinner";
 import { useSwipeContext } from "@/features/swipe/provider/SwipeContext";
+import { useUnsavedCuts } from "@/features/swipe/provider/UnsavedCutsContext";
 import useConfetti from "@/hooks/useConfetti";
 import { KAOMOJIS } from "@/lib/constants";
 import { removeFromStorage, storageKeys } from "@/lib/storage";
 import { formatPercentage, openExternalUrl } from "@/lib/utils";
 
 const SwipeSubmitPage = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const queryClient = useQueryClient();
+  const { leave } = useUnsavedCuts();
   const { playlist, session, options, setHasSubmitted } = useSwipeContext();
   const [submission] = useState(() => ({
     playlistId: playlist.id,
@@ -49,8 +53,8 @@ const SwipeSubmitPage = () => {
     removeFromStorage(sessionStorage, storageKeys.swipes(playlist.id, playlist.snapshot_id));
   }, [isSuccess, playlist.id, playlist.snapshot_id, setHasSubmitted]);
 
-  const navigateHome = () => navigate("/", { replace: true });
-  const navigateToSwipePage = () => navigate("..");
+  const navigateHome = () => leave(() => router.replace("/"));
+  const navigateToSwipePage = () => router.push(`/playlists/${playlist.id}/swipe`);
 
   if (isSuccess) {
     const backupPlaylist = data.backup_playlist;

@@ -1,6 +1,8 @@
+"use client";
+
 import { Check, Shuffle, Undo } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useTrackPreview } from "@/api/queries";
 import Page from "@/components/layout/Page";
 import PillButton from "@/components/ui/buttons/PillButton";
@@ -28,7 +30,7 @@ const SwipeSongsPage = () => {
   const currentSwipeCardRef = useRef<SwipeCardController | null>(null);
   const [shuffleCount, setShuffleCount] = useState(0);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const currentTrack = tracks.at(currentIndex);
   const currentPreview = useTrackPreview(currentTrack?.external_ids.isrc);
@@ -110,7 +112,7 @@ const SwipeSongsPage = () => {
             onUndo={session.undoSwipe}
             onDislike={() => triggerSwipe("left")}
             onLike={() => triggerSwipe("right")}
-            onFinish={() => navigate("review")}
+            onFinish={() => router.push(`/playlists/${playlist.id}/swipe/review`)}
             canUndo={canUndoOrFinish}
             canFinish={canUndoOrFinish}
             canSwipe={canSwipe}

@@ -105,6 +105,17 @@ test("an invalid email is not sent", async ({ page, queueApi }) => {
   expect(queueApi.receivedRequests).toEqual([]);
 });
 
+test("an email error clears once the address is valid", async ({ page }) => {
+  await page.goto("/access");
+  await emailInput(page).fill("listener@example");
+  await emailInput(page).press("Tab");
+  await expect(page.getByText("Enter a valid email")).toBeVisible();
+
+  await emailInput(page).fill(EMAIL);
+
+  await expect(page.getByText("Enter a valid email")).toBeHidden();
+});
+
 test("a failed request can be sent again with a new Turnstile token", async ({
   page,
   queueApi,
