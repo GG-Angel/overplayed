@@ -12,7 +12,6 @@ import Button from "@/components/ui/buttons/Button";
 import ExternalLink from "@/components/ui/ExternalLink";
 import Input from "@/components/ui/Input";
 import { saveToStorage, storageKeys } from "@/lib/storage";
-import { useAuthContext } from "../auth/AuthContext";
 import Turnstile, { type TurnstileHandle } from "../auth/Turnstile";
 
 const formSchema = z.object({
@@ -41,7 +40,6 @@ const AccessRequestForm = ({
   onRequested,
   onCheckStatus,
 }: AccessRequestFormProps) => {
-  const { setHasRequestedAccess } = useAuthContext();
   const {
     register,
     handleSubmit,
@@ -68,7 +66,7 @@ const AccessRequestForm = ({
       {
         onSuccess: () => {
           saveToStorage(localStorage, storageKeys.accessForm, values);
-          setHasRequestedAccess(true);
+          saveToStorage(localStorage, storageKeys.hasRequestedAccess, true);
           onRequested(values.email);
         },
         onSettled: () => {
