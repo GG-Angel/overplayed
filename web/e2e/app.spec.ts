@@ -1,5 +1,5 @@
 import { storageKeys } from "../src/lib/storage";
-import { expect, recordSignIns, test } from "./fixtures";
+import { expect, installFakePlaylist, logInUntilSignOut, recordSignIns, test } from "./fixtures";
 
 const SITE_URL = "https://overplayed.gaelangel.com/";
 const DESCRIPTION =
@@ -7,6 +7,15 @@ const DESCRIPTION =
 const PREBUILT_PAGES = [
   { path: "/", heading: "Your playlist is bloated." },
   { path: "/access", heading: "Request Access" },
+];
+const PAGE_TITLES = [
+  { path: "/", title: "Overplayed" },
+  { path: "/access", title: "Request Access · Overplayed" },
+  { path: "/statistics", title: "Statistics · Overplayed" },
+  { path: "/playlists", title: "Playlists · Overplayed" },
+  { path: "/playlists/playlist/swipe", title: "Swipe · Overplayed" },
+  { path: "/playlists/playlist/swipe/review", title: "Swipe · Overplayed" },
+  { path: "/playlists/playlist/swipe/submit", title: "Swipe · Overplayed" },
 ];
 
 test("a deep link opens its page", async ({ page }) => {
@@ -86,4 +95,34 @@ test("the page carries its metadata", async ({ page }) => {
   for (const [selector, content] of metaTags) {
     await expect(page.locator(selector)).toHaveAttribute("content", content);
   }
+});
+
+for (const { path, title } of PAGE_TITLES) {
+  test(`${path} has its title`, async ({ page }) => {
+    await logInUntilSignOut(page);
+    await installFakePlaylist(page);
+
+    await page.goto(path);
+
+    await expect(page).toHaveTitle(title);
+  });
+}
+
+test("the access page has its own canonical URL", async ({ page }) => {
+  const url = `${SITE_URL}access`;
+
+  await page.goto("/access");
+
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", url);
+});
+
+test("a protected page has no canonical URL", async ({ page }) => {
+  await logInUntilSignOut(page);
+
+  await page.goto("/statistics");
+
+  await expect(page).toHaveTitle("Statistics · Overplayed");
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+  await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
 });
