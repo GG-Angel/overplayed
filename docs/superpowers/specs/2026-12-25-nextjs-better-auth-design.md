@@ -74,7 +74,7 @@ Each side migrates its own tables, in a Compose service that runs once and exits
 
 Both wait for Postgres to be healthy, which needs a new health check on the `postgres` service. If a migration fails, the services that depend on it do not start.
 
-`migrate-api` uses the API image. `migrate-auth` needs Prisma's CLI and the migration files, which the production `web` image leaves out, so it is a second target in the web Dockerfile, published as its own image. The CLI is installed in that image, not downloaded at startup.
+`migrate-api` uses the API image and `migrate-auth` uses the web image, each with a different command. The web image includes Prisma's CLI and the migration files in `/migrate`. The CLI is installed in the image, not downloaded at startup.
 
 Better Auth's `auth migrate` does not support Prisma. Its CLI is used during development instead: `auth generate` writes the Better Auth models to `schema.prisma`, then `prisma migrate dev` creates the migration. Both files are committed. Repeat this when a Better Auth upgrade or config change alters its tables.
 
@@ -157,12 +157,12 @@ Automated tests never call Spotify. Before release, check these by hand with a r
 
 ## Release
 
-The repo currently has no CI or deploy workflow, so these steps are manual. Rebuilding the pipeline is out of scope.
+Release Please publishes the images. Deployment is manual.
 
 1. Record the digests of the running `web` and `api` images. Compose uses `:latest`, so nothing else identifies them for a rollback.
 2. Add `<APP_FRONTEND_URL>/api/auth/callback/spotify` to the Spotify app, plus the `127.0.0.1:5173` version for development. Keep the old callback for now.
 3. Set `BETTER_AUTH_SECRET`. If the Postgres password is not URL-safe, change it in Postgres and in `.env`.
-4. Build and publish the `web`, `migrate-auth` and `api` images, passing `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY` to `web`.
+4. Set the repository variable `CLOUDFLARE_TURNSTILE_SITE_KEY`, then merge the release PR to publish the `web` and `api` images.
 5. Deploy with Compose. The migrations run before the services that need them.
 6. Once stable, remove the old callback from Spotify.
 
