@@ -146,7 +146,6 @@ Local development applies the auth migrations with `prisma migrate dev`. It stay
 
 - **Auth:** a callback with a missing or wrong `state` creates no session. Stored tokens are encrypted. The disabled paths return 404.
 - **Proxy:** a successful refresh, a failed refresh on public and user endpoints, header handling, redirects, and streaming that delivers the first line before the response ends.
-- **Migrations:** `migrate-auth` works on an empty database, and running it again changes nothing.
 - **API:** identity lookup and caching, a 401 and a 403 from `/me`, and requests without a token.
 - **Browser:** the existing Playwright tests run against the Next.js production build, with login updated.
 
