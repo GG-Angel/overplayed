@@ -78,7 +78,7 @@ class SwipeSession(Base):
     tracks_cut: Mapped[int] = mapped_column(nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=datetime.now(UTC),
+        default=lambda: datetime.now(UTC),
         server_default=func.now(),
         nullable=False,
     )

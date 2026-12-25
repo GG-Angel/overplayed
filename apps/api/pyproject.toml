@@ -29,6 +29,7 @@ dev = [
     "fakeredis>=2.36.2",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
+    "pytest-cov>=7.1.0",
     "pytest-mock>=3.15.1",
     "ruff>=0.16.0",
     "testcontainers[postgres,redis]>=4.16.0",
@@ -37,6 +38,16 @@ dev = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+addopts = "--cov"
+
+[tool.coverage.run]
+source = ["src"]
+branch = true
+concurrency = ["greenlet", "thread"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
 
 [tool.pyright]
 venvPath = "../../"

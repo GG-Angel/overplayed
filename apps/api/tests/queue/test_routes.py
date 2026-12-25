@@ -25,6 +25,7 @@ LATER = NOW + timedelta(hours=1)
 class FakeQueueService:
     def __init__(self):
         self.user_status = None
+        self.verification_error = None
 
     async def get_user_status(self, email):
         return self.user_status
@@ -33,6 +34,8 @@ class FakeQueueService:
         pass
 
     async def verify_access(self, token):
+        if self.verification_error:
+            raise self.verification_error
         return EMAIL
 
 
@@ -112,3 +115,15 @@ def test_verifying_too_often_redirects_to_the_access_page(client):
     assert locations == ["http://web/access?email=a%40x.com"] * 5 + [
         "http://web/access?error=rate_limited"
     ]
+
+
+def test_unexpected_verification_errors_redirect_to_the_access_page(
+    client, queue_service
+):
+    queue_service.verification_error = ConnectionError("Postgres is down")
+
+    response = client.get("/api/queue/verifications/token")
+
+    assert response.headers["location"] == (
+        "http://web/access?error=verification_failed"
+    )

@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, call
 from uuid import uuid4
 
 import pytest
@@ -6,7 +6,7 @@ from fastapi import BackgroundTasks
 
 from src.core.problems import InvalidSwipesError
 from src.database.service import DatabaseService
-from src.services.spotify.models import CurrentUser, Playlist
+from src.services.spotify.models import LIKED_SONGS_ID, CurrentUser, Playlist
 from src.services.spotify.service import SpotifyService
 from src.services.swipe.models import SwipesForm, SwipesFormOptions
 from src.services.swipe.service import SwipeService
@@ -67,33 +67,95 @@ async def test_does_not_record_more_swipes_than_the_playlist_has(spotify, db):
 
 async def test_rejects_more_cuts_than_swipes(spotify, db):
     spotify.get_playlist.return_value = _build_playlist(total=100)
+    form = _build_form(num_cut=2, tracks_swiped=1)
 
     with pytest.raises(InvalidSwipesError):
-        await _submit(spotify, db, _build_form(num_cut=2, tracks_swiped=1))
+        await _submit(spotify, db, form)
 
     spotify.remove_playlist_tracks.assert_not_awaited()
 
 
-async def _submit(spotify, db, form: SwipesForm) -> None:
+async def test_tracks_are_copied_to_a_backup_playlist(spotify, db):
+    spotify.get_playlist.return_value = _build_playlist(total=100)
+    backup = _build_playlist(total=0, playlist_id="backup")
+    spotify.create_playlist.return_value = backup
+    form = _build_form(num_cut=2, tracks_swiped=2, backup_enabled=True)
+
+    assert await _submit(spotify, db, form) == backup
+
+    [name, _description] = spotify.create_playlist.await_args.args
+    assert name == "Overplayed / Playlist"
+    spotify.add_playlist_tracks.assert_awaited_once_with("backup", form.uris)
+    spotify.remove_playlist_tracks.assert_awaited_once_with(PLAYLIST_ID, form.uris)
+
+
+async def test_tracks_are_kept_when_the_backup_fails(spotify, db):
+    spotify.get_playlist.return_value = _build_playlist(total=100)
+    spotify.add_playlist_tracks.side_effect = ConnectionError
+    form = _build_form(num_cut=1, tracks_swiped=1, backup_enabled=True)
+
+    with pytest.raises(ConnectionError):
+        await _submit(spotify, db, form)
+
+    spotify.remove_playlist_tracks.assert_not_awaited()
+
+
+async def test_tracks_can_also_be_removed_from_liked_songs(spotify, db):
+    spotify.get_playlist.return_value = _build_playlist(total=100)
+    form = _build_form(num_cut=1, tracks_swiped=1, remove_from_likes=True)
+
+    await _submit(spotify, db, form)
+
+    assert spotify.remove_playlist_tracks.await_args_list == [
+        call(PLAYLIST_ID, form.uris),
+        call(LIKED_SONGS_ID, form.uris),
+    ]
+
+
+async def test_swiping_liked_songs_removes_tracks_once(spotify, db):
+    spotify.get_playlist.return_value = _build_playlist(
+        total=100, playlist_id=LIKED_SONGS_ID
+    )
+    form = _build_form(num_cut=1, tracks_swiped=1, remove_from_likes=True)
+
+    await _submit(spotify, db, form, playlist_id=LIKED_SONGS_ID)
+
+    spotify.remove_playlist_tracks.assert_awaited_once_with(LIKED_SONGS_ID, form.uris)
+
+
+async def _submit(
+    spotify, db, form: SwipesForm, *, playlist_id: str = PLAYLIST_ID
+) -> Playlist | None:
     background_tasks = BackgroundTasks()
-    await SwipeService(spotify, db).apply_swipes(PLAYLIST_ID, form, background_tasks)
+    backup = await SwipeService(spotify, db).apply_swipes(
+        playlist_id, form, background_tasks
+    )
     await background_tasks()
+    return backup
 
 
-def _build_form(*, num_cut: int, tracks_swiped: int) -> SwipesForm:
+def _build_form(
+    *,
+    num_cut: int,
+    tracks_swiped: int,
+    backup_enabled: bool = False,
+    remove_from_likes: bool = False,
+) -> SwipesForm:
     return SwipesForm(
         submission_id=uuid4(),
-        options=SwipesFormOptions(backup_enabled=False, remove_from_likes=False),
+        options=SwipesFormOptions(
+            backup_enabled=backup_enabled, remove_from_likes=remove_from_likes
+        ),
         uris=[f"spotify:track:{i:022}" for i in range(num_cut)],
         tracks_swiped=tracks_swiped,
     )
 
 
-def _build_playlist(*, total: int) -> Playlist:
+def _build_playlist(*, total: int, playlist_id: str = PLAYLIST_ID) -> Playlist:
     return Playlist.model_validate(
         {
-            "id": PLAYLIST_ID,
-            "uri": f"spotify:playlist:{PLAYLIST_ID}",
+            "id": playlist_id,
+            "uri": f"spotify:playlist:{playlist_id}",
             "collaborative": False,
             "description": None,
             "images": None,
