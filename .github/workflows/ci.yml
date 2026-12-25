@@ -74,10 +74,13 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Generate API and database clients
-        run: bun run generate
+      - name: Generate the database client
+        run: bunx prisma generate
 
       - parallel:
+
+          - name: Check the generated API client is up to date
+            run: bunx orval --outdated
 
           - name: Lint and check formatting
             run: bun run check

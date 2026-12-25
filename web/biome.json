@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!public", "!openapi.json"]
+    "includes": ["**", "!public", "!openapi.json", "!src/api/generated"]
   },
   "formatter": {
     "enabled": true,
