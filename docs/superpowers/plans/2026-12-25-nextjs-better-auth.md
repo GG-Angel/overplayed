@@ -45,7 +45,7 @@ web/
     api/[...path]/route.ts
   src/spa/                 App.tsx, AppProvider.tsx, Router.tsx (from src/app), ClientApp.tsx
   src/views/               from src/pages, which Next.js would treat as routes
-  src/server/              database-url.ts, auth.ts, spotify-token.ts, proxy.ts (server-only code)
+  src/server/              auth.ts, spotify-token.ts, proxy.ts (server-only code)
   src/server/generated/    Prisma client, git-ignored
 ```
 
@@ -116,16 +116,16 @@ web/
 ### Task 4: Better Auth with Prisma
 
 **Files:**
-- Create: `web/prisma/schema.prisma`, `web/prisma/migrations/`, `web/prisma.config.ts`, `web/src/server/{database-url,auth}.ts`, `web/src/app/api/auth/[...all]/route.ts`
+- Create: `web/prisma/schema.prisma`, `web/prisma/migrations/`, `web/prisma.config.ts`, `web/src/server/auth.ts`, `web/src/app/api/auth/[...all]/route.ts`
 - Modify: `web/package.json`, `web/bun.lock`, `web/.gitignore`, `web/.env.example`, `web/vitest.config.ts`
-- Test: `web/src/server/{database-url,auth}.test.ts`, `web/src/server/test/` for the Postgres global setup
+- Test: `web/src/server/auth.test.ts`, `web/src/server/test/` for the Postgres global setup
 
 **Interfaces:**
-- Produces: `buildDatabaseUrl(): string` from `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, ending in `?schema=auth`, with credentials percent-encoded. Used by both `prisma.config.ts` and the app.
+- Consumes: `DATABASE_URL`, shared with the Python API, with credentials percent-encoded and no query string. `prisma.config.ts` adds `?schema=auth`; the app passes `schema: "auth"` to `PrismaPg`.
 - Produces: `auth`, the Better Auth instance, and `LOGIN_ERROR_PATH = "/access?error=no_access"` exported from `src/lib/constants.ts` for browser and server use.
 - Produces: a Vitest `server` project (Node environment, `src/server/**/*.test.ts`) next to the jsdom one; both run with `bun run test`. Its global setup starts `postgres:18.4-alpine3.24` with Testcontainers and runs `prisma migrate deploy`.
 
-- [ ] **Step 1:** Write `database-url.test.ts`: with password `p/w+@%:`, parsing the result with `new URL` and decoding gives the password back, `searchParams.get("schema")` is `auth`, and Prisma connects to the test database after its role's password is changed to that value.
+- [ ] **Step 1:** Start the test database with the password `p/w+@%:`, so migrations and the app both connect with an encoded password.
 - [ ] **Step 2:** Write `auth.test.ts`. Requests go to `auth.handler(new Request(...))`. `fetch` is stubbed so `https://accounts.spotify.com/api/token` and `https://api.spotify.com/v1/me` return fake data and anything else throws.
   - `a login creates a session that lasts one day`: sign-in with `{ provider: "spotify", callbackURL: "/", errorCallbackURL: LOGIN_ERROR_PATH }`, then the callback with its `state` and cookies, redirects to `/`; the session's `expiresAt` is 24 hours away within a minute.
   - `activity does not extend a session`: move the session's `createdAt`, `updatedAt` and `expiresAt` back 12 hours, call `getSession`, and `expiresAt` is unchanged.
@@ -202,7 +202,7 @@ web/
 - Produces: Dockerfile targets `migrate-auth` and `web` (last, the default); image `ghcr.io/gg-angel/overplayed-migrate-auth:latest`.
 
 - [ ] **Step 1:** Rewrite `web/Dockerfile` with a Node.js 24 Alpine runtime. The `web` target listens on `0.0.0.0:8080` as a non-root user. The `migrate-auth` target contains only what `prisma migrate deploy` needs and must work with no internet access: Prisma's schema engine and OpenSSL are in the image.
-- [ ] **Step 2:** Update `compose.yaml`: a Postgres health check using `pg_isready -h 127.0.0.1` with the configured user and database; one-shot `migrate-auth` and `migrate-api` (`alembic upgrade head`, API image), each `restart: "no"`, waiting for Postgres to be healthy, on the `internal` network; `web` waits for `migrate-auth` to complete; `api` and `worker` wait for `migrate-api` to complete; `worker` no longer depends on Redis. `web` gets only `APP_FRONTEND_URL`, `BETTER_AUTH_SECRET`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, the five `POSTGRES_*` variables and `API_URL=http://api:8080`; `migrate-auth` gets only the `POSTGRES_*` ones. Neither uses `env_file`. Remove the Caddy volumes.
+- [ ] **Step 2:** Update `compose.yaml`: a Postgres health check using `pg_isready -h 127.0.0.1` with the configured user and database; one-shot `migrate-auth` and `migrate-api` (`alembic upgrade head`, API image), each `restart: "no"`, waiting for Postgres to be healthy, on the `internal` network; `web` waits for `migrate-auth` to complete; `api` and `worker` wait for `migrate-api` to complete; `worker` no longer depends on Redis. `web` gets only `APP_FRONTEND_URL`, `BETTER_AUTH_SECRET`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `DATABASE_URL` and `API_URL=http://api:8080`; `migrate-auth` gets only `DATABASE_URL`. Neither uses `env_file`. Remove the Caddy volumes.
 - [ ] **Step 3:** Update `compose.override.yaml`: build targets for `web`, `migrate-auth` and `migrate-api`; the renamed site key argument; `web` published on `127.0.0.1:5173` instead of 8080, and `api` on `127.0.0.1:8080`, so `next dev` can replace the `web` container.
 - [ ] **Step 4:** Add an empty `BETTER_AUTH_SECRET=` to `.env.example`, with `# Generate with: openssl rand -base64 32` on the line above it: Compose reads a comment after an empty value as the value. Remove the completed CSRF item from `TODO.md`. Document in `web/README.md` how to run the app locally and how to change the auth tables (`auth generate`, then `prisma migrate dev`). Remove leftover Caddy and Vite references.
 - [ ] **Step 5:** Test the real stack under its own project name with throwaway volumes, made-up credentials (including a Postgres password with `/`, `+` and `@`) in an env file in the scratchpad, and free ports. Do not touch the user's containers, volumes or `.env`. Confirm:

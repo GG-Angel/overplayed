@@ -21,13 +21,7 @@ async def listen_for_notifications(
     def report_connection_lost(_: object) -> None:
         connection_lost.set()
 
-    connection = await asyncpg.connect(
-        host=config.host,
-        port=config.port,
-        user=config.user,
-        password=config.password.get_secret_value(),
-        database=config.db,
-    )
+    connection = await asyncpg.connect(str(config.url))
     connection.add_termination_listener(report_connection_lost)
     try:
         for channel, on_notification in listeners.items():

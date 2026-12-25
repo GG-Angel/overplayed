@@ -156,30 +156,19 @@ class WorkerConfig(BaseSettings):
 
 
 class PostgresConfig(BaseSettings):
-    """Postgres settings, read from `POSTGRES_*` env vars."""
+    """Postgres settings, read from the `DATABASE_URL` env var."""
 
     model_config = SettingsConfigDict(
-        env_prefix="POSTGRES_",
+        env_prefix="DATABASE_",
         env_file=".env",
         extra="ignore",
     )
 
-    user: str = Field(init=False)
-    password: SecretStr = Field(init=False)
-    host: str = Field(init=False)
-    port: Port = Field(init=False)
-    db: str = Field(init=False)
+    url: PostgresDsn = Field(init=False)
 
     @property
-    def url(self) -> PostgresDsn:
-        return PostgresDsn.build(
-            scheme="postgresql+asyncpg",
-            username=self.user,
-            password=self.password.get_secret_value(),
-            host=self.host,
-            port=self.port,
-            path=self.db,
-        )
+    def asyncpg_url(self) -> str:
+        return str(self.url).replace("postgresql://", "postgresql+asyncpg://", 1)
 
 
 class RedisConfig(BaseSettings):
