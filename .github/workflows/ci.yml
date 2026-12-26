@@ -112,10 +112,12 @@ jobs:
             uses: docker/build-push-action@v7
             with:
               file: apps/api/Dockerfile
+              outputs: type=cacheonly
 
           - name: Build web
             uses: docker/build-push-action@v7
             with:
               file: web/Dockerfile
+              outputs: type=cacheonly
               build-args: |
                 NEXT_PUBLIC_CLOUDFLARE_SITE_KEY=1x00000000000000000000AA
