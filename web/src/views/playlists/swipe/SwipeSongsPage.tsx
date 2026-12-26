@@ -15,7 +15,6 @@ import type { SwipeCardController, SwipeDirection } from "@/features/swipe/compo
 import SwipeCardStack from "@/features/swipe/components/SwipeCardStack";
 import SwipeProgress from "@/features/swipe/components/SwipeProgress";
 import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
-import { splitSwipes } from "@/features/swipe/store/swipeStore";
 import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { SWIPE_SHORTCUTS } from "@/lib/shortcuts";
@@ -29,7 +28,6 @@ const SwipeSongsPage = () => {
   const recordSwipe = useSwipeStore((state) => state.recordSwipe);
   const undoSwipe = useSwipeStore((state) => state.undoSwipe);
   const shuffle = useSwipeStore((state) => state.shuffle);
-  const { likes, dislikes } = splitSwipes(swipes);
   const currentIndex = swipes.length;
   usePreloadTrackAudio(tracks, currentIndex);
   const [isSwiping, setIsSwiping] = useState(false);
@@ -89,12 +87,7 @@ const SwipeSongsPage = () => {
 
   return (
     <Page gap="sm" className="items-center h-full py-6 overflow-x-hidden overflow-y-auto">
-      <SwipeProgress
-        className="w-full max-w-3xl"
-        likes={likes.length}
-        dislikes={dislikes.length}
-        total={playlist.tracks.total}
-      />
+      <SwipeProgress className="w-full max-w-3xl" swipes={swipes} total={playlist.tracks.total} />
       <div className="flex-1 flex flex-col w-full items-center justify-center gap-6 shrink-0 py-4">
         {!hasReachedEnd ? (
           <SwipeCardStack
