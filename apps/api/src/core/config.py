@@ -47,6 +47,9 @@ class SpotifyConfig(BaseSettings):
     refresh_token: SecretStr = Field(init=False)
     """Dashboard refresh token, used until the first renewal is saved in Postgres."""
 
+    token_url: str = "https://accounts.spotify.com/api/token"
+    user_management_url: str = "https://developer.spotify.com/api"
+
     token_renewal_lead_time: PositiveInt = 60
     """Seconds before expiry to renew the dashboard access token."""
 
