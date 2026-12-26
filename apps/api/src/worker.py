@@ -7,6 +7,7 @@ from typing import Any
 
 from aiohttp import ClientSession, ClientTimeout
 from loguru import logger
+from prometheus_client import start_http_server
 
 from src.core.config import Config, PostgresConfig
 from src.core.database import build_engine, build_sessionmaker
@@ -93,6 +94,7 @@ async def run_until_stopped(worker: Coroutine[Any, Any, None]) -> None:
 async def main() -> None:
     config = Config()
     configure_logging(debug=config.app.debug)
+    start_http_server(9090)
 
     db_engine = build_engine(config.postgres)
     db_sessionmaker = build_sessionmaker(db_engine)

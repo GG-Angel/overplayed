@@ -21,6 +21,7 @@ def main() -> None:
         port=8080,
         proxy_headers=True,
         forwarded_allow_ips="*",
+        log_config=None,
     )
 
 
