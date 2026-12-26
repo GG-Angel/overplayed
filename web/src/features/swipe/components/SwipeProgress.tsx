@@ -36,7 +36,7 @@ const SwipeProgress = ({ swipes, total, className }: SwipeProgressProps) => {
       )}
     >
       <div className="flex items-center gap-2">
-        <p className="text-destructive min-w-12 text-right text-sm">{dislikes.length}</p>
+        <p className="text-destructive sm:min-w-12 text-right text-sm">{dislikes.length}</p>
         <X className="text-destructive shrink-0" />
         <div
           className="flex mx-2 h-1 w-full overflow-hidden rounded-full bg-card"
@@ -55,7 +55,7 @@ const SwipeProgress = ({ swipes, total, className }: SwipeProgressProps) => {
           ))}
         </div>
         <Heart className="size-4.75 text-primary shrink-0" />
-        <p className="text-primary min-w-12 text-left text-sm">{likes.length}</p>
+        <p className="text-primary sm:min-w-12 text-left text-sm">{likes.length}</p>
       </div>
       <p className="text-center text-sm text-muted">{remaining} left</p>
       {hasSwipes && (
