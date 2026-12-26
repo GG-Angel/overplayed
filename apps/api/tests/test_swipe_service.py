@@ -76,22 +76,23 @@ async def test_rejects_more_cuts_than_swipes(spotify, db):
 
 
 async def test_tracks_are_copied_to_a_backup_playlist(spotify, db):
-    spotify.get_playlist.return_value = _build_playlist(total=100)
+    source = _build_playlist(total=100)
+    spotify.get_playlist.return_value = source
     backup = _build_playlist(total=0, playlist_id="backup")
-    spotify.create_playlist.return_value = backup
+    spotify.back_up_tracks.return_value = backup
     form = _build_form(num_cut=2, tracks_swiped=2, backup_enabled=True)
 
     assert await _submit(spotify, db, form) == backup
 
-    [name, _description] = spotify.create_playlist.await_args.args
-    assert name == "Overplayed / Playlist"
-    spotify.add_playlist_tracks.assert_awaited_once_with("backup", form.uris)
+    spotify.back_up_tracks.assert_awaited_once_with(
+        source, form.uris, form.submission_id
+    )
     spotify.remove_playlist_tracks.assert_awaited_once_with(PLAYLIST_ID, form.uris)
 
 
 async def test_tracks_are_kept_when_the_backup_fails(spotify, db):
     spotify.get_playlist.return_value = _build_playlist(total=100)
-    spotify.add_playlist_tracks.side_effect = ConnectionError
+    spotify.back_up_tracks.side_effect = ConnectionError
     form = _build_form(num_cut=1, tracks_swiped=1, backup_enabled=True)
 
     with pytest.raises(ConnectionError):
@@ -161,9 +162,8 @@ def _build_playlist(*, total: int, playlist_id: str = PLAYLIST_ID) -> Playlist:
             "images": None,
             "name": "Playlist",
             "owner": USER.model_dump(),
-            "public": False,
             "snapshot_id": "snapshot",
-            "tracks": {"total": total},
+            "items": {"total": total},
             "external_urls": {"spotify": "https://open.spotify.com/playlist/p"},
         }
     )

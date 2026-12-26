@@ -2,6 +2,7 @@ import asyncio
 from threading import Event
 
 import pytest
+from redis.asyncio import Redis
 
 from src.cache.client import RedisClient
 from src.core.problems import PlaylistNotFoundError
@@ -13,6 +14,7 @@ from tests.helpers import (
     USER,
     build_client,
     build_playlist,
+    build_saved_track_items,
     build_spotify,
     build_track_items,
     build_track_uri,
@@ -34,6 +36,7 @@ class ServiceEnv:
             ttl_users=60,
             ttl_playlists=60,
             ttl_playlist_tracks=60,
+            ttl_backup_playlists=60,
         )
         self.background_tasks = set()
         self.service = SpotifyService(
@@ -137,7 +140,7 @@ async def test_tracks_are_fetched_again_after_the_playlist_changes(env):
 
 
 async def test_liked_songs_are_read_from_saved_tracks(env):
-    [item] = build_track_items(7)
+    [item] = build_saved_track_items(7)
     env.spotify.current_user_saved_tracks.side_effect = serve_pages(
         [item | {"added_at": "2026-01-01"}]
     )
@@ -192,12 +195,16 @@ async def test_tracks_can_be_read_after_a_failed_fetch(env):
     assert await env.read_tracks() == ["Track 1", "Track 2", "Track 3"]
 
 
-async def test_tracks_are_still_returned_when_caching_fails(env, mocker):
-    mocker.patch.object(
-        env.cache, "set_playlist_tracks", side_effect=ConnectionError("Redis is down")
-    )
+async def test_playlists_can_be_read_and_changed_when_redis_is_unreachable(
+    unreachable_redis_config,
+):
+    async with Redis.from_url(str(unreachable_redis_config.url)) as redis:
+        env = ServiceEnv(redis)
 
-    assert await env.read_tracks() == ["Track 1", "Track 2", "Track 3"]
+        assert await env.read_tracks() == ["Track 1", "Track 2", "Track 3"]
+        await env.service.remove_playlist_tracks(PLAYLIST_ID, URIS)
+
+    env.spotify.playlist_remove_all_occurrences_of_items.assert_called_once()
 
 
 @pytest.mark.parametrize(

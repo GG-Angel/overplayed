@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 
 const setup = async () => {
-  const container = await new PostgreSqlContainer("postgres:18.4-alpine3.24")
+  const container = await new PostgreSqlContainer("postgres:18.7-alpine3.25")
     .withPassword("p/w+@%:")
     .start();
 

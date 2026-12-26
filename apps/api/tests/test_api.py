@@ -35,7 +35,7 @@ UNKNOWN_ID = "x" * 22
 @pytest.fixture
 def spotify(monkeypatch):
     spotify = build_spotify()
-    monkeypatch.setattr(dependencies, "Spotify", lambda auth: spotify)
+    monkeypatch.setattr(dependencies, "Spotify", lambda **_: spotify)
     return spotify
 
 
@@ -71,6 +71,11 @@ async def external_services(monkeypatch):
 
 
 @pytest.fixture
+def unreachable_signup_page(external_services, monkeypatch):
+    monkeypatch.setattr(validator, "_SIGNUP_PAGE_URL", "http://localhost:1/signup")
+
+
+@pytest.fixture
 async def client(db_sessionmaker, redis_config, external_services, spotify):
     async with Redis.from_url(str(redis_config.url)) as redis:
         await redis.flushdb()
@@ -98,12 +103,12 @@ async def request_access(client, *, email=EMAIL, turnstile_token="valid"):
     )
 
 
-async def submit_swipes(client):
+async def submit_swipes(client, *, submission_id=None):
     """Swipe through three tracks, cutting one and backing it up."""
     return await client.post(
         f"/api/playlists/{PLAYLIST_ID}/swipes",
         json={
-            "submission_id": str(uuid4()),
+            "submission_id": submission_id or str(uuid4()),
             "options": {"backup_enabled": True, "remove_from_likes": False},
             "uris": [build_track_uri(1)],
             "tracks_swiped": 3,
@@ -112,6 +117,11 @@ async def submit_swipes(client):
 
 
 async def test_health(client):
+    assert await get_json(client, "/api/health") == "ok!"
+
+
+@pytest.mark.usefixtures("unreachable_signup_page")
+async def test_app_starts_while_the_signup_page_is_unreachable(client):
     assert await get_json(client, "/api/health") == "ok!"
 
 
@@ -153,9 +163,58 @@ async def test_submitted_swipes_are_removed_and_backed_up(client, spotify):
     response = await submit_swipes(client)
 
     assert response.json()["backup_playlist"]["id"] == BACKUP_ID
+    create_backup = spotify.current_user_playlist_create
+    assert create_backup.call_args.kwargs["name"] == "Overplayed / Playlist"
+    spotify.playlist_add_items.assert_called_once_with(BACKUP_ID, [build_track_uri(1)])
     spotify.playlist_remove_all_occurrences_of_items.assert_called_once_with(
         playlist_id=PLAYLIST_ID, items=[build_track_uri(1)]
     )
+
+
+async def test_retry_reuses_the_backup_when_removing_tracks_failed(client, spotify):
+    spotify.current_user_playlist_create.return_value = build_playlist(BACKUP_ID)
+    spotify.playlist_remove_all_occurrences_of_items.side_effect = [
+        ConnectionError,
+        None,
+    ]
+    submission_id = str(uuid4())
+
+    with pytest.raises(ConnectionError):
+        await submit_swipes(client, submission_id=submission_id)
+    response = await submit_swipes(client, submission_id=submission_id)
+
+    assert response.json()["backup_playlist"]["id"] == BACKUP_ID
+    spotify.current_user_playlist_create.assert_called_once()
+    spotify.playlist_add_items.assert_called_once()
+
+
+async def test_retry_backs_up_tracks_again_when_the_backup_failed(client, spotify):
+    spotify.current_user_playlist_create.side_effect = [
+        build_playlist("incomplete"),
+        build_playlist(BACKUP_ID),
+    ]
+    spotify.playlist_add_items.side_effect = [ConnectionError, None]
+    submission_id = str(uuid4())
+
+    with pytest.raises(ConnectionError):
+        await submit_swipes(client, submission_id=submission_id)
+    response = await submit_swipes(client, submission_id=submission_id)
+
+    assert response.json()["backup_playlist"]["id"] == BACKUP_ID
+    spotify.playlist_add_items.assert_called_with(BACKUP_ID, [build_track_uri(1)])
+
+
+async def test_each_submission_gets_its_own_backup(client, spotify):
+    spotify.current_user_playlist_create.side_effect = [
+        build_playlist("first"),
+        build_playlist("second"),
+    ]
+
+    first = await submit_swipes(client)
+    second = await submit_swipes(client)
+
+    assert first.json()["backup_playlist"]["id"] == "first"
+    assert second.json()["backup_playlist"]["id"] == "second"
 
 
 async def test_submitted_swipes_appear_in_the_stats(client, spotify):

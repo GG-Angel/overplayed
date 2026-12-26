@@ -8,7 +8,6 @@ os.environ.update(
         "SPOTIFY_AUTH_CLIENT_ID": "auth-client-id",
         "SPOTIFY_REFRESH_TOKEN": "refresh-token",
         "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/postgres",
-        "REDIS_USER": "default",
         "REDIS_PASSWORD": "redis",
         "REDIS_HOST": "localhost",
         "REDIS_PORT": "6379",
@@ -34,7 +33,7 @@ from src.core.database import build_sessionmaker
 
 @pytest.fixture(scope="session")
 def postgres_config() -> Iterator[PostgresConfig]:
-    with PostgresContainer("postgres:18.4-alpine3.24", password="p/w+@%:") as postgres:
+    with PostgresContainer("postgres:18.7-alpine3.25", password="p/w+@%:") as postgres:
         os.environ["DATABASE_URL"] = postgres.get_connection_url(driver=None)
         command.upgrade(Config("alembic.ini"), "head")
         yield PostgresConfig()
@@ -58,7 +57,7 @@ async def db_sessionmaker(
 
 @pytest.fixture(scope="session")
 def redis_config() -> Iterator[RedisConfig]:
-    with RedisContainer("redis:8.10.2-alpine", password="redis") as redis:
+    with RedisContainer("redis:8.12.2-alpine", password="redis") as redis:
         os.environ.update(
             {
                 "REDIS_HOST": redis.get_container_host_ip(),
@@ -66,6 +65,13 @@ def redis_config() -> Iterator[RedisConfig]:
             }
         )
         yield RedisConfig()
+
+
+@pytest.fixture
+def unreachable_redis_config(monkeypatch: pytest.MonkeyPatch) -> RedisConfig:
+    monkeypatch.setenv("REDIS_HOST", "localhost")
+    monkeypatch.setenv("REDIS_PORT", "1")
+    return RedisConfig()
 
 
 @pytest.fixture

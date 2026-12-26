@@ -2,17 +2,19 @@ from collections.abc import AsyncGenerator
 from typing import Annotated
 
 from fastapi import Depends
-from redis.asyncio import ConnectionPool, Redis
+from redis.asyncio import BlockingConnectionPool, ConnectionPool, Redis
 
 from src.core.config import RedisConfig
 from src.state import State, get_state
 
 
 def build_redis_pool(config: RedisConfig) -> ConnectionPool:
-    return ConnectionPool.from_url(
+    return BlockingConnectionPool.from_url(
         str(config.url),
         decode_responses=True,
         max_connections=30,
+        socket_timeout=config.timeout,
+        socket_connect_timeout=config.timeout,
     )
 
 

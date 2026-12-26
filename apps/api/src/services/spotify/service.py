@@ -1,6 +1,7 @@
 import asyncio
 from asyncio import Task
 from collections.abc import AsyncGenerator
+from uuid import UUID
 
 from loguru import logger
 
@@ -14,7 +15,7 @@ from src.services.spotify.models import (
     Track,
 )
 from src.services.spotify.stream import TrackStream, TrackStreamKey
-from src.services.spotify.utils import build_liked_songs_playlist
+from src.services.spotify.utils import build_liked_songs_playlist, get_formatted_date
 
 TRACK_PUBLISH_BATCH = 100
 
@@ -46,16 +47,15 @@ class SpotifyService:
         if cached := await self.cache.get_playlists(self.user_id):
             return cached
 
-        saved_playlists = await self.spotify.get_user_playlists()
-        owned_playlists = [p for p in saved_playlists if self._is_playlist_owned(p)]
-        owned_playlists.append(
+        playlists = await self.spotify.get_editable_playlists()
+        playlists.append(
             build_liked_songs_playlist(
                 user=await self.get_current_user(),
                 saved_tracks=await self.spotify.get_saved_tracks_summary(),
             )
         )
-        await self.cache.set_playlists(self.user_id, owned_playlists)
-        return owned_playlists
+        await self.cache.set_playlists(self.user_id, playlists)
+        return playlists
 
     async def get_playlist(self, playlist_id: str) -> Playlist:
         if cached := await self.cache.get_playlist(self.user_id, playlist_id):
@@ -132,15 +132,27 @@ class SpotifyService:
         await stream.publish(batch)
 
     async def _cache_tracks(self, playlist: Playlist, tracks: list[Track]) -> None:
-        try:
-            await self.cache.set_playlist_tracks(
-                self.user_id,
-                playlist.id,
-                playlist.snapshot_id,
-                tracks,
-            )
-        except Exception:
-            logger.exception(f"Failed to cache tracks for {playlist.id}")
+        await self.cache.set_playlist_tracks(
+            self.user_id,
+            playlist.id,
+            playlist.snapshot_id,
+            tracks,
+        )
+
+    async def back_up_tracks(
+        self, source: Playlist, uris: list[str], submission_id: UUID
+    ) -> Playlist:
+        """Copies tracks to a new playlist, or returns the one this submission already made."""
+        if cached := await self.cache.get_backup_playlist(self.user_id, submission_id):
+            return cached
+
+        backup = await self.create_playlist(
+            f"Overplayed / {source.name}",
+            f"Generated on {get_formatted_date()}",
+        )
+        await self.add_playlist_tracks(backup.id, uris)
+        await self.cache.set_backup_playlist(self.user_id, submission_id, backup)
+        return backup
 
     async def create_playlist(self, name: str, description: str) -> Playlist:
         new_playlist = await self.spotify.create_playlist(name, description)
@@ -160,6 +172,3 @@ class SpotifyService:
 
     async def _invalidate_playlists(self) -> None:
         await self.cache.invalidate_playlists(self.user_id)
-
-    def _is_playlist_owned(self, playlist: Playlist) -> bool:
-        return playlist.owner.id == self.user_id or playlist.collaborative

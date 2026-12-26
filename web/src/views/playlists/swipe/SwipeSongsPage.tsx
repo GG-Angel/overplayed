@@ -15,7 +15,6 @@ import type { SwipeCardController, SwipeDirection } from "@/features/swipe/compo
 import SwipeCardStack from "@/features/swipe/components/SwipeCardStack";
 import SwipeProgress from "@/features/swipe/components/SwipeProgress";
 import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
-import { splitSwipes } from "@/features/swipe/store/swipeStore";
 import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { SWIPE_SHORTCUTS } from "@/lib/shortcuts";
@@ -29,7 +28,6 @@ const SwipeSongsPage = () => {
   const recordSwipe = useSwipeStore((state) => state.recordSwipe);
   const undoSwipe = useSwipeStore((state) => state.undoSwipe);
   const shuffle = useSwipeStore((state) => state.shuffle);
-  const { likes, dislikes } = splitSwipes(swipes);
   const currentIndex = swipes.length;
   usePreloadTrackAudio(tracks, currentIndex);
   const [isSwiping, setIsSwiping] = useState(false);
@@ -88,33 +86,35 @@ const SwipeSongsPage = () => {
   );
 
   return (
-    <Page gap="sm" className="items-center h-full py-6 overflow-x-hidden overflow-y-auto">
+    <Page className="items-center h-full w-screen gap-3 sm:gap-4 px-4 py-2 sm:py-6 overflow-x-hidden overflow-y-auto phone-landscape:grid phone-landscape:grid-cols-[auto_1fr_auto] phone-landscape:grid-rows-[1fr_auto] phone-landscape:gap-2 phone-landscape:py-2">
       <SwipeProgress
-        className="w-full max-w-3xl"
-        likes={likes.length}
-        dislikes={dislikes.length}
+        className="w-full max-w-3xl phone-landscape:fixed phone-landscape:top-3 phone-landscape:inset-x-0 phone-landscape:mx-auto phone-landscape:max-w-60"
+        swipes={swipes}
         total={playlist.tracks.total}
       />
-      <div className="flex-1 flex flex-col w-full items-center justify-center gap-6 shrink-0 py-4">
-        {!hasReachedEnd ? (
-          <SwipeCardStack
-            topCardRef={currentSwipeCardRef}
-            tracks={tracks.slice(currentIndex, currentIndex + MAX_CARD_STACK_HEIGHT)}
-            canSwipe={canSwipe}
-            onSwipeStart={() => setIsSwiping(true)}
-            onSwipeEnd={handleSwipeEnd}
-          />
-        ) : (
-          <p className="text-center">
-            <span className="block">You've reached the end!</span>
-            <span className="block text-muted">
-              Press <Undo className="inline-block" /> to rewind or{" "}
-              <Check className="inline-block" /> to finish.
-            </span>
-          </p>
-        )}
-        <div className="flex flex-col items-center gap-3">
+      <div className="flex-1 flex flex-col w-full items-center justify-center gap-4 sm:gap-6 shrink-0 phone-landscape:contents">
+        <div className="flex-1 flex w-full min-h-56 max-h-78 sm:max-h-86 lg:max-h-98 items-center justify-center @container-size phone-landscape:col-start-2 phone-landscape:row-span-2 phone-landscape:row-start-1 phone-landscape:h-full phone-landscape:min-h-0 phone-landscape:max-h-none">
+          {!hasReachedEnd ? (
+            <SwipeCardStack
+              topCardRef={currentSwipeCardRef}
+              tracks={tracks.slice(currentIndex, currentIndex + MAX_CARD_STACK_HEIGHT)}
+              canSwipe={canSwipe}
+              onSwipeStart={() => setIsSwiping(true)}
+              onSwipeEnd={handleSwipeEnd}
+            />
+          ) : (
+            <p className="text-center">
+              <span className="block">You've reached the end!</span>
+              <span className="block text-muted">
+                Press <Undo className="inline-block" /> to rewind or{" "}
+                <Check className="inline-block" /> to finish.
+              </span>
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col items-center gap-3 phone-landscape:contents">
           <SwipeButtons
+            splitInLandscape
             onUndo={undoSwipe}
             onDislike={() => triggerSwipe("left")}
             onLike={() => triggerSwipe("right")}
@@ -123,11 +123,11 @@ const SwipeSongsPage = () => {
             canFinish={canUndoOrFinish}
             canSwipe={canSwipe}
           />
-          <div className="relative flex justify-center items-center gap-2">
+          <div className="relative flex justify-center items-center gap-2 phone-landscape:col-start-1 phone-landscape:row-start-1 phone-landscape:self-end">
             <PillButton
               icon={
                 hasLoadedAllTracks ? (
-                  <Shuffle className="size-3.5 shrink-0" />
+                  <Shuffle className="size-3.5 shrink-0 phone-landscape:size-5" />
                 ) : (
                   <Spinner size="xs" />
                 )
@@ -136,8 +136,11 @@ const SwipeSongsPage = () => {
               disabled={!hasLoadedAllTracks}
               shortcut={{ key: "shuffle", triggers: shuffleCount }}
               shouldPulseWhenDisabled
+              className="phone-landscape:size-14 phone-landscape:justify-center phone-landscape:border-2"
             >
-              {hasLoadedAllTracks ? "Shuffle" : `${tracksLoaded} / ${playlist.tracks.total}`}
+              <span className="phone-landscape:sr-only">
+                {hasLoadedAllTracks ? "Shuffle" : `${tracksLoaded} / ${playlist.tracks.total}`}
+              </span>
             </PillButton>
             <ShortcutsHelp
               open={isShortcutsModalOpen}
@@ -151,7 +154,7 @@ const SwipeSongsPage = () => {
         preview={currentPreview.data}
         isLoading={currentPreview.isLoading}
         isError={currentPreview.isError}
-        className="w-full max-w-3xl"
+        className="w-full max-w-3xl phone-landscape:col-start-3 phone-landscape:row-start-1 phone-landscape:self-end phone-landscape:justify-center"
         shortcutsEnabled={!isShortcutsModalOpen}
       />
     </Page>

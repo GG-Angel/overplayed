@@ -27,6 +27,9 @@ class AppConfig(BaseSettings):
     debug: bool = False
     """For local use: shows API docs and debug logs, disables rate limits."""
 
+    http_timeout: PositiveInt = 15
+    """Seconds allowed for each request to another service."""
+
     frontend_url: HttpUrl = Field(init=False)
 
 
@@ -47,6 +50,9 @@ class SpotifyConfig(BaseSettings):
     refresh_token: SecretStr = Field(init=False)
     """Dashboard refresh token, used until the first renewal is saved in Postgres."""
 
+    token_url: str = "https://accounts.spotify.com/api/token"
+    user_management_url: str = "https://developer.spotify.com/api"
+
     token_renewal_lead_time: PositiveInt = 60
     """Seconds before expiry to renew the dashboard access token."""
 
@@ -54,6 +60,7 @@ class SpotifyConfig(BaseSettings):
     user_ttl: PositiveInt = 60 * 60 * 2
     playlists_ttl: PositiveInt = 90
     playlist_tracks_ttl: PositiveInt = 60 * 60
+    backup_playlists_ttl: PositiveInt = 60 * 60 * 24
 
     playlist_limit: PositiveInt = 50
     playlist_tracks_limit: PositiveInt = 100
@@ -180,16 +187,16 @@ class RedisConfig(BaseSettings):
         extra="ignore",
     )
 
-    user: str = Field(init=False)
     password: SecretStr = Field(init=False)
     host: str = Field(init=False)
     port: Port = Field(init=False)
+    timeout: PositiveFloat = 0.5
+    """Seconds allowed for each connection and command."""
 
     @property
     def url(self) -> RedisDsn:
         return RedisDsn.build(
             scheme="redis",
-            username=self.user,
             password=self.password.get_secret_value(),
             host=self.host,
             port=self.port,

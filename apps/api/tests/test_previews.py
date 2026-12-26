@@ -5,7 +5,7 @@ from aiohttp import ClientResponseError, ClientSession, web
 
 from src.cache.client import RedisClient
 from src.services.previews.cache import DeezerCache
-from src.services.previews.client import DeezerClient
+from src.services.previews.client import DeezerClient, DeezerError
 from src.services.previews.models import TrackPreview
 from src.services.previews.service import DeezerService
 from tests.helpers import build_preview_url, run_server
@@ -89,10 +89,18 @@ async def test_missing_preview_is_cached(deezer, service, redis_client, track):
     assert await get_cached_seconds(redis_client) == pytest.approx(MISSING_TTL, abs=10)
 
 
-async def test_deezer_failure_is_not_cached(deezer, service, redis_client):
-    deezer.status = 500
+@pytest.mark.parametrize(
+    ("status", "body", "expected_error"),
+    [(500, {}, ClientResponseError), (200, {"error": {"code": 4}}, DeezerError)],
+    ids=["server error", "quota exceeded"],
+)
+async def test_deezer_failure_is_not_cached(
+    deezer, service, redis_client, status, body, expected_error
+):
+    deezer.status = status
+    deezer.track = body
 
-    with pytest.raises(ClientResponseError):
+    with pytest.raises(expected_error):
         await service.get_track_preview(ISRC)
 
     assert await redis_client.keys() == []

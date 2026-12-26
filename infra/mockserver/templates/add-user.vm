@@ -1,0 +1,11 @@
+#set($user = $json.parse($request.body))
+{
+  "statusCode": 200,
+  "body": {
+    "id": "",
+    "name": "$user.name",
+    "email": "$user.email",
+    "clientId": "mock-client-id",
+    "createdAt": "$now_iso_8601"
+  }
+}

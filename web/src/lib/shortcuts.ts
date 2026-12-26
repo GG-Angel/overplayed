@@ -4,8 +4,8 @@ export type Shortcut = {
 };
 
 export const SWIPE_SHORTCUTS = {
-  dislike: { keys: ["arrowleft", "a"], label: "Dislike" },
-  like: { keys: ["arrowright", "d"], label: "Like" },
+  dislike: { keys: ["arrowleft", "a"], label: "Remove" },
+  like: { keys: ["arrowright", "d"], label: "Keep" },
   undo: { keys: ["arrowup", "w"], label: "Undo last swipe" },
   shuffle: { keys: ["s"], label: "Shuffle tracks" },
 } satisfies Record<string, Shortcut>;

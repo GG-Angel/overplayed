@@ -17,7 +17,6 @@ export interface PlaylistResponse {
   images: ImageResponse[] | null;
   name: string;
   owner: UserResponse;
-  public: boolean;
   snapshot_id: string;
   tracks: PlaylistTracksResponse;
   external_urls: ExternalUrlsResponse;

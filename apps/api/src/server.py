@@ -3,7 +3,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from importlib.metadata import version
 from typing import Literal
 
-from aiohttp import ClientSession
+from aiohttp import ClientSession, ClientTimeout
 from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
 from fastapi_problem.handler import add_exception_handler
@@ -15,7 +15,7 @@ from src.core.problems import RateLimitedError, eh
 from src.core.redis import build_redis_pool
 from src.routes import playlists, previews, queue, stats, users
 from src.services.queue import build_queue_service
-from src.services.queue.spotify.validator import build_spotify_user_validator
+from src.services.queue.spotify.validator import SpotifyUserValidator
 from src.services.turnstile import TurnstileVerifier
 from src.state import APP_STATE_KEY, State
 
@@ -30,10 +30,12 @@ def build_lifespan(config: Config) -> Lifespan:
         redis_pool = build_redis_pool(config.redis)
 
         try:
-            async with ClientSession() as session:
+            async with ClientSession(
+                timeout=ClientTimeout(total=config.app.http_timeout)
+            ) as session:
                 queue_service = build_queue_service(
                     db_sessionmaker,
-                    await build_spotify_user_validator(session),
+                    SpotifyUserValidator(session),
                     config.queue,
                     config.app,
                 )

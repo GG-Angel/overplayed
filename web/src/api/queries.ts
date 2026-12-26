@@ -32,7 +32,7 @@ export const usePlaylistTracks = (playlistId: string | undefined) =>
     structuralSharing: false,
   });
 
-const trackPreviewQueryOptions = (isrc: string | undefined) =>
+const trackPreviewQueryOptions = (isrc: string | null | undefined) =>
   getGetTrackPreviewQueryOptions(isrc, {
     query: {
       staleTime: ({ state }) => {
@@ -42,10 +42,10 @@ const trackPreviewQueryOptions = (isrc: string | undefined) =>
     },
   });
 
-export const useTrackPreview = (isrc: string | undefined) =>
+export const useTrackPreview = (isrc: string | null | undefined) =>
   useQuery(trackPreviewQueryOptions(isrc));
 
-export const useTrackPreviews = (isrcs: (string | undefined)[]) =>
+export const useTrackPreviews = (isrcs: (string | null | undefined)[]) =>
   useQueries({
     queries: isrcs.map((isrc) => trackPreviewQueryOptions(isrc)),
     combine: (results) => ({

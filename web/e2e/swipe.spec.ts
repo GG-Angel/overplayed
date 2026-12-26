@@ -51,7 +51,7 @@ test("the logo asks before leaving with unsubmitted cuts", async ({ page }) => {
 
 test("the logo leaves without asking when there are no cuts", async ({ page }) => {
   await page.goto(SWIPE_URL);
-  await expect(page.getByRole("button", { name: "Dislike" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove" })).toBeVisible();
 
   await page.getByRole("link", { name: "Overplayed" }).click();
 
@@ -84,6 +84,21 @@ test("Return Home after a failed submission asks and replaces the submit page", 
   await page.goBack();
 
   await expect(page).toHaveURL(`${SWIPE_URL}/review`);
+});
+
+test("removed tracks pile up behind the success message", async ({ page }) => {
+  await openSavedSwipes(page);
+  await page.route("**/api/playlists/playlist/swipes", (route) =>
+    route.fulfill({ json: { backup_playlist: null } })
+  );
+
+  await clickButton(page, "Finish");
+  await clickButton(page, "Delete Tracks");
+
+  await expect(page.getByText("Tracks Removed!")).toBeVisible();
+  await expect(page.getByText("Track", { exact: true })).toBeVisible();
+  await clickButton(page, "Return Home");
+  await expect(page).toHaveURL("/");
 });
 
 test("Back leaves without asking and returning restores the swipe", async ({ page }) => {
@@ -124,11 +139,63 @@ test("the swipe and options survive going from review to swipe and back", async 
 
 test("refreshing the review page keeps the swipe", async ({ page }) => {
   await page.goto(SWIPE_URL);
-  await clickButton(page, "Dislike");
+  await clickButton(page, "Remove");
   await clickButton(page, "Finish");
   await expect(page.getByRole("heading", { name: "Review Swipes" })).toBeVisible();
 
   await page.reload();
 
   await expect(page.getByRole("button", { name: "Delete Tracks" })).toBeVisible();
+});
+
+test("hovering the progress bar shows recent swipes and their titles", async ({ page }) => {
+  await page.goto(SWIPE_URL);
+  const progress = page.getByRole("region", { name: "Swipe progress" });
+  const recentSwipes = page.getByRole("list", { name: "Recent swipes" });
+
+  await clickButton(page, "Remove");
+  await expect(page.getByText("You've reached the end!")).toBeVisible();
+  await expect(recentSwipes).toBeHidden();
+
+  await progress.hover();
+  await expect(recentSwipes).toBeVisible();
+
+  await recentSwipes.getByRole("img", { name: "Track, disliked" }).hover();
+  await expect(recentSwipes.getByText("Track", { exact: true })).toBeVisible();
+
+  await clickButton(page, "Undo");
+  await expect(recentSwipes).toBeHidden();
+});
+
+test("recent swipes stay hidden on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1023, height: 800 });
+  await openSavedSwipes(page);
+
+  await page.getByRole("region", { name: "Swipe progress" }).hover();
+
+  await expect(page.getByRole("list", { name: "Recent swipes" })).toBeHidden();
+});
+
+test("the swipe page fits a small phone without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.goto(SWIPE_URL);
+
+  await expect(page.getByRole("button", { name: "Finish" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("main").locator("> :last-child")).toBeInViewport({ ratio: 1 });
+});
+
+test.describe("on a phone held sideways", () => {
+  test.use({ viewport: { width: 667, height: 300 }, hasTouch: true, isMobile: true });
+
+  test("every control fits beside the card", async ({ page }) => {
+    await page.goto(SWIPE_URL);
+
+    for (const name of ["Shuffle", "Undo", "Remove", "Play", "Finish", "Keep"]) {
+      await expect(page.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+    }
+    const overflow = await page.evaluate(
+      "(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight)(document.querySelector('main'))"
+    );
+    expect(overflow).toBe(0);
+  });
 });

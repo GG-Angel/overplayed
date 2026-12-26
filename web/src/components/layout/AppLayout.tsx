@@ -7,7 +7,7 @@ type AppLayoutProps = {
 
 const AppLayout = ({ children }: AppLayoutProps) => {
   return (
-    <div className="flex flex-col h-svh">
+    <div className="isolate flex flex-col h-svh">
       <Navbar />
       <div className="flex-1 min-h-0 flex flex-col">{children}</div>
     </div>

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, HttpUrl, NonNegativeInt
+from pydantic import AliasChoices, BaseModel, EmailStr, Field, HttpUrl, NonNegativeInt
 
 LIKED_SONGS_ID = "liked-songs"
 SpotifyIdPattern = r"[0-9A-Za-z]{22}"
@@ -41,9 +41,9 @@ class Playlist(Resource):
     images: list[Image] | None
     name: str
     owner: User
-    public: bool
     snapshot_id: str
-    tracks: Tracks
+    tracks: Tracks = Field(validation_alias=AliasChoices("items", "tracks"))
+    """Spotify calls this `items`, while our cache calls it `tracks`."""
     external_urls: ExternalUrls
 
 
@@ -69,7 +69,7 @@ class SavedTracksSummary(BaseModel):
 
 class Track(Resource):
     class ExternalIds(BaseModel):
-        isrc: str
+        isrc: str | None = None
 
     explicit: bool
     album: Album

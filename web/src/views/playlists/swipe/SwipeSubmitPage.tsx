@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getListPlaylistsQueryKey, useSubmitSwipes } from "@/api/generated/playlists";
 import MessageState from "@/components/states/MessageState";
 import { Spinner } from "@/components/ui/Spinner";
+import DiscardPile from "@/features/swipe/components/DiscardPile";
 import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
 import { splitSwipes } from "@/features/swipe/store/swipeStore";
 import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
@@ -67,30 +68,33 @@ const SwipeSubmitPage = () => {
       playlist.tracks.total > 0 ? dislikes.length / playlist.tracks.total : 0;
 
     return (
-      <MessageState
-        kaomoji={KAOMOJIS.proud}
-        title="Tracks Removed!"
-        tone="positive"
-        subtitle={
-          <>
-            <p>
-              You just cleaned out{" "}
-              <span className="text-primary">{formatPercentage(dislikePercentage)}</span> of your
-              playlist.
-            </p>
-            <p className="text-sm text-muted">(now you get to skip less)</p>
-          </>
-        }
-        actions={[
-          backupPlaylist && {
-            label: "Open Backup Playlist",
-            icon: ExternalLink,
-            variant: "secondary",
-            onClick: () => openExternalUrl(backupPlaylist.external_urls.spotify),
-          },
-          { label: "Return Home", icon: Home, variant: "primary", onClick: navigateHome },
-        ]}
-      />
+      <>
+        <DiscardPile tracks={dislikes} />
+        <MessageState
+          kaomoji={KAOMOJIS.proud}
+          title="Tracks Removed!"
+          tone="positive"
+          subtitle={
+            <>
+              <p>
+                You just cleaned out{" "}
+                <span className="text-primary">{formatPercentage(dislikePercentage)}</span> of your
+                playlist.
+              </p>
+              <p className="text-sm text-muted">(now you get to skip less)</p>
+            </>
+          }
+          actions={[
+            backupPlaylist && {
+              label: "Open Backup Playlist",
+              icon: ExternalLink,
+              variant: "secondary",
+              onClick: () => openExternalUrl(backupPlaylist.external_urls.spotify),
+            },
+            { label: "Return Home", icon: Home, variant: "primary", onClick: navigateHome },
+          ]}
+        />
+      </>
     );
   }
 

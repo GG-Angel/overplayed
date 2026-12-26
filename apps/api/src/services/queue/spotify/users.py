@@ -35,7 +35,7 @@ class SpotifyUserClient:
         access_token_provider: SpotifyAccessTokenProvider,
         app_client_id: str,
         *,
-        base_url: str = "https://developer.spotify.com/api",
+        base_url: str,
     ):
         self._http_session = http_session
         self._access_token_provider = access_token_provider
@@ -138,5 +138,8 @@ def build_spotify_user_client(
 ) -> SpotifyUserClient:
     """Build a SpotifyUserClient wired to its config."""
     return SpotifyUserClient(
-        http_session, access_token_provider, spotify_config.client_id
+        http_session,
+        access_token_provider,
+        spotify_config.client_id,
+        base_url=spotify_config.user_management_url,
     )

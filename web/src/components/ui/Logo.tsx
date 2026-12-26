@@ -39,10 +39,12 @@ const Logo = () => {
         leave(() => router.push("/"));
       }}
       aria-label="Overplayed - Navigate Home"
-      className="inline-flex items-center gap-1.5 h-9 select-none overflow-hidden"
+      className="inline-flex items-center gap-1.5 h-9 select-none overflow-hidden phone-landscape:max-w-[calc(50%-8.5rem)]"
     >
       <SkipForward className="text-primary shrink-0" />
-      <span className="text-lg font-semibold hidden sm:block">Overplayed</span>
+      <span className="text-lg font-semibold hidden sm:block phone-landscape:hidden">
+        Overplayed
+      </span>
       {playlistId && <LogoPlaylistCrumb playlistId={playlistId} />}
     </Link>
   );
