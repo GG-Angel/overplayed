@@ -33,7 +33,7 @@ const ShortcutsHelp = ({ open, onOpen, onClose }: ShortcutsHelpProps) => {
         aria-haspopup="dialog"
         aria-expanded={open}
         icon={<Keyboard className="size-3.5 shrink-0" />}
-        className="hidden md:inline-flex"
+        className="hidden md:inline-flex phone-landscape:hidden"
       >
         Shortcuts
       </PillButton>

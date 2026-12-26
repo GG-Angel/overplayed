@@ -34,7 +34,7 @@ const AudioPlayer = ({
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(() =>
-    window.matchMedia("(pointer: coarse) and (width < 48rem)").matches
+    window.matchMedia("(pointer: coarse) and ((width < 48rem) or (height < 30rem))").matches
       ? 1
       : loadFromStorage(localStorage, storageKeys.volume, DEFAULT_VOLUME)
   );
@@ -84,16 +84,22 @@ const AudioPlayer = ({
   );
 
   return (
-    <Card padding="sm" className={cn("flex items-center gap-3 overflow-visible py-2", className)}>
+    <Card
+      padding="sm"
+      className={cn(
+        "flex items-center gap-3 overflow-visible py-2 phone-landscape:border-0 phone-landscape:bg-transparent phone-landscape:p-0 phone-landscape:shadow-none",
+        className
+      )}
+    >
       <IconButton
         size="xs"
-        variant="green"
+        className="phone-landscape:p-4.5"
         icon={isPlaying && preview?.url ? Pause : Play}
         disabled={!isPlaying && !preview?.url}
         onClick={handlePlayPause}
         aria-label={isPlaying && preview?.url ? "Pause" : "Play"}
       />
-      <div className="relative flex-1 self-stretch">
+      <div className="relative flex-1 self-stretch phone-landscape:hidden">
         <Waveform
           url={preview?.url}
           waveformRef={waveformRef}
