@@ -1,5 +1,6 @@
 import { Check, Heart, Undo, X } from "lucide-react";
 import IconButton from "@/components/ui/buttons/IconButton";
+import Tooltip from "@/components/ui/Tooltip";
 
 type SwipeButtonsProps = {
   onUndo?: () => void;
@@ -22,36 +23,44 @@ const SwipeButtons = ({
 }: SwipeButtonsProps) => {
   return (
     <div className="flex items-end gap-2">
-      <IconButton
-        aria-label="Undo"
-        icon={Undo}
-        size="sm"
-        variant="yellow"
-        onClick={onUndo}
-        disabled={!canUndo}
-      />
-      <IconButton
-        aria-label="Dislike"
-        icon={X}
-        variant="red"
-        onClick={onDislike}
-        disabled={!canSwipe}
-      />
-      <IconButton
-        aria-label="Like"
-        icon={Heart}
-        variant="green"
-        onClick={onLike}
-        disabled={!canSwipe}
-      />
-      <IconButton
-        aria-label="Finish"
-        icon={Check}
-        size="sm"
-        variant="blue"
-        onClick={onFinish}
-        disabled={!canFinish}
-      />
+      <Tooltip label="Undo">
+        <IconButton
+          aria-label="Undo"
+          icon={Undo}
+          size="sm"
+          variant="yellow"
+          onClick={onUndo}
+          disabled={!canUndo}
+        />
+      </Tooltip>
+      <Tooltip label="Remove">
+        <IconButton
+          aria-label="Remove"
+          icon={X}
+          variant="red"
+          onClick={onDislike}
+          disabled={!canSwipe}
+        />
+      </Tooltip>
+      <Tooltip label="Keep">
+        <IconButton
+          aria-label="Keep"
+          icon={Heart}
+          variant="green"
+          onClick={onLike}
+          disabled={!canSwipe}
+        />
+      </Tooltip>
+      <Tooltip label="Finish">
+        <IconButton
+          aria-label="Finish"
+          icon={Check}
+          size="sm"
+          variant="blue"
+          onClick={onFinish}
+          disabled={!canFinish}
+        />
+      </Tooltip>
     </div>
   );
 };

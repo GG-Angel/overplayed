@@ -1,4 +1,5 @@
 import Image from "@/components/ui/Image";
+import Tooltip from "@/components/ui/Tooltip";
 import type { Swipe } from "@/features/swipe/store/swipeStore";
 import { cn, extractImageUrl } from "@/lib/utils";
 
@@ -18,21 +19,17 @@ const RecentSwipes = ({ swipes, className }: RecentSwipesProps) => (
     )}
   >
     {swipes.slice(-MAX_SWIPES).map(({ item: track, decision }) => (
-      <li key={track.uri} className="group/cover relative w-16">
-        <Image
-          src={extractImageUrl(track.album.images, "sm")}
-          alt={`${track.name}, ${decision === "like" ? "liked" : "disliked"}`}
-          className={cn(
-            "aspect-square rounded-sm border-b-4",
-            decision === "like" ? "border-primary" : "border-destructive"
-          )}
-        />
-        <span
-          aria-hidden="true"
-          className="invisible group-hover/cover:visible absolute top-full left-1/2 z-10 mt-2 max-w-64 -translate-x-1/2 truncate rounded-md bg-foreground px-2 py-1 text-sm text-background pointer-events-none"
-        >
-          {track.name}
-        </span>
+      <li key={track.uri} className="w-16">
+        <Tooltip label={track.name}>
+          <Image
+            src={extractImageUrl(track.album.images, "sm")}
+            alt={`${track.name}, ${decision === "like" ? "liked" : "disliked"}`}
+            className={cn(
+              "aspect-square rounded-sm border-b-4",
+              decision === "like" ? "border-primary" : "border-destructive"
+            )}
+          />
+        </Tooltip>
       </li>
     ))}
   </ul>
