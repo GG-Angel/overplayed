@@ -24,6 +24,7 @@ jobs:
 
     outputs:
       created: ${{ steps.release-please.outputs.release_created }}
+      tag: ${{ steps.release-please.outputs.tag_name }}
       version: ${{ steps.release-please.outputs.version }}
 
     steps:
@@ -78,3 +79,43 @@ jobs:
               tags: |
                 ${{ env.REGISTRY }}/overplayed-web:${{ env.VERSION }}
                 ${{ env.REGISTRY }}/overplayed-web:latest
+
+  deploy:
+    name: Deploy to server
+    needs: [release, publish-images]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      id-token: write
+
+    concurrency:
+      group: deploy
+
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_FI_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+
+      - name: Find the server's IP address
+        id: server
+        run: echo "ip=$(tailscale ip -4 vps)" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy release
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ steps.server.outputs.ip }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PRIVATE_KEY_PASSPHRASE }}
+          script: |
+            set -e
+            cd ~/overplayed
+            git fetch --tags
+            git checkout ${{ needs.release.outputs.tag }}
+            export COMPOSE_FILE=compose.yaml
+            docker compose up -d --pull always --remove-orphans
+            docker compose restart grafana prometheus
