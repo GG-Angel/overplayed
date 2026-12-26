@@ -183,7 +183,6 @@ class RedisConfig(BaseSettings):
         extra="ignore",
     )
 
-    user: str = Field(init=False)
     password: SecretStr = Field(init=False)
     host: str = Field(init=False)
     port: Port = Field(init=False)
@@ -192,7 +191,6 @@ class RedisConfig(BaseSettings):
     def url(self) -> RedisDsn:
         return RedisDsn.build(
             scheme="redis",
-            username=self.user,
             password=self.password.get_secret_value(),
             host=self.host,
             port=self.port,
