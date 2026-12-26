@@ -13,6 +13,7 @@ from src.core.redis import get_redis
 
 @asynccontextmanager
 async def _ignore_redis_errors() -> AsyncGenerator[None]:
+    """Keeps requests working without the cache when Redis is unavailable."""
     try:
         yield
     except RedisError as error:
