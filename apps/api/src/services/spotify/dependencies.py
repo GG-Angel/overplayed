@@ -37,6 +37,7 @@ def get_spotify_cache(
         ttl_users=spotify.user_ttl,
         ttl_playlists=spotify.playlists_ttl,
         ttl_playlist_tracks=spotify.playlist_tracks_ttl,
+        ttl_backup_playlists=spotify.backup_playlists_ttl,
     )
 
 

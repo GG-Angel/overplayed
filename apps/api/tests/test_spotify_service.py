@@ -34,6 +34,7 @@ class ServiceEnv:
             ttl_users=60,
             ttl_playlists=60,
             ttl_playlist_tracks=60,
+            ttl_backup_playlists=60,
         )
         self.background_tasks = set()
         self.service = SpotifyService(

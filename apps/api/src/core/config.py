@@ -60,6 +60,7 @@ class SpotifyConfig(BaseSettings):
     user_ttl: PositiveInt = 60 * 60 * 2
     playlists_ttl: PositiveInt = 90
     playlist_tracks_ttl: PositiveInt = 60 * 60
+    backup_playlists_ttl: PositiveInt = 60 * 60 * 24
 
     playlist_limit: PositiveInt = 50
     playlist_tracks_limit: PositiveInt = 100
