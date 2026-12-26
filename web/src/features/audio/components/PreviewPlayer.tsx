@@ -84,16 +84,23 @@ const AudioPlayer = ({
   );
 
   return (
-    <Card padding="sm" className={cn("flex items-center gap-3 overflow-visible py-2", className)}>
+    <Card
+      padding="sm"
+      className={cn(
+        "flex items-center gap-3 overflow-visible py-2 phone-landscape:border-0 phone-landscape:bg-transparent phone-landscape:p-0 phone-landscape:shadow-none",
+        className
+      )}
+    >
       <IconButton
         size="xs"
         variant="green"
+        className="phone-landscape:p-4.5"
         icon={isPlaying && preview?.url ? Pause : Play}
         disabled={!isPlaying && !preview?.url}
         onClick={handlePlayPause}
         aria-label={isPlaying && preview?.url ? "Pause" : "Play"}
       />
-      <div className="relative flex-1 self-stretch">
+      <div className="relative flex-1 self-stretch phone-landscape:hidden">
         <Waveform
           url={preview?.url}
           waveformRef={waveformRef}

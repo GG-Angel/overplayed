@@ -183,3 +183,19 @@ test("the swipe page fits a small phone without scrolling", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Finish" })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("main").locator("> :last-child")).toBeInViewport({ ratio: 1 });
 });
+
+test.describe("on a phone held sideways", () => {
+  test.use({ viewport: { width: 667, height: 300 }, hasTouch: true, isMobile: true });
+
+  test("every control fits beside the card", async ({ page }) => {
+    await page.goto(SWIPE_URL);
+
+    for (const name of ["Shuffle", "Undo", "Remove", "Play", "Finish", "Keep"]) {
+      await expect(page.getByRole("button", { name })).toBeInViewport({ ratio: 1 });
+    }
+    const overflow = await page.evaluate(
+      "(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight)(document.querySelector('main'))"
+    );
+    expect(overflow).toBe(0);
+  });
+});

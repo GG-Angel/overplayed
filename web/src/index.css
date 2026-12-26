@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "@fontsource-variable/geist";
 
+@custom-variant phone-landscape {
+  @media (orientation: landscape) and (height < 30rem) and (pointer: coarse) {
+    @slot;
+  }
+}
+
 @theme {
   --color-sp-green: oklch(0.7697 0.2124 148.67);
   --color-sp-red: oklch(71.2% 0.194 13.428);
