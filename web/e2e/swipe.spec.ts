@@ -147,3 +147,31 @@ test("refreshing the review page keeps the swipe", async ({ page }) => {
 
   await expect(page.getByRole("button", { name: "Delete Tracks" })).toBeVisible();
 });
+
+test("hovering the progress bar shows recent swipes and their titles", async ({ page }) => {
+  await page.goto(SWIPE_URL);
+  const progress = page.getByRole("region", { name: "Swipe progress" });
+  const recentSwipes = page.getByRole("list", { name: "Recent swipes" });
+
+  await clickButton(page, "Dislike");
+  await expect(page.getByText("You've reached the end!")).toBeVisible();
+  await expect(recentSwipes).toBeHidden();
+
+  await progress.hover();
+  await expect(recentSwipes).toBeVisible();
+
+  await recentSwipes.getByRole("img", { name: "Track, disliked" }).hover();
+  await expect(recentSwipes.getByText("Track", { exact: true })).toBeVisible();
+
+  await clickButton(page, "Undo");
+  await expect(recentSwipes).toBeHidden();
+});
+
+test("recent swipes stay hidden on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 1023, height: 800 });
+  await openSavedSwipes(page);
+
+  await page.getByRole("region", { name: "Swipe progress" }).hover();
+
+  await expect(page.getByRole("list", { name: "Recent swipes" })).toBeHidden();
+});
