@@ -175,3 +175,11 @@ test("recent swipes stay hidden on narrow screens", async ({ page }) => {
 
   await expect(page.getByRole("list", { name: "Recent swipes" })).toBeHidden();
 });
+
+test("the swipe page fits a small phone without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.goto(SWIPE_URL);
+
+  await expect(page.getByRole("button", { name: "Finish" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("main").locator("> :last-child")).toBeInViewport({ ratio: 1 });
+});
