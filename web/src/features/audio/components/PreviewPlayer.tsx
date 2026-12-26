@@ -93,7 +93,7 @@ const AudioPlayer = ({
     >
       <IconButton
         size="xs"
-        className="text-foreground phone-landscape:p-4.5"
+        className="phone-landscape:p-4.5"
         icon={isPlaying && preview?.url ? Pause : Play}
         disabled={!isPlaying && !preview?.url}
         onClick={handlePlayPause}
