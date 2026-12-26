@@ -119,3 +119,4 @@ jobs:
             export COMPOSE_FILE=compose.yaml
             docker compose up -d --pull always --remove-orphans
             docker compose restart grafana prometheus
+            docker image prune -af
