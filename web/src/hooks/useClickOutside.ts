@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 const useClickOutside = <T extends HTMLElement = HTMLElement>(
   handler: (event: MouseEvent | TouchEvent) => void,

@@ -1,38 +1,49 @@
-import { cn } from "@/lib/utils";
 import { Heart, X } from "lucide-react";
+import { type Swipe, splitSwipes } from "@/features/swipe/store/swipeStore";
+import { cn } from "@/lib/utils";
+import RecentSwipes from "./RecentSwipes";
 
 type SwipeProgressProps = {
-  likes: number;
-  dislikes: number;
+  swipes: Swipe[];
   total: number;
   className?: string;
 };
 
-const SwipeProgress = ({ likes, dislikes, total, className }: SwipeProgressProps) => {
+const SwipeProgress = ({ swipes, total, className }: SwipeProgressProps) => {
+  const { likes, dislikes } = splitSwipes(swipes);
+  const hasSwipes = swipes.length > 0;
   const toPercent = (value: number) => (total > 0 ? (value / total) * 100 : 0);
-  const remaining = Math.max(total - likes - dislikes, 0);
+  const remaining = Math.max(total - swipes.length, 0);
 
   const segments = [
-    { key: "dislikes", width: toPercent(dislikes), className: "bg-destructive" },
+    { key: "dislikes", width: toPercent(dislikes.length), className: "bg-destructive" },
     {
       key: "likes",
-      width: toPercent(likes),
+      width: toPercent(likes.length),
       className: "bg-primary",
-      style: { marginLeft: dislikes > 0 ? "2px" : "0" },
+      style: { marginLeft: dislikes.length > 0 ? "2px" : "0" },
     },
   ];
 
   return (
-    <div className={cn("flex flex-col", className)}>
+    <section
+      aria-label="Swipe progress"
+      tabIndex={hasSwipes ? 0 : undefined}
+      className={cn(
+        "group relative flex flex-col -my-2 py-2 rounded-xl transition-colors",
+        hasSwipes && "lg:hover:bg-card/50",
+        className
+      )}
+    >
       <div className="flex items-center gap-2">
-        <p className="text-destructive min-w-12 text-right text-sm">{dislikes}</p>
+        <p className="text-destructive lg:min-w-12 text-right text-sm">{dislikes.length}</p>
         <X className="text-destructive shrink-0" />
         <div
           className="flex mx-2 h-1 w-full overflow-hidden rounded-full bg-card"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={total}
-          aria-valuenow={likes + dislikes}
+          aria-valuenow={swipes.length}
           aria-label="Swipe progress"
         >
           {segments.map(({ key, width, style, className }) => (
@@ -44,10 +55,15 @@ const SwipeProgress = ({ likes, dislikes, total, className }: SwipeProgressProps
           ))}
         </div>
         <Heart className="size-4.75 text-primary shrink-0" />
-        <p className="text-primary min-w-12 text-left text-sm">{likes}</p>
+        <p className="text-primary lg:min-w-12 text-left text-sm">{likes.length}</p>
       </div>
-      <p className="text-center text-sm text-muted">{remaining} left</p>
-    </div>
+      <p className="text-center text-sm text-muted phone-landscape:hidden">{remaining} left</p>
+      {hasSwipes && (
+        <div className="hidden lg:block invisible opacity-0 absolute top-full inset-x-0 z-10 pt-2 transition-[opacity,visibility] duration-150 group-hover:visible group-hover:opacity-100 group-hover:delay-150 group-focus:visible group-focus:opacity-100">
+          <RecentSwipes swipes={swipes} />
+        </div>
+      )}
+    </section>
   );
 };
 

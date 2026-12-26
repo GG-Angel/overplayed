@@ -1,0 +1,37 @@
+[
+  {
+    "id": "spotify-renew-token",
+    "httpRequest": { "method": "POST", "path": "/spotify/token" },
+    "httpResponse": {
+      "statusCode": 200,
+      "body": {
+        "access_token": "mock-access-token",
+        "refresh_token": "mock-refresh-token",
+        "expires_in": 3600
+      }
+    }
+  },
+  {
+    "id": "spotify-list-users",
+    "httpRequest": { "method": "GET", "path": "/spotify/api/s4d/warp/clients/.+/users" },
+    "httpResponse": { "statusCode": 200, "body": { "users": [] } }
+  },
+  {
+    "id": "spotify-add-user",
+    "httpRequest": { "method": "POST", "path": "/spotify/api/ws4d/warp/clients/.+/users" },
+    "httpResponseTemplate": {
+      "templateType": "VELOCITY",
+      "templateFile": "/config/templates/add-user.vm"
+    }
+  },
+  {
+    "id": "spotify-remove-user",
+    "httpRequest": { "method": "DELETE", "path": "/spotify/api/ws4d/warp/clients/.+/users/id/.+" },
+    "httpResponse": { "statusCode": 200, "body": {} }
+  },
+  {
+    "id": "resend-send-email",
+    "httpRequest": { "method": "POST", "path": "/resend/emails" },
+    "httpResponse": { "statusCode": 200, "body": { "id": "mock-email-id" } }
+  }
+]

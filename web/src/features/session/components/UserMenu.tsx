@@ -1,27 +1,29 @@
+import { ChartLine, ExternalLink, LogOut, User } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
 import Button from "@/components/ui/buttons/Button";
-import useAuth from "../auth/useAuth";
-import Avatar from "./Avatar";
-import DropdownAccessStatusItem from "./AccessStatus";
-import { Spinner } from "@/components/ui/Spinner";
 import Dropdown from "@/components/ui/dropdown/Dropdown";
 import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
-import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
-import { useNavigate } from "react-router-dom";
-import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
 import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
+import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
+import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
+import { Spinner } from "@/components/ui/Spinner";
+import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import { openExternalUrl } from "@/lib/utils";
-import { ChartLine, ExternalLink, LogOut, User } from "lucide-react";
-import { useCallback, useState } from "react";
+import useAuth from "../auth/useAuth";
+import Avatar from "./Avatar";
+import DropdownAccessStatusItem from "./DropdownAccessStatusItem";
 
 const UserMenu = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { user, isLoading, login, logout, isLoggingOut } = useAuth();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const leave = useUnsavedCutsStore((state) => state.leave);
 
   const handleLogout = useCallback(() => {
-    navigate("/");
+    router.push("/");
     logout();
-  }, [logout, navigate]);
+  }, [logout, router]);
 
   if (isLoading) {
     return (
@@ -61,7 +63,7 @@ const UserMenu = () => {
           Profile
           <ExternalLink className="size-4 ml-auto opacity-50" />
         </DropdownMenuButton>
-        <DropdownMenuButton onClick={() => navigate("/statistics")}>
+        <DropdownMenuButton onClick={() => leave(() => router.push("/statistics"))}>
           <ChartLine className="size-4.5" />
           Statistics
         </DropdownMenuButton>

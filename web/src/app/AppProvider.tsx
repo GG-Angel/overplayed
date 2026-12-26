@@ -1,13 +1,13 @@
-/// <reference types="vite-plugin-svgr/client" />
+"use client";
 
-import { QUERY_CONFIG } from "@/api/queries";
-import AuthProvider from "@/features/session/auth/AuthProvider";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { QUERY_CONFIG } from "@/api/queries";
+import LeaveDialog from "@/features/swipe/components/LeaveDialog";
 
 type AppProviderProps = {
-  children?: ReactNode;
+  children: ReactNode;
 };
 
 export const AppProvider = ({ children }: AppProviderProps) => {
@@ -15,8 +15,9 @@ export const AppProvider = ({ children }: AppProviderProps) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {import.meta.env.DEV && <ReactQueryDevtools />}
-      <AuthProvider>{children}</AuthProvider>
+      {process.env.NODE_ENV === "development" && <ReactQueryDevtools />}
+      {children}
+      <LeaveDialog />
     </QueryClientProvider>
   );
 };

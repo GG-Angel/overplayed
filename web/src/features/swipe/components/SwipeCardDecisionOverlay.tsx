@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
+import { type MotionValue, motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
-import { motion, type MotionValue } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 type SwipeCardDecisionOverlayProps = {
   icon: LucideIcon;

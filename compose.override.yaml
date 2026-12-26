@@ -1,25 +1,63 @@
 services:
+  web:
+    build: &web-build
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        NEXT_PUBLIC_CLOUDFLARE_SITE_KEY: 1x00000000000000000000AA
+    ports: !override
+      - 127.0.0.1:5173:8080
+    environment:
+      - APP_FRONTEND_URL=http://127.0.0.1:5173
+
   api:
-    build:
+    build: &api-build
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
       - APP_DEBUG=true
       - APP_FRONTEND_URL=http://127.0.0.1:5173
-      - APP_API_URL=http://127.0.0.1:8080
+      - CLOUDFLARE_TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+    ports:
+      - 127.0.0.1:8080:8080
 
-  queue:
-    build:
-      context: .
-      dockerfile: apps/queue/Dockerfile
+  worker:
+    build: *api-build
     environment:
       - APP_DEBUG=true
       - APP_FRONTEND_URL=http://127.0.0.1:5173
-      - APP_API_URL=http://127.0.0.1:8080
+      - CLOUDFLARE_TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+      - SPOTIFY_TOKEN_URL=http://mockserver:1080/spotify/token
+      - SPOTIFY_USER_MANAGEMENT_URL=http://mockserver:1080/spotify/api
+      - RESEND_API_URL=http://mockserver:1080/resend
+    depends_on:
+      mockserver:
+        condition: service_started
+
+  mockserver:
+    image: mockserver/mockserver:9.4.1
+    container_name: overplayed-mockserver
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:1080:1080
+    environment:
+      - MOCKSERVER_INITIALIZATION_JSON_PATH=/config/expectations.json
+    volumes:
+      - ./infra/mockserver:/config
+    networks:
+      - external
+      - internal
+
+  migrate-auth:
+    build: *web-build
+
+  migrate-api:
+    build: *api-build
 
   grafana:
     environment:
       - GF_SERVER_ROOT_URL=http://localhost:3000
+      - GF_SMTP_ENABLED=false
 
   prometheus:
     ports:

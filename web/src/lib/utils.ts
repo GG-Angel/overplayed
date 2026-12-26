@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import type { Image } from "@/types/spotify";
+import type { ImageResponse } from "@/api/generated/model";
 import { PLACEHOLDER_IMAGE_URL } from "./constants";
 
 export function cn(...inputs: ClassValue[]): string {
@@ -15,7 +15,7 @@ export function fallbackImageUrl(url: string | null | undefined): string {
   return url ?? PLACEHOLDER_IMAGE_URL;
 }
 
-export function extractImageUrl(images: Image[], size: "sm" | "lg"): string {
+export function extractImageUrl(images: ImageResponse[], size: "sm" | "lg"): string {
   const index = size === "sm" ? -1 : 0;
   return fallbackImageUrl(images.at(index)?.url);
 }

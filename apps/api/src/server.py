@@ -1,92 +1,104 @@
-from contextlib import asynccontextmanager
+from collections.abc import AsyncGenerator, Callable
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from importlib.metadata import version
 from typing import Literal
 
-from aiohttp import ClientSession
-from fastapi import APIRouter, FastAPI, Response, status
-from fastapi.middleware.cors import CORSMiddleware
-from redis.asyncio import Redis
-from slowapi import _rate_limit_exceeded_handler
-from slowapi.errors import RateLimitExceeded
+from aiohttp import ClientSession, ClientTimeout
+from fastapi import APIRouter, FastAPI
+from fastapi.routing import APIRoute
+from fastapi_problem.handler import add_exception_handler
 
-from src.cache.client import RedisClient
+from src.core.config import Config
 from src.core.database import build_engine, build_sessionmaker
-from src.core.limiter import limiter
-from src.core.oauth import build_spotify_oauth
+from src.core.limiter import build_rate_limiter
+from src.core.problems import RateLimitedError, eh
 from src.core.redis import build_redis_pool
-from src.routes import auth, playlists, previews, stats, users
-from src.services.auth.evictions import build_eviction_consumer
-from src.services.spotify.cache import build_spotify_cache
-from src.settings import APP_STATE_KEY, settings
-from src.state import State
+from src.routes import playlists, previews, queue, stats, users
+from src.services.queue import build_queue_service
+from src.services.queue.spotify.validator import SpotifyUserValidator
+from src.services.turnstile import TurnstileVerifier
+from src.state import APP_STATE_KEY, State
+
+type Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    db_engine = build_engine(settings)
-    db_sessionmaker = build_sessionmaker(db_engine)
-    redis_pool = build_redis_pool(settings)
-    oauth = build_spotify_oauth()
+def build_lifespan(config: Config) -> Lifespan:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+        db_engine = build_engine(config.postgres)
+        db_sessionmaker = build_sessionmaker(db_engine)
+        redis_pool = build_redis_pool(config.redis)
 
-    redis = Redis(connection_pool=redis_pool)
-    eviction_consumer = build_eviction_consumer(
-        redis,
-        build_spotify_cache(RedisClient(redis), settings),
-        settings,
+        try:
+            async with ClientSession(
+                timeout=ClientTimeout(total=config.app.http_timeout)
+            ) as session:
+                queue_service = build_queue_service(
+                    db_sessionmaker,
+                    SpotifyUserValidator(session),
+                    config.queue,
+                    config.app,
+                )
+
+                app.state[APP_STATE_KEY] = State(
+                    config=config,
+                    session=session,
+                    db_engine=db_engine,
+                    db_sessionmaker=db_sessionmaker,
+                    redis_pool=redis_pool,
+                    rate_limiter=build_rate_limiter(
+                        config.redis, enabled=not config.app.debug
+                    ),
+                    queue_service=queue_service,
+                    turnstile_verifier=TurnstileVerifier(
+                        session, config.turnstile.secret.get_secret_value()
+                    ),
+                )
+
+                yield
+        finally:
+            await db_engine.dispose()
+            await redis_pool.disconnect()
+
+    return lifespan
+
+
+def build_app(debug: bool = False, lifespan: Lifespan | None = None) -> FastAPI:
+    app = FastAPI(
+        title="Overplayed API",
+        version=version("api"),
+        lifespan=lifespan,
+        openapi_url="/api/openapi.json" if debug else None,
+        docs_url="/api/docs" if debug else None,
+        redoc_url=None,
+        generate_unique_id_function=_operation_id,
     )
 
-    async with ClientSession() as session:
-        app.state[APP_STATE_KEY] = State(
-            settings=settings,
-            session=session,
-            db_engine=db_engine,
-            db_sessionmaker=db_sessionmaker,
-            redis_pool=redis_pool,
-            oauth=oauth,
-        )
+    add_exception_handler(app, eh)
 
-        eviction_consumer.start()
-
-        yield
-
-        await eviction_consumer.stop()
-
-    await redis.aclose()
-    await db_engine.dispose()
-    await redis_pool.disconnect()
-
-
-def build_app() -> FastAPI:
-    app = FastAPI(lifespan=lifespan)
-
-    # rate limiting
-    app.state.limiter = limiter
-    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # pyright: ignore[reportArgumentType] # ty:ignore[invalid-argument-type]
-
-    # cors
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[settings.app_frontend_url],
-        allow_credentials=True,
-        allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["*"],
+    rate_limited = APIRouter(
+        responses={429: eh.generate_swagger_response(RateLimitedError)}
     )
+
+    rate_limited.include_router(users.router, prefix="/users", tags=["users"])
+    rate_limited.include_router(
+        playlists.router, prefix="/playlists", tags=["playlists"]
+    )
+    rate_limited.include_router(previews.router, prefix="/previews", tags=["previews"])
+    rate_limited.include_router(stats.router, prefix="/stats", tags=["stats"])
+    rate_limited.include_router(queue.router, prefix="/queue", tags=["queue"])
 
     root = APIRouter(prefix="/api")
+    root.include_router(rate_limited)
 
-    root.include_router(auth.router, prefix="/auth", tags=["auth"])
-    root.include_router(users.router, prefix="/users", tags=["users"])
-    root.include_router(playlists.router, prefix="/playlists", tags=["playlists"])
-    root.include_router(previews.router, prefix="/previews", tags=["previews"])
-    root.include_router(stats.router, prefix="/stats", tags=["stats"])
-
-    @root.get("/health")
-    def handle_healthcheck() -> Literal["ok!"]:
+    @root.get("/health", tags=["health"])
+    def health_check() -> Literal["ok!"]:
         return "ok!"
-
-    @root.get("/favicon.ico")
-    def handle_favicon() -> Response:
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     app.include_router(root)
 
     return app
+
+
+def _operation_id(route: APIRoute) -> str:
+    return route.name

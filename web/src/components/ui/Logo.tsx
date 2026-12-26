@@ -1,11 +1,13 @@
 import { SkipForward } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { useGetPlaylist } from "@/api/generated/playlists";
 import { extractPlaylistCoverUrl } from "@/components/playlist/cover";
+import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import Image from "./Image";
-import { usePlaylist } from "@/api/queries";
 
 const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
-  const { data: playlist } = usePlaylist(playlistId);
+  const { data: playlist } = useGetPlaylist(playlistId);
 
   if (!playlist) return null;
 
@@ -25,16 +27,24 @@ const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
 };
 
 const Logo = () => {
-  const { playlistId } = useParams();
+  const { playlistId } = useParams<{ playlistId?: string }>();
+  const router = useRouter();
+  const leave = useUnsavedCutsStore((state) => state.leave);
 
   return (
     <Link
-      to="/"
+      href="/"
+      onNavigate={(event) => {
+        event.preventDefault();
+        leave(() => router.push("/"));
+      }}
       aria-label="Overplayed - Navigate Home"
-      className="inline-flex items-center gap-1.5 h-9 select-none overflow-hidden"
+      className="inline-flex items-center gap-1.5 h-9 select-none overflow-hidden phone-landscape:max-w-[calc(50%-8.5rem)]"
     >
       <SkipForward className="text-primary shrink-0" />
-      <span className="text-lg font-semibold hidden sm:block">Overplayed</span>
+      <span className="text-lg font-semibold hidden sm:block phone-landscape:hidden">
+        Overplayed
+      </span>
       {playlistId && <LogoPlaylistCrumb playlistId={playlistId} />}
     </Link>
   );

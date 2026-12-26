@@ -1,14 +1,16 @@
-import { useNavigate } from "react-router-dom";
-import MessageState from "./MessageState";
+"use client";
+
 import { Undo2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { KAOMOJIS } from "@/lib/constants";
+import MessageState from "./MessageState";
 
 type ErrorStateProps = {
   message?: string;
 };
 
 const ErrorState = ({ message = "Unexpected error!" }: ErrorStateProps) => {
-  const navigate = useNavigate();
+  const router = useRouter();
 
   return (
     <MessageState
@@ -20,7 +22,7 @@ const ErrorState = ({ message = "Unexpected error!" }: ErrorStateProps) => {
           label: "Return Home",
           icon: Undo2,
           variant: "tertiary",
-          onClick: () => navigate("/", { replace: true }),
+          onClick: () => router.replace("/"),
         },
       ]}
     />

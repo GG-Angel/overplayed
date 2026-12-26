@@ -1,5 +1,5 @@
+import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
-import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 
 export type WaveformHandler = {
   play: () => void;
@@ -13,12 +13,13 @@ export type WaveformHandler = {
 const FALLBACK_HEIGHT = 40;
 
 /**
- * `destroy()` aborts an in-flight `load()`, and `play()` rejects when the media
- * is torn down mid-playback. Both happen on unmount, so an abort here is
- * expected teardown rather than a failure worth reporting.
+ * Playback rejects with `AbortError` when the media is torn down on unmount,
+ * and with `NotAllowedError` when the browser blocks autoplay before the user
+ * has interacted with the page. Neither is a failure worth reporting.
  */
-const ignoreAbort = (error: unknown) => {
-  if (error instanceof DOMException && error.name === "AbortError") return;
+const ignoreExpectedErrors = (error: unknown) => {
+  if (error instanceof DOMException && ["AbortError", "NotAllowedError"].includes(error.name))
+    return;
   console.error("Waveform playback failed:", error);
 };
 
@@ -86,19 +87,19 @@ const Waveform = ({
     const unsubs = [
       ws.current.on("ready", () => {
         ws.current?.setVolume(volumeRef.current);
-        ws.current?.play().catch(ignoreAbort);
+        ws.current?.play().catch(ignoreExpectedErrors);
         callbacks.current.onReady?.();
       }),
       ws.current.on("finish", () => {
         ws.current?.seekTo(0);
-        ws.current?.play().catch(ignoreAbort);
+        ws.current?.play().catch(ignoreExpectedErrors);
       }),
       ws.current.on("play", () => callbacks.current.onPlay?.()),
       ws.current.on("pause", () => callbacks.current.onPause?.()),
     ];
 
     return () => {
-      unsubs.forEach((unsub) => unsub());
+      for (const unsub of unsubs) unsub();
       ws.current?.destroy();
       releaseMedia(media);
     };
@@ -118,36 +119,34 @@ const Waveform = ({
       ws.current.pause();
       return;
     }
-    ws.current.load(url).catch(ignoreAbort);
+    ws.current.load(url).catch(ignoreExpectedErrors);
   }, [url]);
 
-  const skipPlayback = (direction: "forward" | "backward") => {
-    if (!ws.current) return;
-    const current = ws.current.getCurrentTime();
-    const duration = ws.current.getDuration();
+  useImperativeHandle(waveformRef, () => {
+    const skipPlayback = (direction: "forward" | "backward") => {
+      if (!ws.current) return;
+      const current = ws.current.getCurrentTime();
+      const duration = ws.current.getDuration();
 
-    const wrap = (value: number, max: number) => ((value % max) + max) % max;
+      const wrap = (value: number, max: number) => ((value % max) + max) % max;
 
-    const seekPosition =
-      direction === "forward"
-        ? wrap(current + 5, duration) / duration
-        : wrap(current - 5, duration) / duration;
+      const seekPosition =
+        direction === "forward"
+          ? wrap(current + 5, duration) / duration
+          : wrap(current - 5, duration) / duration;
 
-    ws.current.seekTo(seekPosition);
-  };
+      ws.current.seekTo(seekPosition);
+    };
 
-  useImperativeHandle(
-    waveformRef,
-    () => ({
-      play: () => ws.current?.play().catch(ignoreAbort),
+    return {
+      play: () => ws.current?.play().catch(ignoreExpectedErrors),
       pause: () => ws.current?.pause(),
       playPause: () => ws.current?.playPause(),
       isPlaying: () => ws.current?.isPlaying() ?? false,
       skipForward: () => skipPlayback("forward"),
       skipBackward: () => skipPlayback("backward"),
-    }),
-    []
-  );
+    };
+  }, []);
 
   return <div ref={containerRef} className={className} />;
 };

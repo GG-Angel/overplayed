@@ -1,73 +1,88 @@
-# React + TypeScript + Vite
+# Overplayed Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The Overplayed web app. Next.js serves the React app, handles Spotify login with Better Auth, and forwards API requests to the Python API.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+You need [Bun](https://bun.sh) and Docker.
 
-## React Compiler
+### 1. Add the redirect URI to your Spotify app
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```text
+http://127.0.0.1:5173/api/auth/callback/spotify
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 2. Start the backend
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+In the root folder, copy `.env.example` to `.env` and fill it in. Then run:
 
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```sh
+docker compose up -d --build api worker
 ```
+
+This also starts Postgres, Redis and MockServer, which stands in for Resend and Spotify's user management API. Verification links appear in its [dashboard](http://127.0.0.1:1080/mockserver/dashboard), under `POST /resend/emails`.
+
+### 3. Configure the web app
+
+In this folder, run:
+
+```sh
+bun install
+cp .env.example .env.local
+```
+
+Then fill in `.env.local`:
+
+| Variable                                                           | Value                                                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `BETTER_AUTH_SECRET`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | Same as in the root `.env`                                        |
+| `DATABASE_URL`                                                     | Use the Postgres user, password and database from the root `.env` |
+| `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY`                                  | `1x00000000000000000000AA`, a test key that always passes         |
+
+The test key only works with Cloudflare's test secret, which `compose.override.yaml` sets for the API in place of the one in the root `.env`.
+
+### 4. Create the auth tables
+
+```sh
+bunx --bun prisma migrate dev
+```
+
+## Running the app
+
+```sh
+bun run dev
+```
+
+Open <http://127.0.0.1:5173>. Don't use `localhost`, because Spotify login won't work there.
+
+To run everything in containers instead, stop `bun run dev` and run `docker compose up -d --build`. Both use port 5173.
+
+## Testing
+
+| Command              | What it runs                                        |
+| -------------------- | --------------------------------------------------- |
+| `bun run test`       | Unit tests for components, hooks and server code    |
+| `bun run test:watch` | The same, rerun on every change                     |
+| `bun run test:e2e`   | Browser tests against a production build, in `e2e/` |
+
+- **Unit tests** need Docker running, because the server tests use a real Postgres.
+- **Browser tests** need Chromium. Install it once with `bunx playwright install chromium`.
+- Browser tests use fake data from `e2e/fixtures.ts`. They never reach the real API, Spotify or Cloudflare.
+
+## Changing the auth tables
+
+Prisma manages Better Auth's tables, in the Postgres schema `auth`. If a Better Auth upgrade or a change to `src/server/auth.ts` affects them:
+
+1. Update the models:
+
+   ```sh
+   bunx --bun auth generate
+   ```
+
+2. Create a migration:
+
+   ```sh
+   bunx --bun prisma migrate dev --name <change>
+   ```
+
+3. Commit `prisma/schema.prisma` and the new migration.

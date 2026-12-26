@@ -1,21 +1,21 @@
-import { lazy, useCallback, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { lazy, useCallback, useRef, useState } from "react";
+import type { TrackPreviewResponse } from "@/api/generated/model";
 import IconButton from "@/components/ui/buttons/IconButton";
-import WaveformSkeleton from "./WaveformSkeleton";
-import VolumeControl from "./VolumeControl";
-import type { WaveformHandler } from "./Waveform";
+import Card from "@/components/ui/cards/Card";
+import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { PREVIEW_SHORTCUTS } from "@/lib/shortcuts";
-import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
-import type { TrackPreview } from "@/types/spotify";
-import Card from "@/components/ui/cards/Card";
+import { cn } from "@/lib/utils";
+import VolumeControl from "./VolumeControl";
+import type { WaveformHandler } from "./Waveform";
+import WaveformSkeleton from "./WaveformSkeleton";
 
 const Waveform = lazy(() => import("./Waveform"));
 
 type PreviewPlayerProps = {
-  preview: TrackPreview | null | undefined;
+  preview: TrackPreviewResponse | null | undefined;
   isLoading: boolean;
   isError: boolean;
   className?: string;
@@ -34,7 +34,9 @@ const AudioPlayer = ({
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(() =>
-    loadFromStorage(localStorage, storageKeys.volume, DEFAULT_VOLUME)
+    window.matchMedia("(pointer: coarse) and ((width < 48rem) or (height < 30rem))").matches
+      ? 1
+      : loadFromStorage(localStorage, storageKeys.volume, DEFAULT_VOLUME)
   );
   const [muteCount, setMuteCount] = useState(0);
   const waveformRef = useRef<WaveformHandler>(null);
@@ -82,15 +84,22 @@ const AudioPlayer = ({
   );
 
   return (
-    <Card padding="sm" className={cn("flex items-center gap-3 overflow-visible py-2", className)}>
+    <Card
+      padding="sm"
+      className={cn(
+        "flex items-center gap-3 overflow-visible py-2 phone-landscape:border-0 phone-landscape:bg-transparent phone-landscape:p-0 phone-landscape:shadow-none",
+        className
+      )}
+    >
       <IconButton
         size="xs"
-        variant="green"
+        className="phone-landscape:p-4.5"
         icon={isPlaying && preview?.url ? Pause : Play}
         disabled={!isPlaying && !preview?.url}
         onClick={handlePlayPause}
+        aria-label={isPlaying && preview?.url ? "Pause" : "Play"}
       />
-      <div className="relative flex-1 self-stretch">
+      <div className="relative flex-1 self-stretch phone-landscape:hidden">
         <Waveform
           url={preview?.url}
           waveformRef={waveformRef}

@@ -1,0 +1,68 @@
+import { expect, test } from "vitest";
+import type { TrackResponse } from "@/api/generated/model";
+import { createSwipeStore, hasUnsavedCuts, type Swipe, splitSwipes } from "./swipeStore";
+
+const buildSwipe = (id: string, decision: Swipe["decision"]): Swipe => ({
+  item: { id } as TrackResponse,
+  decision,
+});
+
+test("starts from the saved swipes", () => {
+  const savedSwipes = [buildSwipe("a", "like"), buildSwipe("b", "dislike")];
+
+  const { swipes, options } = createSwipeStore(savedSwipes).getState();
+
+  expect(swipes).toEqual(savedSwipes);
+  expect(options).toEqual({ backup_enabled: true, remove_from_likes: false });
+});
+
+test("records and undoes swipes", () => {
+  const store = createSwipeStore([]);
+  const first = buildSwipe("a", "like");
+  store.getState().recordSwipe(first);
+  store.getState().recordSwipe(buildSwipe("b", "dislike"));
+
+  store.getState().undoSwipe();
+
+  expect(store.getState().swipes).toEqual([first]);
+});
+
+test("splits swipes by decision", () => {
+  const swipes = [
+    buildSwipe("a", "like"),
+    buildSwipe("b", "dislike"),
+    buildSwipe("c", "like"),
+    buildSwipe("d", "dislike"),
+  ];
+
+  const { likes, dislikes } = splitSwipes(swipes);
+
+  expect(likes.map((track) => track.id)).toEqual(["a", "c"]);
+  expect(dislikes.map((track) => track.id)).toEqual(["b", "d"]);
+});
+
+test("shuffles only the tracks not swiped yet", () => {
+  const store = createSwipeStore([]);
+  store.getState().shuffle(6);
+  store.getState().recordSwipe(buildSwipe("a", "like"));
+  store.getState().recordSwipe(buildSwipe("b", "dislike"));
+  const swipedIndices = store.getState().shuffledIndices.slice(0, 2);
+
+  store.getState().shuffle(6);
+
+  const { shuffledIndices } = store.getState();
+  expect(shuffledIndices.slice(0, 2)).toEqual(swipedIndices);
+  expect(shuffledIndices.toSorted()).toEqual([0, 1, 2, 3, 4, 5]);
+});
+
+test("has unsaved cuts until they are submitted", () => {
+  const store = createSwipeStore([]);
+  store.getState().recordSwipe(buildSwipe("a", "like"));
+  expect(hasUnsavedCuts(store.getState())).toBe(false);
+
+  store.getState().recordSwipe(buildSwipe("b", "dislike"));
+  expect(hasUnsavedCuts(store.getState())).toBe(true);
+
+  store.getState().markSubmitted();
+  expect(hasUnsavedCuts(store.getState())).toBe(false);
+});

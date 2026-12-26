@@ -1,36 +1,32 @@
-import { useMemo, useState } from "react";
-import useSwipes, { type Swipe } from "../hooks/useSwipes";
-import { SwipeContext } from "./SwipeContext";
-import { Outlet, useParams } from "react-router-dom";
+"use client";
+
+import { useParams } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
+import { useStore } from "zustand";
+import type { PlaylistResponse, TrackResponse } from "@/api/generated/model";
+import { useGetPlaylist } from "@/api/generated/playlists";
+import { usePlaylistTracks } from "@/api/queries";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
-import useNavBlocker from "@/hooks/useNavBlocker";
-import Modal from "@/components/ui/Modal";
-import Button from "@/components/ui/buttons/Button";
-import { Play, Undo2 } from "lucide-react";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
-import useShuffleTracks from "../hooks/useShuffleTracks";
-import type { SwipesForm } from "@/types/swipes";
-import type { Playlist, Track } from "@/types/spotify";
-import { usePlaylist, usePlaylistTracks } from "@/api/queries";
+import { createSwipeStore, hasUnsavedCuts, type Swipe } from "../store/swipeStore";
+import { useUnsavedCutsStore } from "../store/unsavedCutsStore";
+import { SwipeContext } from "./SwipeContext";
 
 type SwipeProviderProps = {
-  playlist: Playlist;
-  tracks: Track[];
+  children: ReactNode;
+};
+
+type SwipeProviderInnerProps = SwipeProviderProps & {
+  playlist: PlaylistResponse;
+  tracks: TrackResponse[];
   hasLoadedAllTracks: boolean;
 };
 
-const initialOptions: SwipesForm["options"] = {
-  backup_enabled: true,
-  remove_from_likes: false,
-};
-
-const SwipeProvider = () => {
-  const { playlistId } = useParams();
-  const playlist = usePlaylist(playlistId);
+const SwipeProvider = ({ children }: SwipeProviderProps) => {
+  const { playlistId } = useParams<{ playlistId: string }>();
+  const playlist = useGetPlaylist(playlistId);
   const tracks = usePlaylistTracks(playlistId);
-
-  if (!playlistId) return <ErrorState message="No Playlist Provided" />;
 
   if (playlist.isError) return <ErrorState message="Failed to Load Playlist" />;
   if (tracks.isError) return <ErrorState message="Failed to Load Tracks" />;
@@ -45,85 +41,54 @@ const SwipeProvider = () => {
       playlist={playlist.data}
       tracks={tracks.data}
       hasLoadedAllTracks={!tracks.isFetching}
-    />
+    >
+      {children}
+    </SwipeProviderInner>
   );
 };
 
-const SwipeProviderInner = ({ playlist, tracks, hasLoadedAllTracks }: SwipeProviderProps) => {
-  const [options, setOptions] = useState<SwipesForm["options"]>(initialOptions);
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-  const [persistedSwipes] = useState<Swipe<Track>[]>(
-    loadFromStorage<Swipe<Track>[]>(
+const SwipeProviderInner = ({
+  children,
+  playlist,
+  tracks,
+  hasLoadedAllTracks,
+}: SwipeProviderInnerProps) => {
+  const [savedSwipes] = useState(() =>
+    loadFromStorage<Swipe[]>(
       sessionStorage,
       storageKeys.swipes(playlist.id, playlist.snapshot_id),
       []
     )
   );
-  const session = useSwipes<Track>(persistedSwipes);
-  const currentIndex = session.swipes.length;
+  const [store] = useState(() => createSwipeStore(savedSwipes));
+  const shuffledIndices = useStore(store, (state) => state.shuffledIndices);
+  const unsavedCuts = useStore(store, hasUnsavedCuts);
+  const setHasUnsavedCuts = useUnsavedCutsStore((state) => state.setHasUnsavedCuts);
 
-  const orderedTracks = useMemo(() => {
-    const persistedTracks = persistedSwipes.map((swipe) => swipe.item);
-    const persistedTrackIds = new Set(persistedTracks.map((track) => track.id));
-    return [...persistedTracks, ...tracks.filter((track) => !persistedTrackIds.has(track.id))];
-  }, [persistedSwipes, tracks]);
+  const savedTracks = savedSwipes.map((swipe) => swipe.item);
+  const savedTrackIds = new Set(savedTracks.map((track) => track.id));
+  const orderedTracks = [...savedTracks, ...tracks.filter((track) => !savedTrackIds.has(track.id))];
+  const shuffledTracks = [
+    ...shuffledIndices.map((i) => orderedTracks[i]),
+    ...orderedTracks.slice(shuffledIndices.length),
+  ];
 
-  const { tracks: shuffledTracks, shuffle } = useShuffleTracks(orderedTracks, currentIndex);
-
-  const contextValue = useMemo(
-    () => ({
-      session,
-      options,
-      setOptions,
-      hasSubmitted,
-      setHasSubmitted,
-      shuffle,
-      currentIndex,
-      hasLoadedAllTracks,
-      playlist,
-      tracks: shuffledTracks,
-      tracksLoaded: tracks.length,
-    }),
-    [
-      session,
-      options,
-      hasSubmitted,
-      shuffle,
-      currentIndex,
-      hasLoadedAllTracks,
-      playlist,
-      shuffledTracks,
-      tracks.length,
-    ]
-  );
-
-  const exitBlocker = useNavBlocker(
-    session.dislikes.length > 0 && !hasSubmitted,
-    `/playlists/${playlist.id}/swipe`
-  );
+  useEffect(() => {
+    setHasUnsavedCuts(unsavedCuts);
+    return () => setHasUnsavedCuts(false);
+  }, [unsavedCuts, setHasUnsavedCuts]);
 
   return (
-    <SwipeContext.Provider value={contextValue}>
-      <Outlet />
-      {exitBlocker.state === "blocked" && (
-        <Modal onClose={() => exitBlocker.reset()} className="flex flex-col gap-6 max-w-2xl">
-          <div className="flex flex-col gap-2">
-            <h2>Leave without submitting?</h2>
-            <p className="text-muted">
-              Your swipes haven't been submitted yet. If your playlist changes before you return,
-              you'll lose your progress.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 lg:w-1/2 lg:self-end gap-2">
-            <Button icon={Undo2} variant="secondary" onClick={() => exitBlocker.proceed()}>
-              Leave
-            </Button>
-            <Button icon={Play} variant="primary" onClick={() => exitBlocker.reset()}>
-              Stay
-            </Button>
-          </div>
-        </Modal>
-      )}
+    <SwipeContext.Provider
+      value={{
+        store,
+        playlist,
+        tracks: shuffledTracks,
+        tracksLoaded: tracks.length,
+        hasLoadedAllTracks,
+      }}
+    >
+      {children}
     </SwipeContext.Provider>
   );
 };

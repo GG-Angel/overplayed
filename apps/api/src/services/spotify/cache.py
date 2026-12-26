@@ -1,15 +1,11 @@
-from secrets import token_urlsafe
+from hashlib import sha256
+from uuid import UUID
 
-from cryptography.fernet import Fernet
-from loguru import logger
 from pydantic import TypeAdapter
 
 from src.cache.client import RedisClient
-from src.cache.codec import Codec
-from src.services.spotify.models import CurrentUser, Playlist, SessionInfo, Track
-from src.settings import Settings
+from src.services.spotify.models import CurrentUser, Playlist, Track
 
-_SESSION_ID_LEN = 32
 _TRACKS = TypeAdapter(list[Track])
 
 
@@ -17,68 +13,29 @@ class SpotifyCache:
     def __init__(
         self,
         redis: RedisClient,
-        redis_key: bytes,
         *,
-        ttl_sessions: int,
+        ttl_identities: int,
         ttl_users: int,
         ttl_playlists: int,
         ttl_playlist_tracks: int,
+        ttl_backup_playlists: int,
     ):
         self._client = redis
-        self._codec = Codec(Fernet(redis_key))
-        self._ttl_sessions = ttl_sessions
+        self._ttl_identities = ttl_identities
         self._ttl_users = ttl_users
         self._ttl_playlists = ttl_playlists
         self._ttl_playlist_tracks = ttl_playlist_tracks
+        self._ttl_backup_playlists = ttl_backup_playlists
 
-    async def create_session(self, session: SessionInfo) -> str:
-        session_id = token_urlsafe(_SESSION_ID_LEN)
-        await self.set_session(session_id, session)
-        logger.info(f"Created session for user: {session.user_id}")
-        return session_id
+    async def get_user_id(self, access_token: str) -> str | None:
+        return await self._client.get(self._build_identity_key(access_token))
 
-    async def set_session(self, session_id: str, session: SessionInfo) -> None:
+    async def set_user_id(self, access_token: str, user_id: str) -> None:
         await self._client.set(
-            self._build_session_key_from_id(session_id),
-            self._codec.model(SessionInfo).encrypt(session),
-            self._ttl_sessions,
+            self._build_identity_key(access_token),
+            user_id,
+            self._ttl_identities,
         )
-        await self._client.sadd(
-            self._build_session_key_from_email(session.email),
-            session_id,
-            self._ttl_sessions,
-        )
-
-    async def get_session(self, session_id: str) -> SessionInfo | None:
-        session = await self._client.get(self._build_session_key_from_id(session_id))
-        return self._codec.model(SessionInfo).decrypt(session) if session else None
-
-    async def end_session(self, session_id: str, user_id: str, email: str) -> None:
-        await self._client.delete(
-            self._build_session_key_from_id(session_id),
-            *self._build_user_keys(user_id),
-        )
-        await self._client.srem(self._build_session_key_from_email(email), session_id)
-        logger.info(f"Ended session for email: {email}")
-
-    async def end_all_sessions(self, email: str) -> None:
-        email_to_sessions_key = self._build_session_key_from_email(email)
-        session_ids = await self._client.smembers(email_to_sessions_key)
-        if not session_ids:
-            logger.warning(f"No sessions found for email: {email}")
-            return
-
-        session_keys = [self._build_session_key_from_id(session_id) for session_id in session_ids]  # fmt: skip
-        user_keys = []
-
-        for session_id in session_ids:
-            session = await self.get_session(session_id)
-            if not session:
-                continue
-            user_keys.extend(self._build_user_keys(session.user_id))
-
-        await self._client.delete(*session_keys, *user_keys, email_to_sessions_key)
-        logger.info(f"Ended all sessions for email: {email}")
 
     async def get_user(self, user_id: str) -> CurrentUser | None:
         user = await self._client.get(self._build_user_key(user_id))
@@ -135,15 +92,26 @@ class SpotifyCache:
             self._ttl_playlist_tracks,
         )
 
-    @staticmethod
-    def _build_session_key_from_id(session_id: str) -> str:
-        """sessions:from_id:{session_id}"""
-        return RedisClient.key("sessions", "from_id", session_id)
+    async def get_backup_playlist(
+        self, user_id: str, submission_id: UUID
+    ) -> Playlist | None:
+        backup = await self._client.get(
+            self._build_backup_playlist_key(user_id, submission_id)
+        )
+        return Playlist.model_validate_json(backup) if backup else None
+
+    async def set_backup_playlist(
+        self, user_id: str, submission_id: UUID, backup: Playlist
+    ) -> None:
+        await self._client.set(
+            self._build_backup_playlist_key(user_id, submission_id),
+            backup.model_dump_json(),
+            self._ttl_backup_playlists,
+        )
 
     @staticmethod
-    def _build_session_key_from_email(email: str) -> str:
-        """sessions:from_email:{email}"""
-        return RedisClient.key("sessions", "from_email", email)
+    def _build_identity_key(access_token: str) -> str:
+        return RedisClient.key("identities", sha256(access_token.encode()).hexdigest())
 
     @staticmethod
     def _build_user_key(user_id: str) -> str:
@@ -166,21 +134,8 @@ class SpotifyCache:
         return RedisClient.key(playlist_id, snapshot_id)
 
     @staticmethod
-    def _build_user_keys(user_id: str) -> list[str]:
-        return [
-            SpotifyCache._build_user_key(user_id),
-            SpotifyCache._build_playlists_key(user_id),
-            SpotifyCache._build_playlist_tracks_key(user_id),
-        ]
-
-
-def build_spotify_cache(redis: RedisClient, settings: Settings) -> SpotifyCache:
-    """Build a SpotifyCache wired to Redis and the app settings."""
-    return SpotifyCache(
-        redis=redis,
-        redis_key=settings.redis_key,
-        ttl_sessions=settings.ttl_sessions,
-        ttl_users=settings.ttl_users,
-        ttl_playlists=settings.ttl_playlists,
-        ttl_playlist_tracks=settings.ttl_playlist_tracks,
-    )
+    def _build_backup_playlist_key(user_id: str, submission_id: UUID) -> str:
+        """users:{user_id}:backups:{submission_id}"""
+        return RedisClient.key(
+            SpotifyCache._build_user_key(user_id), "backups", str(submission_id)
+        )

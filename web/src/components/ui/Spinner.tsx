@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import { LoaderCircle, type LucideProps } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const spinnerVariants = cva("animate-spin", {
   variants: {

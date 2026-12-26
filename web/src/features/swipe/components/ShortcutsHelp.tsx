@@ -1,17 +1,17 @@
+import { Keyboard } from "lucide-react";
+import { Fragment } from "react";
+import PillButton from "@/components/ui/buttons/PillButton";
+import CardHeading from "@/components/ui/cards/CardHeading";
 import Divider from "@/components/ui/Divider";
 import Kbd from "@/components/ui/Kbd";
 import Modal from "@/components/ui/Modal";
-import PillButton from "@/components/ui/buttons/PillButton";
-import CardHeading from "@/components/ui/cards/CardHeading";
 import {
   formatShortcutKey,
   MODAL_SHORTCUTS,
   PREVIEW_SHORTCUTS,
-  SWIPE_SHORTCUTS,
   type Shortcut,
+  SWIPE_SHORTCUTS,
 } from "@/lib/shortcuts";
-import { Keyboard } from "lucide-react";
-import { Fragment } from "react";
 
 const SHORTCUT_LIST: Shortcut[] = [
   ...Object.values(SWIPE_SHORTCUTS),
@@ -33,7 +33,7 @@ const ShortcutsHelp = ({ open, onOpen, onClose }: ShortcutsHelpProps) => {
         aria-haspopup="dialog"
         aria-expanded={open}
         icon={<Keyboard className="size-3.5 shrink-0" />}
-        className="hidden md:inline-flex"
+        className="hidden md:inline-flex phone-landscape:hidden"
       >
         Shortcuts
       </PillButton>

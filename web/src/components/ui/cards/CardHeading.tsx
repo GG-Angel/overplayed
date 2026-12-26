@@ -1,6 +1,6 @@
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import type { IconComponent } from "@/types/icon";
-import type { ComponentProps } from "react";
 
 export type CardHeadingProps = ComponentProps<"h2"> & {
   icon: IconComponent;

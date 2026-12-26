@@ -1,12 +1,12 @@
 import { AnimatePresence } from "framer-motion";
-import { type RefObject } from "react";
-import SwipeCard, { type SwipeDirection, type SwipeCardController } from "./SwipeCard";
-import type { Track } from "@/types/spotify";
+import type { RefObject } from "react";
+import type { TrackResponse } from "@/api/generated/model";
+import SwipeCard, { type SwipeCardController, type SwipeDirection } from "./SwipeCard";
 
 const STACK_ROTATE_DEGREES = 3;
 
 type SwipeCardStackProps = {
-  tracks: Track[];
+  tracks: TrackResponse[];
   topCardRef?: RefObject<SwipeCardController | null>;
   canSwipe?: boolean;
   onSwipeStart?: () => void;
@@ -27,7 +27,7 @@ const SwipeCardStack = ({
           const isTopCard = i === 0;
           return (
             <SwipeCard
-              className="col-start-1 row-start-1 w-64 sm:w-72 lg:w-84"
+              className="col-start-1 row-start-1 w-[min(16rem,100cqh-3.5rem)] sm:w-[min(18rem,100cqh-3.5rem)] lg:w-[min(21rem,100cqh-3.5rem)]"
               ref={isTopCard ? topCardRef : undefined}
               key={track.uri}
               track={track}

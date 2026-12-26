@@ -18,8 +18,8 @@ updates:
 
   - package-ecosystem: "docker"
     directories:
-      - "/apps/queue"
       - "/apps/api"
+      - "/web"
     schedule:
       interval: "weekly"
 

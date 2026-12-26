@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import AliasChoices, BaseModel, EmailStr, Field, HttpUrl, NonNegativeInt
 
 LIKED_SONGS_ID = "liked-songs"
 SpotifyIdPattern = r"[0-9A-Za-z]{22}"
@@ -7,22 +7,8 @@ TrackUriRegex = rf"^spotify:track:{SpotifyIdPattern}$"
 PlaylistIdRegex = rf"^({LIKED_SONGS_ID}|{SpotifyIdPattern})$"
 
 
-class TokenInfo(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str
-    expires_in: int
-    expires_at: int
-    scope: str
-
-
-class SessionInfo(TokenInfo):
-    user_id: str
-    email: str
-
-
 class ExternalUrls(BaseModel):
-    spotify: str
+    spotify: HttpUrl
 
 
 class Resource(BaseModel):
@@ -31,9 +17,9 @@ class Resource(BaseModel):
 
 
 class Image(BaseModel):
-    width: int | None
-    height: int | None
-    url: str
+    width: NonNegativeInt | None
+    height: NonNegativeInt | None
+    url: HttpUrl
 
 
 class User(Resource):
@@ -42,22 +28,22 @@ class User(Resource):
 
 
 class CurrentUser(User):
-    email: str
+    email: EmailStr
     images: list[Image]
 
 
 class Playlist(Resource):
     class Tracks(BaseModel):
-        total: int
+        total: NonNegativeInt
 
     collaborative: bool
     description: str | None
     images: list[Image] | None
     name: str
     owner: User
-    public: bool
     snapshot_id: str
-    tracks: Tracks
+    tracks: Tracks = Field(validation_alias=AliasChoices("items", "tracks"))
+    """Spotify calls this `items`, while our cache calls it `tracks`."""
     external_urls: ExternalUrls
 
 
@@ -72,18 +58,23 @@ class Album(Resource):
     name: str
     release_date: str
     artists: list[Artist]
-    total_tracks: int
+    total_tracks: NonNegativeInt
     external_urls: ExternalUrls
+
+
+class SavedTracksSummary(BaseModel):
+    total: NonNegativeInt
+    last_added_at: str | None
 
 
 class Track(Resource):
     class ExternalIds(BaseModel):
-        isrc: str
+        isrc: str | None = None
 
     explicit: bool
     album: Album
     artists: list[Artist]
-    duration_ms: int
+    duration_ms: NonNegativeInt
     name: str
     is_local: bool
     external_urls: ExternalUrls

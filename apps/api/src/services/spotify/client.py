@@ -4,8 +4,12 @@ from collections.abc import AsyncGenerator, AsyncIterator, Callable
 from loguru import logger
 from spotipy import Spotify
 
-from src.services.spotify.models import CurrentUser, Playlist, Track
-from src.services.spotify.utils import spotify_fields
+from src.services.spotify.models import (
+    CurrentUser,
+    Playlist,
+    SavedTracksSummary,
+    Track,
+)
 
 
 class SpotifyClient:
@@ -33,35 +37,30 @@ class SpotifyClient:
         user = await self._run(self.spotify.me)
         return CurrentUser.model_validate(user)
 
-    async def get_playlist(self, playlist_id: str) -> Playlist:
-        """Gets playlist metadata."""
-        playlist = await self._run(
-            self.spotify.playlist,
-            playlist_id,
-            fields=spotify_fields(Playlist),
-        )
-        self._log(f"Got playlist {playlist_id}")
-        return Playlist(**playlist)
-
-    async def get_user_playlists(self) -> list[Playlist]:
-        """Gets all playlists saved by a user."""
+    async def get_editable_playlists(self) -> list[Playlist]:
+        """Gets the user's saved playlists that they own or collaborate on."""
         self._log("Getting user playlists")
         playlists = []
-        async for playlist in self._get_paginated_user_playlists():
+        async for playlist in self._get_paginated_editable_playlists():
             playlists.append(playlist)
         self._log(f"Got {len(playlists)} playlists")
         return playlists
 
-    async def get_saved_tracks_total(self) -> int:
-        """Gets the user's total saved tracks."""
+    async def get_saved_tracks_summary(self) -> SavedTracksSummary:
+        """Gets how many tracks the user has saved and when they last saved one."""
         response = await self._run(self.spotify.current_user_saved_tracks, limit=1)
-        return response["total"]
+        newest = response["items"]
+        return SavedTracksSummary(
+            total=response["total"],
+            last_added_at=newest[0]["added_at"] if newest else None,
+        )
 
     async def get_saved_tracks(self) -> AsyncIterator[Track]:
         """Yields a user's saved tracks as they're received."""
         self._log(f"Getting saved tracks for user {self.user_id}")
         async for track in self._get_paginated_tracks(
             self.spotify.current_user_saved_tracks,
+            track_field="track",
             limit=self.get_saved_tracks_limit,
         ):
             yield track
@@ -72,6 +71,7 @@ class SpotifyClient:
         seen = set()
         async for track in self._get_paginated_tracks(
             self.spotify.playlist_items,
+            track_field="item",
             limit=self.playlist_tracks_limit,
             playlist_id=playlist_id,
         ):
@@ -124,23 +124,24 @@ class SpotifyClient:
         self._log(f"Created playlist {playlist.id}")
         return playlist
 
-    async def _get_paginated_user_playlists(self) -> AsyncGenerator[Playlist]:
+    async def _get_paginated_editable_playlists(self) -> AsyncGenerator[Playlist]:
         async for playlist in self._paginate(
             self.spotify.current_user_playlists,
             limit=self.playlist_limit,
         ):
-            yield Playlist.model_validate(playlist)
+            if playlist and self._can_edit(playlist):
+                yield Playlist.model_validate(playlist)
+
+    def _can_edit(self, playlist: dict) -> bool:
+        return playlist["owner"]["id"] == self.user_id or playlist["collaborative"]
 
     async def _get_paginated_tracks(
-        self, fn: Callable, limit: int, **kwargs
+        self, fn: Callable, track_field: str, limit: int, **kwargs
     ) -> AsyncGenerator[Track]:
         async for item in self._paginate(fn, limit=limit, **kwargs):
-            if (
-                isinstance(item, dict)
-                and "track" in item
-                and not item.get("is_local", False)
-            ):
-                yield Track.model_validate(item["track"])
+            track = item.get(track_field)
+            if track and track["type"] == "track" and not item.get("is_local", False):
+                yield Track.model_validate(track)
 
     async def _paginate(
         self, fn: Callable, limit: int, **kwargs

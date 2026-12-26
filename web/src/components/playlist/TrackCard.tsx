@@ -1,8 +1,8 @@
-import Image from "@/components/ui/Image";
-import ExternalLink from "@/components/ui/ExternalLink";
-import { cn, extractImageUrl } from "@/lib/utils";
-import type { Track } from "@/types/spotify";
 import { cva, type VariantProps } from "class-variance-authority";
+import type { TrackResponse } from "@/api/generated/model";
+import ExternalLink from "@/components/ui/ExternalLink";
+import Image from "@/components/ui/Image";
+import { cn, extractImageUrl } from "@/lib/utils";
 import Card, { type CardProps } from "../ui/cards/Card";
 
 const cardVariants = cva("flex gap-3 shrink-0", {
@@ -31,7 +31,7 @@ const imageVariants = cva("aspect-square object-cover rounded-sm select-none", {
 
 type TrackCardProps = CardProps &
   VariantProps<typeof cardVariants> & {
-    track: Track;
+    track: TrackResponse;
   };
 
 const TrackCard = ({ track, orientation, className, ...props }: TrackCardProps) => {

@@ -1,7 +1,7 @@
-import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
-import Button, { type ButtonProps } from "../ui/buttons/Button";
+import { cn } from "@/lib/utils";
 import type { IconComponent } from "@/types/icon";
+import Button, { type ButtonProps } from "../ui/buttons/Button";
 
 const MESSAGE_TONES = {
   neutral: "text-muted",

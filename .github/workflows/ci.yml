@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: apps/api
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - parallel:
+
+          - name: Lint
+            run: uv run ruff check
+
+          - name: Check formatting
+            run: uv run ruff format --check
+
+          - name: Check types
+            run: uv run ty check
+
+          - name: Check the OpenAPI schema is up to date
+            run: uv run python -m src.openapi | diff ../../web/openapi.json -
+
+          - name: Run tests
+            run: uv run pytest
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate the database client
+        run: bunx prisma generate
+
+      - parallel:
+
+          - name: Check the generated API client is up to date
+            run: bunx orval --outdated
+
+          - name: Lint and check formatting
+            run: bun run check
+
+          - name: Check types
+            run: bunx tsc -b
+
+          - name: Run unit tests
+            run: bunx vitest run
+
+          - name: Install Chromium
+            run: bunx playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: bunx playwright test

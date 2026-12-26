@@ -1,6 +1,6 @@
+import type { Dispatch, ReactNode, SetStateAction } from "react";
 import useClickOutside from "@/hooks/useClickOutside";
 import { cn } from "@/lib/utils";
-import { type Dispatch, type ReactNode, type SetStateAction } from "react";
 
 type DropdownProps = {
   open: boolean;

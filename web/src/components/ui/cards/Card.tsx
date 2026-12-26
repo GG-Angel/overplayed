@@ -1,6 +1,6 @@
-import { cn } from "@/lib/utils";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps, ElementType } from "react";
+import { cn } from "@/lib/utils";
 
 const cardVariants = cva("flex overflow-hidden border-2 text-card-foreground shadow-md", {
   variants: {
