@@ -13,7 +13,7 @@ const RecentSwipes = ({ swipes, className }: RecentSwipesProps) => (
   <ul
     aria-label="Recent swipes"
     className={cn(
-      "flex justify-center gap-2 rounded-xl border-2 border-card-border bg-card p-3 shadow-xl",
+      "flex justify-center gap-2 rounded-xl border-2 border-faded bg-card p-3 shadow-2xl shadow-black",
       className
     )}
   >
