@@ -27,7 +27,7 @@ class SpotifyTokenProvider:
         initial_refresh_token: str,
         renewal_lead_time: timedelta,
         now_factory: Callable[[], datetime],
-        token_url: str = "https://accounts.spotify.com/api/token",
+        token_url: str,
     ):
         self._http_session = http_session
         self._db_sessionmaker = db_sessionmaker
@@ -108,4 +108,5 @@ def build_spotify_token_provider(
         initial_refresh_token=spotify_config.refresh_token.get_secret_value(),
         renewal_lead_time=timedelta(seconds=spotify_config.token_renewal_lead_time),
         now_factory=lambda: datetime.now(UTC),
+        token_url=spotify_config.token_url,
     )

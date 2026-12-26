@@ -20,7 +20,7 @@ In the root folder, copy `.env.example` to `.env` and fill it in. Then run:
 docker compose up -d --build api worker
 ```
 
-This also starts Postgres and Redis.
+This also starts Postgres, Redis and MockServer, which stands in for Resend and Spotify's user management API. Verification links appear in its [dashboard](http://127.0.0.1:1080/mockserver/dashboard), under `POST /resend/emails`.
 
 ### 3. Configure the web app
 
@@ -39,7 +39,7 @@ Then fill in `.env.local`:
 | `DATABASE_URL`                                                     | Use the Postgres user, password and database from the root `.env` |
 | `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY`                                  | `1x00000000000000000000AA`, a test key that always passes         |
 
-The test key only works if `CLOUDFLARE_TURNSTILE_SECRET` in the root `.env` is the test secret, `1x0000000000000000000000000000000AA`.
+The test key only works with Cloudflare's test secret, which `compose.override.yaml` sets for the API in place of the one in the root `.env`.
 
 ### 4. Create the auth tables
 

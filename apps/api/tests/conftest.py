@@ -8,7 +8,6 @@ os.environ.update(
         "SPOTIFY_AUTH_CLIENT_ID": "auth-client-id",
         "SPOTIFY_REFRESH_TOKEN": "refresh-token",
         "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/postgres",
-        "REDIS_USER": "default",
         "REDIS_PASSWORD": "redis",
         "REDIS_HOST": "localhost",
         "REDIS_PORT": "6379",

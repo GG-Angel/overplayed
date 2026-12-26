@@ -47,6 +47,9 @@ class SpotifyConfig(BaseSettings):
     refresh_token: SecretStr = Field(init=False)
     """Dashboard refresh token, used until the first renewal is saved in Postgres."""
 
+    token_url: str = "https://accounts.spotify.com/api/token"
+    user_management_url: str = "https://developer.spotify.com/api"
+
     token_renewal_lead_time: PositiveInt = 60
     """Seconds before expiry to renew the dashboard access token."""
 
@@ -180,7 +183,6 @@ class RedisConfig(BaseSettings):
         extra="ignore",
     )
 
-    user: str = Field(init=False)
     password: SecretStr = Field(init=False)
     host: str = Field(init=False)
     port: Port = Field(init=False)
@@ -189,7 +191,6 @@ class RedisConfig(BaseSettings):
     def url(self) -> RedisDsn:
         return RedisDsn.build(
             scheme="redis",
-            username=self.user,
             password=self.password.get_secret_value(),
             host=self.host,
             port=self.port,
