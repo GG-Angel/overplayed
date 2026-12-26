@@ -6,6 +6,7 @@ WORKDIR /app
 
 COPY web/package.json web/bun.lock ./
 RUN bun install --frozen-lockfile
+RUN mkdir /migrate && echo "allow-scripts=prisma,@prisma/engines" > /migrate/.npmrc
 RUN npm install --prefix /migrate "prisma@$(node -p "require('prisma/package.json').version")"
 
 COPY web/ ./
