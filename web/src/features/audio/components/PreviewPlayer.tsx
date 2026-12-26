@@ -91,6 +91,7 @@ const AudioPlayer = ({
         icon={isPlaying && preview?.url ? Pause : Play}
         disabled={!isPlaying && !preview?.url}
         onClick={handlePlayPause}
+        aria-label={isPlaying && preview?.url ? "Pause" : "Play"}
       />
       <div className="relative flex-1 self-stretch">
         <Waveform
