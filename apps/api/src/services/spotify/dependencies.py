@@ -3,7 +3,10 @@ from typing import Annotated, Any, cast
 
 from fastapi import Depends, Path, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from requests import Session
+from requests.adapters import HTTPAdapter
 from spotipy import Spotify, SpotifyException
+from urllib3 import Retry
 
 from src.cache.client import RedisClient, get_redis_client
 from src.core.config import SpotifyConfig
@@ -47,7 +50,9 @@ async def get_spotify_service(
     cache: Annotated[SpotifyCache, Depends(get_spotify_cache)],
     config: Annotated[SpotifyConfig, Depends(get_spotify_config)],
 ) -> SpotifyService:
-    spotify = Spotify(auth=access_token)
+    spotify = Spotify(
+        auth=access_token, requests_session=_build_session_without_rate_limit_waits()
+    )
     user_id = await _identify_user(spotify, access_token, cache)
 
     return SpotifyService(
@@ -72,6 +77,22 @@ async def get_user_playlist(
     spotify: Annotated[SpotifyService, Depends(get_spotify_service)],
 ) -> Playlist:
     return await spotify.get_playlist(playlist_id)
+
+
+def _build_session_without_rate_limit_waits() -> Session:
+    retry = Retry(
+        total=3,
+        read=False,
+        backoff_factor=0.3,
+        status_forcelist=(500, 502, 503, 504),
+        respect_retry_after_header=False,
+        raise_on_status=False,
+    )
+    adapter = HTTPAdapter(max_retries=retry)
+    session = Session()
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    return session
 
 
 async def _identify_user(

@@ -35,7 +35,7 @@ UNKNOWN_ID = "x" * 22
 @pytest.fixture
 def spotify(monkeypatch):
     spotify = build_spotify()
-    monkeypatch.setattr(dependencies, "Spotify", lambda auth: spotify)
+    monkeypatch.setattr(dependencies, "Spotify", lambda **_: spotify)
     return spotify
 
 
