@@ -21,7 +21,7 @@
     "httpRequest": { "method": "POST", "path": "/spotify/api/ws4d/warp/clients/.+/users" },
     "httpResponseTemplate": {
       "templateType": "VELOCITY",
-      "template": "#set($user = $json.parse($!request.body)) { \"statusCode\": 200, \"headers\": { \"content-type\": [\"application/json\"] }, \"body\": { \"id\": \"\", \"name\": \"$user.name\", \"email\": \"$user.email\", \"clientId\": \"mock-client-id\", \"createdAt\": \"$!now_iso_8601\" } }"
+      "templateFile": "/config/templates/add-user.vm"
     }
   },
   {
