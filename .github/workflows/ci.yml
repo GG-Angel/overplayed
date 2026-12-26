@@ -96,3 +96,26 @@ jobs:
 
       - name: Run browser tests
         run: bunx playwright test
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - parallel:
+
+          - name: Build API
+            uses: docker/build-push-action@v7
+            with:
+              file: apps/api/Dockerfile
+
+          - name: Build web
+            uses: docker/build-push-action@v7
+            with:
+              file: web/Dockerfile
+              build-args: |
+                NEXT_PUBLIC_CLOUDFLARE_SITE_KEY=1x00000000000000000000AA
