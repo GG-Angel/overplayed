@@ -71,3 +71,10 @@ async def test_limits_can_be_turned_off(redis_config, redis):
     statuses = [await get_status(app) for _ in range(3)]
 
     assert statuses == [200, 200, 200]
+
+
+async def test_requests_are_allowed_when_redis_is_unreachable(unreachable_redis_config):
+    app = build_api_instance(unreachable_redis_config)
+    statuses = [await get_status(app) for _ in range(3)]
+
+    assert statuses == [200, 200, 200]

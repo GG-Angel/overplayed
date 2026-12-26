@@ -133,15 +133,12 @@ class SpotifyService:
         await stream.publish(batch)
 
     async def _cache_tracks(self, playlist: Playlist, tracks: list[Track]) -> None:
-        try:
-            await self.cache.set_playlist_tracks(
-                self.user_id,
-                playlist.id,
-                playlist.snapshot_id,
-                tracks,
-            )
-        except Exception:
-            logger.exception(f"Failed to cache tracks for {playlist.id}")
+        await self.cache.set_playlist_tracks(
+            self.user_id,
+            playlist.id,
+            playlist.snapshot_id,
+            tracks,
+        )
 
     async def back_up_tracks(
         self, source: Playlist, uris: list[str], submission_id: UUID

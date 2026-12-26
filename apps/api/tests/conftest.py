@@ -68,6 +68,13 @@ def redis_config() -> Iterator[RedisConfig]:
 
 
 @pytest.fixture
+def unreachable_redis_config(monkeypatch: pytest.MonkeyPatch) -> RedisConfig:
+    monkeypatch.setenv("REDIS_HOST", "localhost")
+    monkeypatch.setenv("REDIS_PORT", "1")
+    return RedisConfig()
+
+
+@pytest.fixture
 async def redis_client() -> AsyncIterator[FakeRedis]:
     client = FakeRedis(decode_responses=True)
     yield client
