@@ -11,3 +11,11 @@ scrape_configs:
   - job_name: "overplayed-api"
     static_configs:
       - targets: ["api:9090"]
+
+  - job_name: "overplayed-worker"
+    static_configs:
+      - targets: ["worker:9090"]
+
+  - job_name: "overplayed-host"
+    static_configs:
+      - targets: ["node-exporter:9100"]
