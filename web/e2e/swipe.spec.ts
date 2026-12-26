@@ -51,7 +51,7 @@ test("the logo asks before leaving with unsubmitted cuts", async ({ page }) => {
 
 test("the logo leaves without asking when there are no cuts", async ({ page }) => {
   await page.goto(SWIPE_URL);
-  await expect(page.getByRole("button", { name: "Dislike" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove" })).toBeVisible();
 
   await page.getByRole("link", { name: "Overplayed" }).click();
 
@@ -139,7 +139,7 @@ test("the swipe and options survive going from review to swipe and back", async 
 
 test("refreshing the review page keeps the swipe", async ({ page }) => {
   await page.goto(SWIPE_URL);
-  await clickButton(page, "Dislike");
+  await clickButton(page, "Remove");
   await clickButton(page, "Finish");
   await expect(page.getByRole("heading", { name: "Review Swipes" })).toBeVisible();
 
@@ -153,7 +153,7 @@ test("hovering the progress bar shows recent swipes and their titles", async ({ 
   const progress = page.getByRole("region", { name: "Swipe progress" });
   const recentSwipes = page.getByRole("list", { name: "Recent swipes" });
 
-  await clickButton(page, "Dislike");
+  await clickButton(page, "Remove");
   await expect(page.getByText("You've reached the end!")).toBeVisible();
   await expect(recentSwipes).toBeHidden();
 
@@ -174,4 +174,12 @@ test("recent swipes stay hidden on narrow screens", async ({ page }) => {
   await page.getByRole("region", { name: "Swipe progress" }).hover();
 
   await expect(page.getByRole("list", { name: "Recent swipes" })).toBeHidden();
+});
+
+test("the swipe page fits a small phone without scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 553 });
+  await page.goto(SWIPE_URL);
+
+  await expect(page.getByRole("button", { name: "Finish" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("main").locator("> :last-child")).toBeInViewport({ ratio: 1 });
 });

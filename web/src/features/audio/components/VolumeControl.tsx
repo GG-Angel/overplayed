@@ -34,6 +34,7 @@ const VolumeControl = ({ volume, onVolumeChange, onMuteToggle, muteCount }: Volu
         size="xs"
         variant="neutral"
         onClick={onMuteToggle}
+        aria-label={volume === 0 ? "Unmute" : "Mute"}
         className={cn("z-10", muteCount > 0 && "animate-flash")}
       />
     </div>

@@ -86,26 +86,28 @@ const SwipeSongsPage = () => {
   );
 
   return (
-    <Page gap="sm" className="items-center h-full py-6 overflow-x-hidden overflow-y-auto">
+    <Page className="items-center h-full w-screen gap-3 sm:gap-4 px-4 py-2 sm:py-6 overflow-x-hidden overflow-y-auto">
       <SwipeProgress className="w-full max-w-3xl" swipes={swipes} total={playlist.tracks.total} />
-      <div className="flex-1 flex flex-col w-full items-center justify-center gap-6 shrink-0 py-4">
-        {!hasReachedEnd ? (
-          <SwipeCardStack
-            topCardRef={currentSwipeCardRef}
-            tracks={tracks.slice(currentIndex, currentIndex + MAX_CARD_STACK_HEIGHT)}
-            canSwipe={canSwipe}
-            onSwipeStart={() => setIsSwiping(true)}
-            onSwipeEnd={handleSwipeEnd}
-          />
-        ) : (
-          <p className="text-center">
-            <span className="block">You've reached the end!</span>
-            <span className="block text-muted">
-              Press <Undo className="inline-block" /> to rewind or{" "}
-              <Check className="inline-block" /> to finish.
-            </span>
-          </p>
-        )}
+      <div className="flex-1 flex flex-col w-full items-center justify-center gap-4 sm:gap-6 shrink-0">
+        <div className="flex-1 flex w-full min-h-56 max-h-78 sm:max-h-86 lg:max-h-98 items-center justify-center @container-size">
+          {!hasReachedEnd ? (
+            <SwipeCardStack
+              topCardRef={currentSwipeCardRef}
+              tracks={tracks.slice(currentIndex, currentIndex + MAX_CARD_STACK_HEIGHT)}
+              canSwipe={canSwipe}
+              onSwipeStart={() => setIsSwiping(true)}
+              onSwipeEnd={handleSwipeEnd}
+            />
+          ) : (
+            <p className="text-center">
+              <span className="block">You've reached the end!</span>
+              <span className="block text-muted">
+                Press <Undo className="inline-block" /> to rewind or{" "}
+                <Check className="inline-block" /> to finish.
+              </span>
+            </p>
+          )}
+        </div>
         <div className="flex flex-col items-center gap-3">
           <SwipeButtons
             onUndo={undoSwipe}
