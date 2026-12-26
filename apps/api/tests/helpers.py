@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator, Iterable
+from collections.abc import AsyncIterator, Iterable, Sequence
 from contextlib import asynccontextmanager
 from typing import Any
 from unittest.mock import Mock
@@ -42,9 +42,8 @@ def build_playlist(playlist_id: str = PLAYLIST_ID, **overrides: Any) -> dict[str
         "images": None,
         "name": "Playlist",
         "owner": USER,
-        "public": False,
         "snapshot_id": "snapshot",
-        "tracks": {"total": 3},
+        "items": {"total": 3},
         "external_urls": {"spotify": "https://open.spotify.com/playlist/p"},
         **overrides,
     }
@@ -87,10 +86,14 @@ def build_track(number: int) -> dict[str, Any]:
 
 
 def build_track_items(*numbers: int) -> list[dict[str, Any]]:
-    return [{"is_local": False, "track": build_track(number)} for number in numbers]
+    return [{"is_local": False, "item": build_track(number)} for number in numbers]
 
 
-def serve_pages(items: list[dict[str, Any]]):
+def build_saved_track_items(*numbers: int) -> list[dict[str, Any]]:
+    return [{"track": build_track(number)} for number in numbers]
+
+
+def serve_pages(items: Sequence[dict[str, Any] | None]):
     """Build a fake Spotify endpoint that returns the items page by page."""
 
     def get_page(*, offset: int = 0, limit: int, **_: Any) -> dict[str, Any]:

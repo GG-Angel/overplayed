@@ -47,16 +47,15 @@ class SpotifyService:
         if cached := await self.cache.get_playlists(self.user_id):
             return cached
 
-        saved_playlists = await self.spotify.get_user_playlists()
-        owned_playlists = [p for p in saved_playlists if self._is_playlist_owned(p)]
-        owned_playlists.append(
+        playlists = await self.spotify.get_editable_playlists()
+        playlists.append(
             build_liked_songs_playlist(
                 user=await self.get_current_user(),
                 saved_tracks=await self.spotify.get_saved_tracks_summary(),
             )
         )
-        await self.cache.set_playlists(self.user_id, owned_playlists)
-        return owned_playlists
+        await self.cache.set_playlists(self.user_id, playlists)
+        return playlists
 
     async def get_playlist(self, playlist_id: str) -> Playlist:
         if cached := await self.cache.get_playlist(self.user_id, playlist_id):
@@ -173,6 +172,3 @@ class SpotifyService:
 
     async def _invalidate_playlists(self) -> None:
         await self.cache.invalidate_playlists(self.user_id)
-
-    def _is_playlist_owned(self, playlist: Playlist) -> bool:
-        return playlist.owner.id == self.user_id or playlist.collaborative

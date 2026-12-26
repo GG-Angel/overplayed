@@ -18,7 +18,6 @@ def build_liked_songs_playlist(
         uri=LIKED_SONGS_ID,
         snapshot_id=f"liked-{saved_tracks.total}-{saved_tracks.last_added_at}",
         collaborative=False,
-        public=False,
         images=None,
         name="Liked Songs",
         description=None,

@@ -169,7 +169,6 @@ const PLAYLIST: PlaylistResponse = {
   images: [],
   name: "Playlist",
   owner: USER,
-  public: false,
   snapshot_id: "snapshot",
   tracks: { total: 1 },
   external_urls: { spotify: "https://open.spotify.com/playlist/playlist" },

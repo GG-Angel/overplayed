@@ -1627,7 +1627,14 @@
       "ExternalIdsResponse": {
         "properties": {
           "isrc": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Isrc"
           }
         },
@@ -1893,10 +1900,6 @@
           "owner": {
             "$ref": "#/components/schemas/UserResponse"
           },
-          "public": {
-            "type": "boolean",
-            "title": "Public"
-          },
           "snapshot_id": {
             "type": "string",
             "title": "Snapshot Id"
@@ -1917,7 +1920,6 @@
           "images",
           "name",
           "owner",
-          "public",
           "snapshot_id",
           "tracks",
           "external_urls"
