@@ -3,7 +3,7 @@ from aiohttp import ClientSession, web
 
 from src.services.queue.errors import SpotifyValidationError
 from src.services.queue.spotify import validator
-from src.services.queue.spotify.validator import build_spotify_user_validator
+from src.services.queue.spotify.validator import SpotifyUserValidator
 from tests.helpers import run_server
 
 EMAIL = "a@x.com"
@@ -70,8 +70,8 @@ async def http_session():
 
 
 @pytest.fixture
-async def user_validator(signup, http_session):
-    return await build_spotify_user_validator(http_session)
+def user_validator(signup, http_session):
+    return SpotifyUserValidator(http_session)
 
 
 async def test_registered_email_belongs_to_a_user(signup, user_validator):
@@ -95,14 +95,15 @@ async def test_email_is_sent_with_the_form_key_from_the_page(signup, user_valida
 
 
 async def test_replaced_form_key_is_picked_up_and_reused(signup, user_validator):
+    await user_validator.user_exists(EMAIL)
     signup.replace_form_key("second-key")
     signup.verdict = EMAIL_REGISTERED
 
     assert await user_validator.user_exists(EMAIL) is True
-    assert signup.received_form_keys == ["first-key", "second-key"]
+    assert signup.received_form_keys == ["first-key", "first-key", "second-key"]
 
     await user_validator.user_exists(EMAIL)
-    assert signup.received_form_keys == ["first-key", "second-key", "second-key"]
+    assert signup.received_form_keys[3:] == ["second-key"]
 
 
 async def test_gives_up_when_a_fresh_form_key_is_also_rejected(signup, user_validator):
@@ -114,15 +115,15 @@ async def test_gives_up_when_a_fresh_form_key_is_also_rejected(signup, user_vali
     assert len(signup.received_form_keys) == 2
 
 
-async def test_fails_when_the_page_has_no_form_key(signup, http_session):
+async def test_fails_when_the_page_has_no_form_key(signup, user_validator):
     signup.page = "<html></html>"
 
     with pytest.raises(SpotifyValidationError, match="not found"):
-        await build_spotify_user_validator(http_session)
+        await user_validator.user_exists(EMAIL)
 
 
-async def test_fails_when_the_form_key_is_cut_off(signup, http_session):
+async def test_fails_when_the_form_key_is_cut_off(signup, user_validator):
     signup.page = '"signupServiceAppKey":"unfinished'
 
     with pytest.raises(SpotifyValidationError, match="not terminated"):
-        await build_spotify_user_validator(http_session)
+        await user_validator.user_exists(EMAIL)

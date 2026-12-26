@@ -15,12 +15,15 @@ _SIGNUP_FORM_KEY_SUFFIX = '"'
 class SpotifyUserValidator:
     """A class to validate if a Spotify user exists by checking their email address."""
 
-    def __init__(self, http_session: ClientSession, signup_form_key: str):
+    def __init__(self, http_session: ClientSession):
         self._http_session = http_session
-        self._signup_form_key = signup_form_key
+        self._signup_form_key: str | None = None
 
     async def user_exists(self, email: str) -> bool:
         """Check if a Spotify user exists by validating the email for a signup."""
+        if self._signup_form_key is None:
+            self._signup_form_key = await _fetch_signup_form_key(self._http_session)
+
         validation = await self._validate_email(email)
 
         if not _has_email_verdict(validation):
@@ -78,11 +81,3 @@ def _extract_signup_form_key(html: str) -> str:
         raise SpotifyValidationError("Signup key not terminated in source.")
 
     return html[key_start:key_end]
-
-
-async def build_spotify_user_validator(
-    http_session: ClientSession,
-) -> SpotifyUserValidator:
-    """Build a SpotifyUserValidator with a current signup form key."""
-    signup_form_key = await _fetch_signup_form_key(http_session)
-    return SpotifyUserValidator(http_session, signup_form_key)

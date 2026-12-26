@@ -71,6 +71,11 @@ async def external_services(monkeypatch):
 
 
 @pytest.fixture
+def unreachable_signup_page(external_services, monkeypatch):
+    monkeypatch.setattr(validator, "_SIGNUP_PAGE_URL", "http://localhost:1/signup")
+
+
+@pytest.fixture
 async def client(db_sessionmaker, redis_config, external_services, spotify):
     async with Redis.from_url(str(redis_config.url)) as redis:
         await redis.flushdb()
@@ -112,6 +117,11 @@ async def submit_swipes(client):
 
 
 async def test_health(client):
+    assert await get_json(client, "/api/health") == "ok!"
+
+
+@pytest.mark.usefixtures("unreachable_signup_page")
+async def test_app_starts_while_the_signup_page_is_unreachable(client):
     assert await get_json(client, "/api/health") == "ok!"
 
 
