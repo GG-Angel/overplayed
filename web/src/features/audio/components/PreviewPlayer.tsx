@@ -34,7 +34,7 @@ const AudioPlayer = ({
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(() =>
-    window.matchMedia("(pointer: coarse) and (width < 48rem)").matches
+    window.matchMedia("(pointer: coarse) and ((width < 48rem) or (height < 30rem))").matches
       ? 1
       : loadFromStorage(localStorage, storageKeys.volume, DEFAULT_VOLUME)
   );
