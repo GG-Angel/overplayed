@@ -105,6 +105,9 @@ const SwipeCard = ({
       initial={{ y: isTopCard ? -MOUNT_OFFSET : 0 }}
       animate={{ y: 0 }}
       onDragEnd={handleDragEnd}
+      onClickCapture={(event) => {
+        if (x.get() !== 0) event.preventDefault();
+      }}
       className={cn("relative origin-bottom transition-shadow", className)}
     >
       <TrackCard track={track} className="select-none" />
