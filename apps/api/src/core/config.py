@@ -27,6 +27,9 @@ class AppConfig(BaseSettings):
     debug: bool = False
     """For local use: shows API docs and debug logs, disables rate limits."""
 
+    http_timeout: PositiveInt = 15
+    """Seconds allowed for each request to another service."""
+
     frontend_url: HttpUrl = Field(init=False)
 
 
