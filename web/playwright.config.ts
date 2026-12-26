@@ -22,6 +22,10 @@ export default defineConfig({
     env: {
       HOSTNAME: "127.0.0.1",
       PORT: "4174",
+      APP_FRONTEND_URL: BASE_URL,
+      BETTER_AUTH_SECRET: "MDEyMzQ1Njc4OWFiY2RlZmdoaWprbG1ub3BxcnN0dXY=",
+      SPOTIFY_CLIENT_ID: "test-client-id",
+      SPOTIFY_CLIENT_SECRET: "test-client-secret",
       NEXT_PUBLIC_CLOUDFLARE_SITE_KEY: "test-site-key",
       NEXT_TELEMETRY_DISABLED: "1",
     },
