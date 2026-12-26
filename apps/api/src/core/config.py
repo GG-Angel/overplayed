@@ -190,6 +190,8 @@ class RedisConfig(BaseSettings):
     password: SecretStr = Field(init=False)
     host: str = Field(init=False)
     port: Port = Field(init=False)
+    timeout: PositiveFloat = 0.5
+    """Seconds allowed for each connection and command."""
 
     @property
     def url(self) -> RedisDsn:

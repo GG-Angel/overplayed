@@ -13,6 +13,8 @@ def build_redis_pool(config: RedisConfig) -> ConnectionPool:
         str(config.url),
         decode_responses=True,
         max_connections=30,
+        socket_timeout=config.timeout,
+        socket_connect_timeout=config.timeout,
     )
 
 

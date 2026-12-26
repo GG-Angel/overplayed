@@ -43,5 +43,7 @@ def build_rate_limiter(config: RedisConfig, *, enabled: bool) -> RateLimiter:
         f"async+{config.url}",
         implementation="redispy",
         key_prefix="rate_limits",
+        socket_timeout=config.timeout,
+        socket_connect_timeout=config.timeout,
     )
     return RateLimiter(storage, enabled=enabled)
