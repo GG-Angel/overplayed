@@ -29,7 +29,11 @@ const SwipeProgress = ({ swipes, total, className }: SwipeProgressProps) => {
     <section
       aria-label="Swipe progress"
       tabIndex={hasSwipes ? 0 : undefined}
-      className={cn("group relative flex flex-col rounded-xl", className)}
+      className={cn(
+        "group relative flex flex-col -my-2 py-2 rounded-xl transition-colors",
+        hasSwipes && "lg:hover:bg-card/50",
+        className
+      )}
     >
       <div className="flex items-center gap-2">
         <p className="text-destructive min-w-12 text-right text-sm">{dislikes.length}</p>
