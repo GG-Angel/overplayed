@@ -57,6 +57,7 @@ services:
   grafana:
     environment:
       - GF_SERVER_ROOT_URL=http://localhost:3000
+      - GF_SMTP_ENABLED=false
 
   prometheus:
     ports:

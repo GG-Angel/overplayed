@@ -1,10 +1,12 @@
+import asyncio
 from hashlib import sha256
 from types import SimpleNamespace
 
 import pytest
+from aiohttp import web
 from httpx import ASGITransport, AsyncClient
 from limits.aio.storage import MemoryStorage
-from spotipy import SpotifyException
+from spotipy import Spotify, SpotifyException
 
 from src.core.config import SpotifyConfig
 from src.core.limiter import RateLimiter
@@ -12,6 +14,7 @@ from src.core.redis import get_redis
 from src.server import build_app
 from src.services.spotify import dependencies
 from src.state import get_rate_limiter, get_spotify_config, get_state
+from tests.helpers import USER, run_server
 
 
 class FakeSpotifyAccounts:
@@ -21,7 +24,7 @@ class FakeSpotifyAccounts:
         self.created_clients = 0
         self.me_calls = 0
 
-    def client(self, auth):
+    def client(self, auth, requests_session):
         self.created_clients += 1
         return SimpleNamespace(me=lambda: self._me(auth))
 
@@ -45,6 +48,32 @@ def spotify(monkeypatch):
     accounts = FakeSpotifyAccounts()
     monkeypatch.setattr(dependencies, "Spotify", accounts.client)
     return accounts
+
+
+class FakeSpotifyServer:
+    def __init__(self):
+        self.failures = []
+        self.received_requests = 0
+
+    async def get_me(self, _request):
+        self.received_requests += 1
+        if self.failures:
+            return self.failures.pop(0)
+        return web.json_response(USER)
+
+
+@pytest.fixture
+async def spotify_server(monkeypatch):
+    server = FakeSpotifyServer()
+
+    def build_spotify(**kwargs):
+        spotify = Spotify(**kwargs)
+        spotify.prefix = f"{server_url}/"
+        return spotify
+
+    async with run_server([web.get("/me/", server.get_me)]) as server_url:
+        monkeypatch.setattr(dependencies, "Spotify", build_spotify)
+        yield server
 
 
 @pytest.fixture
@@ -135,3 +164,23 @@ async def test_other_spotify_errors_are_not_unauthorized(client, spotify, redis_
     assert response.status_code == 500
     assert spotify.me_calls == 1
     assert await redis_client.keys() == []
+
+
+async def test_spotify_rate_limits_fail_without_waiting(client, spotify_server):
+    spotify_server.failures = [web.Response(status=429, headers={"Retry-After": "30"})]
+
+    async with asyncio.timeout(5):
+        response = await get_me(client)
+
+    assert response.status_code == 503
+    assert response.json()["title"] == "Spotify is limiting our requests."
+    assert spotify_server.received_requests == 1
+
+
+async def test_brief_spotify_failures_are_retried(client, spotify_server):
+    spotify_server.failures = [web.Response(status=503)]
+
+    response = await get_me(client)
+
+    assert response.status_code == 200
+    assert spotify_server.received_requests == 2

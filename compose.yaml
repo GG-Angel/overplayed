@@ -1,8 +1,15 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 20m
+    max-file: "5"
+
 services:
   web:
     image: ghcr.io/gg-angel/overplayed-web:latest
     platform: linux/amd64
     restart: unless-stopped
+    logging: *logging
     container_name: overplayed-web
     ports:
       - 127.0.0.1:8080:8080
@@ -29,6 +36,7 @@ services:
     environment:
       - *database-url
     restart: unless-stopped
+    logging: *logging
     depends_on:
       redis:
         condition: service_started
@@ -47,6 +55,7 @@ services:
     environment:
       - *database-url
     restart: unless-stopped
+    logging: *logging
     depends_on:
       migrate-api:
         condition: service_completed_successfully
@@ -85,7 +94,16 @@ services:
     image: grafana/grafana:13.3.0
     container_name: overplayed-grafana
     restart: unless-stopped
+    logging: *logging
     env_file: .env
+    environment:
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=smtp.resend.com:2587
+      - GF_SMTP_USER=resend
+      - GF_SMTP_PASSWORD=${RESEND_API_KEY}
+      - GF_SMTP_STARTTLS_POLICY=MandatoryStartTLS
+      - GF_SMTP_FROM_ADDRESS=${GF_SMTP_FROM_ADDRESS:?}
+      - ALERT_EMAIL=${ALERT_EMAIL:?}
     ports:
       - 127.0.0.1:3000:3000
     volumes:
@@ -102,6 +120,7 @@ services:
     image: prom/prometheus:v3.15.1
     container_name: overplayed-prometheus
     restart: unless-stopped
+    logging: *logging
     volumes:
       - prometheus-data:/prometheus
       - ./infra/prometheus:/etc/prometheus/
@@ -110,11 +129,23 @@ services:
     networks:
       - internal
 
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    container_name: overplayed-node-exporter
+    restart: unless-stopped
+    logging: *logging
+    command: ["--path.rootfs=/host"]
+    volumes:
+      - /:/host:ro
+    networks:
+      - internal
+
   redis:
     image: redis:8.10.2-alpine
     container_name: overplayed-redis
     command: redis-server --requirepass ${REDIS_PASSWORD}
     restart: unless-stopped
+    logging: *logging
     env_file: .env
     volumes:
       - redis-data:/data
@@ -125,6 +156,7 @@ services:
     image: postgres:18.4-alpine3.24
     container_name: overplayed-postgres
     restart: unless-stopped
+    logging: *logging
     env_file: .env
     volumes:
       - postgres-data:/var/lib/postgresql

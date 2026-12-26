@@ -14,7 +14,9 @@ from src.state import State, get_state
 
 
 def build_engine(config: PostgresConfig) -> AsyncEngine:
-    return create_async_engine(config.asyncpg_url, echo=False, future=True)
+    return create_async_engine(
+        config.asyncpg_url, echo=False, future=True, pool_pre_ping=True
+    )
 
 
 def build_sessionmaker(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:

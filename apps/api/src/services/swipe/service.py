@@ -5,7 +5,6 @@ from src.database.schemas import SwipeSession, User
 from src.database.service import DatabaseService
 from src.services.spotify.models import LIKED_SONGS_ID, Playlist
 from src.services.spotify.service import SpotifyService
-from src.services.spotify.utils import get_formatted_date
 from src.services.swipe.models import SwipesForm
 
 
@@ -26,11 +25,9 @@ class SwipeService:
         source = await self.spotify.get_playlist(playlist_id)
         backup = None
         if form.options.backup_enabled:
-            backup = await self.spotify.create_playlist(
-                f"Overplayed / {source.name}",
-                f"Generated on {get_formatted_date()}",
+            backup = await self.spotify.back_up_tracks(
+                source, form.uris, form.submission_id
             )
-            await self.spotify.add_playlist_tracks(backup.id, form.uris)
 
         await self.spotify.remove_playlist_tracks(source.id, form.uris)
         if form.options.remove_from_likes and playlist_id != LIKED_SONGS_ID:

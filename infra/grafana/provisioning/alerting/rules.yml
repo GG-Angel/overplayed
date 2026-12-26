@@ -1,0 +1,105 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: overplayed
+    folder: Overplayed
+    interval: 1m
+    rules:
+      - uid: service-down
+        title: Service is down
+        condition: A
+        for: 1m
+        noDataState: Alerting
+        execErrState: Alerting
+        annotations:
+          summary: "{{ $labels.job }} was down for most of the last 5 minutes."
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              instant: true
+              expr: avg_over_time(up[5m]) < bool 0.5
+
+      - uid: api-server-errors
+        title: API is returning server errors
+        condition: A
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: More than 5% of API requests failed in the last 10 minutes.
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              instant: true
+              expr: >-
+                sum(
+                (increase(http_requests_total{status="5xx"}[10m])
+                and http_requests_total{status="5xx"} offset 10m)
+                or http_requests_total{status="5xx"}
+                ) >= bool clamp_min(0.05 * sum(increase(http_requests_total[10m])), 5)
+
+      - uid: errors-logged
+        title: Errors were logged
+        condition: A
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: "{{ $labels.job }} logged errors in the last 10 minutes. Check its logs."
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              instant: true
+              expr: increase(logged_problems_total{level="ERROR"}[10m]) > bool 0
+
+      - uid: many-warnings-logged
+        title: Many warnings were logged
+        condition: A
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: "{{ $labels.job }} logged 10 or more warnings in the last 10 minutes. Redis may be down. Check its logs."
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              instant: true
+              expr: increase(logged_problems_total{level="WARNING"}[10m]) >= bool 10
+
+      - uid: disk-almost-full
+        title: Disk is almost full
+        condition: A
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: Less than 15% of the server's disk is free.
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              instant: true
+              expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < bool 0.15
+
+      - uid: memory-almost-full
+        title: Memory is almost full
+        condition: A
+        for: 10m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: Less than 10% of the server's memory is available.
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 300, to: 0 }
+            model:
+              instant: true
+              expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < bool 0.1

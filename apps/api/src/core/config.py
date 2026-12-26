@@ -27,6 +27,9 @@ class AppConfig(BaseSettings):
     debug: bool = False
     """For local use: shows API docs and debug logs, disables rate limits."""
 
+    http_timeout: PositiveInt = 15
+    """Seconds allowed for each request to another service."""
+
     frontend_url: HttpUrl = Field(init=False)
 
 
@@ -57,6 +60,7 @@ class SpotifyConfig(BaseSettings):
     user_ttl: PositiveInt = 60 * 60 * 2
     playlists_ttl: PositiveInt = 90
     playlist_tracks_ttl: PositiveInt = 60 * 60
+    backup_playlists_ttl: PositiveInt = 60 * 60 * 24
 
     playlist_limit: PositiveInt = 50
     playlist_tracks_limit: PositiveInt = 100
@@ -186,6 +190,8 @@ class RedisConfig(BaseSettings):
     password: SecretStr = Field(init=False)
     host: str = Field(init=False)
     port: Port = Field(init=False)
+    timeout: PositiveFloat = 0.5
+    """Seconds allowed for each connection and command."""
 
     @property
     def url(self) -> RedisDsn:

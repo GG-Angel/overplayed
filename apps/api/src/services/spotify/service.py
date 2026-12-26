@@ -1,6 +1,7 @@
 import asyncio
 from asyncio import Task
 from collections.abc import AsyncGenerator
+from uuid import UUID
 
 from loguru import logger
 
@@ -14,7 +15,7 @@ from src.services.spotify.models import (
     Track,
 )
 from src.services.spotify.stream import TrackStream, TrackStreamKey
-from src.services.spotify.utils import build_liked_songs_playlist
+from src.services.spotify.utils import build_liked_songs_playlist, get_formatted_date
 
 TRACK_PUBLISH_BATCH = 100
 
@@ -132,15 +133,27 @@ class SpotifyService:
         await stream.publish(batch)
 
     async def _cache_tracks(self, playlist: Playlist, tracks: list[Track]) -> None:
-        try:
-            await self.cache.set_playlist_tracks(
-                self.user_id,
-                playlist.id,
-                playlist.snapshot_id,
-                tracks,
-            )
-        except Exception:
-            logger.exception(f"Failed to cache tracks for {playlist.id}")
+        await self.cache.set_playlist_tracks(
+            self.user_id,
+            playlist.id,
+            playlist.snapshot_id,
+            tracks,
+        )
+
+    async def back_up_tracks(
+        self, source: Playlist, uris: list[str], submission_id: UUID
+    ) -> Playlist:
+        """Copies tracks to a new playlist, or returns the one this submission already made."""
+        if cached := await self.cache.get_backup_playlist(self.user_id, submission_id):
+            return cached
+
+        backup = await self.create_playlist(
+            f"Overplayed / {source.name}",
+            f"Generated on {get_formatted_date()}",
+        )
+        await self.add_playlist_tracks(backup.id, uris)
+        await self.cache.set_backup_playlist(self.user_id, submission_id, backup)
+        return backup
 
     async def create_playlist(self, name: str, description: str) -> Playlist:
         new_playlist = await self.spotify.create_playlist(name, description)

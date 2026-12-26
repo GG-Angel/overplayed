@@ -1,4 +1,5 @@
 from hashlib import sha256
+from uuid import UUID
 
 from pydantic import TypeAdapter
 
@@ -17,12 +18,14 @@ class SpotifyCache:
         ttl_users: int,
         ttl_playlists: int,
         ttl_playlist_tracks: int,
+        ttl_backup_playlists: int,
     ):
         self._client = redis
         self._ttl_identities = ttl_identities
         self._ttl_users = ttl_users
         self._ttl_playlists = ttl_playlists
         self._ttl_playlist_tracks = ttl_playlist_tracks
+        self._ttl_backup_playlists = ttl_backup_playlists
 
     async def get_user_id(self, access_token: str) -> str | None:
         return await self._client.get(self._build_identity_key(access_token))
@@ -89,6 +92,23 @@ class SpotifyCache:
             self._ttl_playlist_tracks,
         )
 
+    async def get_backup_playlist(
+        self, user_id: str, submission_id: UUID
+    ) -> Playlist | None:
+        backup = await self._client.get(
+            self._build_backup_playlist_key(user_id, submission_id)
+        )
+        return Playlist.model_validate_json(backup) if backup else None
+
+    async def set_backup_playlist(
+        self, user_id: str, submission_id: UUID, backup: Playlist
+    ) -> None:
+        await self._client.set(
+            self._build_backup_playlist_key(user_id, submission_id),
+            backup.model_dump_json(),
+            self._ttl_backup_playlists,
+        )
+
     @staticmethod
     def _build_identity_key(access_token: str) -> str:
         return RedisClient.key("identities", sha256(access_token.encode()).hexdigest())
@@ -112,3 +132,10 @@ class SpotifyCache:
     def _build_playlist_snapshot_key(playlist_id: str, snapshot_id: str) -> str:
         """playlistId:snapshotId"""
         return RedisClient.key(playlist_id, snapshot_id)
+
+    @staticmethod
+    def _build_backup_playlist_key(user_id: str, submission_id: UUID) -> str:
+        """users:{user_id}:backups:{submission_id}"""
+        return RedisClient.key(
+            SpotifyCache._build_user_key(user_id), "backups", str(submission_id)
+        )
