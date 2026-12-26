@@ -34,7 +34,9 @@ const AudioPlayer = ({
   const [isReady, setIsReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(() =>
-    loadFromStorage(localStorage, storageKeys.volume, DEFAULT_VOLUME)
+    window.matchMedia("(pointer: coarse) and (width < 48rem)").matches
+      ? 1
+      : loadFromStorage(localStorage, storageKeys.volume, DEFAULT_VOLUME)
   );
   const [muteCount, setMuteCount] = useState(0);
   const waveformRef = useRef<WaveformHandler>(null);
