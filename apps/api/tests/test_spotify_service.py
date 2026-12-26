@@ -14,6 +14,7 @@ from tests.helpers import (
     USER,
     build_client,
     build_playlist,
+    build_saved_track_items,
     build_spotify,
     build_track_items,
     build_track_uri,
@@ -139,7 +140,7 @@ async def test_tracks_are_fetched_again_after_the_playlist_changes(env):
 
 
 async def test_liked_songs_are_read_from_saved_tracks(env):
-    [item] = build_track_items(7)
+    [item] = build_saved_track_items(7)
     env.spotify.current_user_saved_tracks.side_effect = serve_pages(
         [item | {"added_at": "2026-01-01"}]
     )

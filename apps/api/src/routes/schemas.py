@@ -71,7 +71,7 @@ class AlbumResponse(_Schema):
 
 
 class ExternalIdsResponse(_Schema):
-    isrc: str
+    isrc: str | None
 
 
 class TrackResponse(_Schema):
@@ -99,7 +99,6 @@ class PlaylistResponse(_Schema):
     images: list[ImageResponse] | None
     name: str
     owner: UserResponse
-    public: bool
     snapshot_id: str
     tracks: PlaylistTracksResponse
     external_urls: ExternalUrlsResponse

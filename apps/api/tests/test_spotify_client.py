@@ -7,6 +7,7 @@ from tests.helpers import (
     PLAYLIST_ID,
     build_client,
     build_playlist,
+    build_saved_track_items,
     build_spotify,
     build_track,
     build_track_items,
@@ -37,10 +38,30 @@ async def test_playlists_are_fetched_until_a_page_is_not_full(
         [build_playlist(playlist_id) for playlist_id in playlist_ids]
     )
 
-    playlists = await build_client(spotify, page_size=2).get_user_playlists()
+    playlists = await build_client(spotify, page_size=2).get_editable_playlists()
 
     assert [playlist.id for playlist in playlists] == playlist_ids
     assert spotify.current_user_playlists.call_count == num_pages_fetched
+
+
+async def test_unavailable_playlists_are_skipped(spotify):
+    spotify_playlist = build_playlist("editorial", owner={"id": "spotify"})
+    del spotify_playlist["items"]
+    spotify.current_user_playlists.side_effect = serve_pages(
+        [None, spotify_playlist, build_playlist("owned")]
+    )
+
+    playlists = await build_client(spotify).get_editable_playlists()
+
+    assert [playlist.id for playlist in playlists] == ["owned"]
+
+
+async def test_tracks_without_an_isrc_are_returned(spotify):
+    [item] = build_track_items(1)
+    item["item"]["external_ids"] = {}
+    spotify.playlist_items.side_effect = serve_pages([item])
+
+    assert await read_playlist(build_client(spotify)) == ["Track 1"]
 
 
 async def test_fetching_stops_at_the_maximum_offset(spotify):
@@ -61,9 +82,9 @@ async def test_repeated_playlist_tracks_are_returned_once(spotify):
     ]
 
 
-LOCAL_FILE = {"is_local": True, "track": build_track(9) | {"id": None}}
-REMOVED_TRACK = {"is_local": False, "track": None}
-PODCAST_EPISODE = {"is_local": False, "track": {"type": "episode", "id": "episode"}}
+LOCAL_FILE = {"is_local": True, "item": build_track(9) | {"id": None}}
+REMOVED_TRACK = {"is_local": False, "item": None}
+PODCAST_EPISODE = {"is_local": False, "item": {"type": "episode", "id": "episode"}}
 
 
 @pytest.mark.parametrize(
@@ -80,7 +101,7 @@ async def test_items_that_are_not_spotify_tracks_are_skipped(spotify, item):
 
 async def test_saved_tracks_come_from_every_page(spotify):
     spotify.current_user_saved_tracks.side_effect = serve_pages(
-        build_track_items(1, 2, 3)
+        build_saved_track_items(1, 2, 3)
     )
 
     tracks = [track.name async for track in build_client(spotify).get_saved_tracks()]

@@ -162,9 +162,8 @@ def _build_playlist(*, total: int, playlist_id: str = PLAYLIST_ID) -> Playlist:
             "images": None,
             "name": "Playlist",
             "owner": USER.model_dump(),
-            "public": False,
             "snapshot_id": "snapshot",
-            "tracks": {"total": total},
+            "items": {"total": total},
             "external_urls": {"spotify": "https://open.spotify.com/playlist/p"},
         }
     )

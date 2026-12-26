@@ -6,5 +6,5 @@
  */
 
 export interface ExternalIdsResponse {
-  isrc: string;
+  isrc: string | null;
 }
