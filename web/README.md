@@ -39,7 +39,7 @@ Then fill in `.env.local`:
 | `DATABASE_URL`                                                     | Use the Postgres user, password and database from the root `.env` |
 | `NEXT_PUBLIC_CLOUDFLARE_SITE_KEY`                                  | `1x00000000000000000000AA`, a test key that always passes         |
 
-The test key only works if `CLOUDFLARE_TURNSTILE_SECRET` in the root `.env` is the test secret, `1x0000000000000000000000000000000AA`.
+The test key only works with Cloudflare's test secret, which `compose.override.yaml` sets for the API in place of the one in the root `.env`.
 
 ### 4. Create the auth tables
 

@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: web/Dockerfile
       args:
-        NEXT_PUBLIC_CLOUDFLARE_SITE_KEY: ${NEXT_PUBLIC_CLOUDFLARE_SITE_KEY:-1x00000000000000000000AA}
+        NEXT_PUBLIC_CLOUDFLARE_SITE_KEY: 1x00000000000000000000AA
     ports: !override
       - 127.0.0.1:5173:8080
     environment:
@@ -17,6 +17,7 @@ services:
     environment:
       - APP_DEBUG=true
       - APP_FRONTEND_URL=http://127.0.0.1:5173
+      - CLOUDFLARE_TURNSTILE_SECRET=1x0000000000000000000000000000000AA
     ports:
       - 127.0.0.1:8080:8080
 
