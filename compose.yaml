@@ -82,7 +82,7 @@ services:
       - internal
 
   grafana:
-    image: grafana/grafana:13.3.0
+    image: grafana/grafana:13.4.1
     container_name: overplayed-grafana
     restart: unless-stopped
     env_file: .env
@@ -99,7 +99,7 @@ services:
       - internal
 
   prometheus:
-    image: prom/prometheus:v3.15.1
+    image: prom/prometheus:v3.17.0
     container_name: overplayed-prometheus
     restart: unless-stopped
     volumes:
@@ -111,7 +111,7 @@ services:
       - internal
 
   redis:
-    image: redis:8.10.2-alpine
+    image: redis:8.12.2-alpine
     container_name: overplayed-redis
     command: redis-server --requirepass ${REDIS_PASSWORD}
     restart: unless-stopped
