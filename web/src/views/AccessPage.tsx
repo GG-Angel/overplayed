@@ -7,7 +7,7 @@ import { useGetQueueOverview } from "@/api/generated/queue";
 import Page from "@/components/layout/Page";
 import Divider from "@/components/ui/Divider";
 import { EmailCollectionModal } from "@/features/session/components/AccessNotices";
-import AvailabilityMeter from "@/features/session/components/AvailabilityMeter";
+import QueueOverview from "@/features/session/components/QueueOverview";
 
 const AccessRequestSection = dynamic(
   () => import("@/features/session/components/AccessRequestSection"),
@@ -41,9 +41,9 @@ const AccessPage = () => {
 
       <Divider />
 
-      <div className="flex flex-col gap-3 text-center">
+      <div className="flex flex-col items-center gap-6">
         <h2>Availability</h2>
-        <AvailabilityMeter overview={queueOverview} />
+        <QueueOverview overview={queueOverview} access={undefined} />
       </div>
 
       <Divider />
