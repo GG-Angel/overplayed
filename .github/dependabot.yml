@@ -20,6 +20,8 @@ updates:
     directories:
       - "/apps/api"
       - "/web"
+      - "/infra/grafana"
+      - "/infra/prometheus"
     schedule:
       interval: "weekly"
 

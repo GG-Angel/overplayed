@@ -10,9 +10,6 @@ services:
     platform: linux/amd64
     restart: unless-stopped
     logging: *logging
-    container_name: overplayed-web
-    ports:
-      - 127.0.0.1:8080:8080
     environment:
       - APP_FRONTEND_URL=${APP_FRONTEND_URL}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
@@ -49,7 +46,6 @@ services:
   worker:
     image: ghcr.io/gg-angel/overplayed-api:latest
     platform: linux/amd64
-    container_name: overplayed-worker
     command: [".venv/bin/python", "-m", "src.worker"]
     env_file: .env
     environment:
@@ -91,8 +87,7 @@ services:
       - internal
 
   grafana:
-    image: grafana/grafana:13.4.1
-    container_name: overplayed-grafana
+    build: infra/grafana
     restart: unless-stopped
     logging: *logging
     env_file: .env
@@ -104,12 +99,8 @@ services:
       - GF_SMTP_STARTTLS_POLICY=MandatoryStartTLS
       - GF_SMTP_FROM_ADDRESS=${GF_SMTP_FROM_ADDRESS:?}
       - ALERT_EMAIL=${ALERT_EMAIL:?}
-    ports:
-      - 127.0.0.1:3000:3000
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./infra/grafana/provisioning:/etc/grafana/provisioning
-      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards
     depends_on:
       - prometheus
     networks:
@@ -117,13 +108,11 @@ services:
       - internal
 
   prometheus:
-    image: prom/prometheus:v3.17.0
-    container_name: overplayed-prometheus
+    build: infra/prometheus
     restart: unless-stopped
     logging: *logging
     volumes:
       - prometheus-data:/prometheus
-      - ./infra/prometheus:/etc/prometheus/
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
     networks:
@@ -131,7 +120,6 @@ services:
 
   node-exporter:
     image: prom/node-exporter:v1.13.1
-    container_name: overplayed-node-exporter
     restart: unless-stopped
     logging: *logging
     command: ["--path.rootfs=/host"]
@@ -142,7 +130,6 @@ services:
 
   redis:
     image: redis:8.12.2-alpine
-    container_name: overplayed-redis
     command: redis-server --requirepass ${REDIS_PASSWORD}
     restart: unless-stopped
     logging: *logging
@@ -154,7 +141,6 @@ services:
 
   postgres:
     image: postgres:18.7-alpine3.25
-    container_name: overplayed-postgres
     restart: unless-stopped
     logging: *logging
     env_file: .env

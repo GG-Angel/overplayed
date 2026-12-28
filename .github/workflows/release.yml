@@ -81,7 +81,7 @@ jobs:
                 ${{ env.REGISTRY }}/overplayed-web:latest
 
   deploy:
-    name: Deploy to server
+    name: Deploy with Dokploy
     needs: [release, publish-images]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -105,18 +105,10 @@ jobs:
         run: echo "ip=$(tailscale ip -4 vps)" >> "$GITHUB_OUTPUT"
 
       - name: Deploy release
-        uses: appleboy/ssh-action@v1
+        uses: benbristow/dokploy-deploy-action@0739f8d0954eefe6d73de3ca38ea6ffa75afb0ee # 0.3.0
         with:
-          host: ${{ steps.server.outputs.ip }}
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_PRIVATE_KEY_PASSPHRASE }}
-          script: |
-            set -e
-            cd ~/overplayed
-            git fetch --tags
-            git checkout ${{ needs.release.outputs.tag }}
-            export COMPOSE_FILE=compose.yaml
-            docker compose up -d --pull always --remove-orphans
-            docker compose restart grafana prometheus
-            docker image prune -af
+          dokploy_url: http://${{ steps.server.outputs.ip }}:3000
+          api_token: ${{ secrets.DOKPLOY_API_KEY }}
+          application_id: ${{ vars.DOKPLOY_COMPOSE_ID }}
+          service_type: compose
+          title: ${{ needs.release.outputs.tag }}
