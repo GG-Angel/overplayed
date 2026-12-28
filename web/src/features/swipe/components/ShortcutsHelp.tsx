@@ -1,10 +1,9 @@
 import { Keyboard } from "lucide-react";
 import { Fragment } from "react";
 import PillButton from "@/components/ui/buttons/PillButton";
-import CardHeading from "@/components/ui/cards/CardHeading";
-import Divider from "@/components/ui/Divider";
 import Kbd from "@/components/ui/Kbd";
 import Modal from "@/components/ui/Modal";
+import ModalSection from "@/components/ui/ModalSection";
 import {
   formatShortcutKey,
   MODAL_SHORTCUTS,
@@ -13,10 +12,10 @@ import {
   SWIPE_SHORTCUTS,
 } from "@/lib/shortcuts";
 
-const SHORTCUT_LIST: Shortcut[] = [
-  ...Object.values(SWIPE_SHORTCUTS),
-  ...Object.values(PREVIEW_SHORTCUTS),
-  ...Object.values(MODAL_SHORTCUTS),
+const SHORTCUT_GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
+  { title: "Swiping", shortcuts: Object.values(SWIPE_SHORTCUTS) },
+  { title: "Preview", shortcuts: Object.values(PREVIEW_SHORTCUTS) },
+  { title: "Dialogs", shortcuts: Object.values(MODAL_SHORTCUTS) },
 ];
 
 type ShortcutsHelpProps = {
@@ -38,28 +37,28 @@ const ShortcutsHelp = ({ open, onOpen, onClose }: ShortcutsHelpProps) => {
         Shortcuts
       </PillButton>
       {open && (
-        <Modal onClose={onClose} className="flex flex-col gap-4 max-w-md">
-          <CardHeading icon={Keyboard}>Keyboard Shortcuts</CardHeading>
-          <Divider />
-          <dl className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2">
-            {SHORTCUT_LIST.map(({ keys, label }) => (
-              <Fragment key={label}>
-                <dt className="text-sm text-muted">{label}</dt>
-                <dd className="flex items-center justify-end gap-1">
-                  {keys.map((key, index) => (
-                    <Fragment key={key}>
-                      {index > 0 && (
-                        <span aria-hidden="true" className="text-xs text-faded">
-                          /
-                        </span>
-                      )}
-                      <Kbd>{formatShortcutKey(key)}</Kbd>
-                    </Fragment>
-                  ))}
-                </dd>
-              </Fragment>
-            ))}
-          </dl>
+        <Modal icon={Keyboard} title="Keyboard shortcuts" onClose={onClose}>
+          {SHORTCUT_GROUPS.map(({ title, shortcuts }) => (
+            <ModalSection key={title} title={title}>
+              {shortcuts.map(({ keys, label }) => (
+                <div key={label} className="flex items-center justify-between gap-4 px-4 py-2">
+                  <span className="text-sm">{label}</span>
+                  <span className="flex items-center gap-1">
+                    {keys.map((key, index) => (
+                      <Fragment key={key}>
+                        {index > 0 && (
+                          <span aria-hidden="true" className="text-xs text-muted">
+                            /
+                          </span>
+                        )}
+                        <Kbd>{formatShortcutKey(key)}</Kbd>
+                      </Fragment>
+                    ))}
+                  </span>
+                </div>
+              ))}
+            </ModalSection>
+          ))}
         </Modal>
       )}
     </>

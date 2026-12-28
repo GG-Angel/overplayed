@@ -1,29 +1,35 @@
-import { ThumbsUp } from "lucide-react";
+import { ClockAlert, Hourglass, Lock, Mail, ThumbsUp, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import Button from "@/components/ui/buttons/Button";
 import ExternalLink from "@/components/ui/ExternalLink";
 import Modal, { type ModalProps } from "@/components/ui/Modal";
 
-type NoticeModalProps = Pick<ModalProps, "onClose" | "children"> & {
-  title: string;
+type NoticeModalProps = Omit<ModalProps, "footer" | "className"> & {
   dismissLabel: string;
 };
 
-const NoticeModal = ({ title, dismissLabel, onClose, children }: NoticeModalProps) => {
-  return (
-    <Modal onClose={onClose} className="flex flex-col gap-3 max-w-2xl">
-      <h2>{title}</h2>
-      {children}
-      <Button className="mt-2" icon={ThumbsUp} variant="secondary" onClick={onClose}>
+const NoticeModal = ({ dismissLabel, onClose, children, ...props }: NoticeModalProps) => (
+  <Modal
+    onClose={onClose}
+    footer={
+      <Button icon={ThumbsUp} variant="secondary" onClick={onClose}>
         {dismissLabel}
       </Button>
-    </Modal>
-  );
-};
+    }
+    {...props}
+  >
+    <div className="flex flex-col gap-3">{children}</div>
+  </Modal>
+);
 
 export const EmailCollectionModal = ({ onClose }: Pick<ModalProps, "onClose">) => {
   return (
-    <NoticeModal title="Why we need your email" dismissLabel="Understood." onClose={onClose}>
+    <NoticeModal
+      icon={Mail}
+      title="Why we need your email"
+      dismissLabel="Understood."
+      onClose={onClose}
+    >
       <p>
         Spotify only lets a few approved accounts use this app at a time. When your turn comes, we
         add your email to Spotify's allowlist so you can log in.
@@ -45,6 +51,7 @@ export const EmailCollectionModal = ({ onClose }: Pick<ModalProps, "onClose">) =
 // keyed by the ?error= param the server redirects back with
 const redirectErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | undefined> = {
   no_access: {
+    icon: Lock,
     title: "You don't have access yet",
     dismissLabel: "Understood.",
     children: (
@@ -60,6 +67,7 @@ const redirectErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | u
     ),
   },
   invalid_token: {
+    icon: ClockAlert,
     title: "This verification link has expired",
     dismissLabel: "Got it.",
     children: (
@@ -70,6 +78,7 @@ const redirectErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | u
     ),
   },
   rate_limited: {
+    icon: Hourglass,
     title: "Too many attempts",
     dismissLabel: "Got it.",
     children: (
@@ -80,6 +89,7 @@ const redirectErrorNotices: Record<string, Omit<NoticeModalProps, "onClose"> | u
     ),
   },
   verification_failed: {
+    icon: TriangleAlert,
     title: "Something went wrong on our end",
     dismissLabel: "Got it.",
     children: (

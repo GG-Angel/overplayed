@@ -11,14 +11,14 @@ export const SWIPE_SHORTCUTS = {
 } satisfies Record<string, Shortcut>;
 
 export const PREVIEW_SHORTCUTS = {
-  playPause: { keys: [" "], label: "Play / pause preview" },
-  mute: { keys: ["m"], label: "Mute / unmute preview" },
-  skipForward: { keys: ["e"], label: "Skip preview forward" },
-  skipBackward: { keys: ["q"], label: "Skip preview backward" },
+  playPause: { keys: [" "], label: "Play / pause" },
+  mute: { keys: ["m"], label: "Mute / unmute" },
+  skipForward: { keys: ["e"], label: "Skip forward" },
+  skipBackward: { keys: ["q"], label: "Skip backward" },
 } satisfies Record<string, Shortcut>;
 
 export const MODAL_SHORTCUTS = {
-  close: { keys: ["escape"], label: "Close this menu" },
+  close: { keys: ["escape"], label: "Close" },
 } satisfies Record<string, Shortcut>;
 
 const KEY_LABELS: Record<string, string> = {

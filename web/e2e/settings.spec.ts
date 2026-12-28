@@ -1,9 +1,9 @@
 import type { Page } from "@playwright/test";
 import { expect, installFakePlaylist, logInUntilSignOut, test } from "./fixtures";
 
-const waveformColors = (page: Page) => page.getByLabel("Waveform colors");
+const waveformColors = (page: Page) => page.getByLabel("Colors");
 
-const detailedWaveform = (page: Page) => page.getByLabel("Detailed waveform");
+const detailedWaveform = (page: Page) => page.getByLabel("Detailed");
 
 const openSettings = async (page: Page) => {
   await page.getByRole("button", { name: "Profile picture" }).click();
