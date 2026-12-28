@@ -7,6 +7,7 @@ from aiohttp import web
 from aiohttp.test_utils import TestServer
 from spotipy import Spotify
 
+from src.database.schemas import SwipedTrack
 from src.services.spotify.client import SpotifyClient
 
 PLAYLIST_ID = "p" * 22
@@ -51,6 +52,21 @@ def build_playlist(playlist_id: str = PLAYLIST_ID, **overrides: Any) -> dict[str
 
 def build_track_uri(number: int) -> str:
     return f"spotify:track:{number:022}"
+
+
+def build_swiped_track(**overrides: Any) -> SwipedTrack:
+    return SwipedTrack(
+        **{
+            "uri": build_track_uri(1),
+            "name": "Track",
+            "artist": "Artist",
+            "cover_url": None,
+            "duration_ms": 1000,
+            "release_year": None,
+            "was_cut": True,
+            **overrides,
+        }
+    )
 
 
 def build_track(number: int) -> dict[str, Any]:

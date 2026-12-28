@@ -4,16 +4,12 @@
  * Overplayed API
  * OpenAPI spec version: 1.0.0
  */
+import type { SwipedTrackForm } from './swipedTrackForm';
 import type { SwipesFormOptions } from './swipesFormOptions';
 
 export interface SwipesForm {
   submission_id: string;
   options: SwipesFormOptions;
-  /**
-     * @minItems 1
-     * @items.pattern ^spotify:track:[0-9A-Za-z]{22}$
-     */
-  uris: string[];
-  /** @exclusiveMinimum 0 */
-  tracks_swiped: number;
+  /** @minItems 1 */
+  swipes: SwipedTrackForm[];
 }

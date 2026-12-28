@@ -4,6 +4,10 @@
  * Overplayed API
  * OpenAPI spec version: 1.0.0
  */
+import type { CutArtistResponse } from './cutArtistResponse';
+import type { CutTrackResponse } from './cutTrackResponse';
+import type { DecadeMetricsResponse } from './decadeMetricsResponse';
+import type { PlaylistMetricsResponse } from './playlistMetricsResponse';
 
 export interface UserSwipeMetricsResponse {
   /** @minimum 0 */
@@ -19,4 +23,10 @@ export interface UserSwipeMetricsResponse {
      * @maximum 1
      */
   cut_rate: number;
+  /** @minimum 0 */
+  time_saved_ms: number;
+  top_cut_artists: CutArtistResponse[];
+  decades: DecadeMetricsResponse[];
+  recent_cuts: CutTrackResponse[];
+  playlists: PlaylistMetricsResponse[];
 }

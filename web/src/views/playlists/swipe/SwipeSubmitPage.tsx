@@ -4,17 +4,28 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Home, Play, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import type { SwipedTrackForm } from "@/api/generated/model";
 import { getListPlaylistsQueryKey, useSubmitSwipes } from "@/api/generated/playlists";
 import MessageState from "@/components/states/MessageState";
 import { Spinner } from "@/components/ui/Spinner";
 import DiscardPile from "@/features/swipe/components/DiscardPile";
 import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
-import { splitSwipes } from "@/features/swipe/store/swipeStore";
+import { type Swipe, splitSwipes } from "@/features/swipe/store/swipeStore";
 import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import useConfetti from "@/hooks/useConfetti";
 import { KAOMOJIS } from "@/lib/constants";
 import { removeFromStorage, storageKeys } from "@/lib/storage";
 import { formatPercentage, openExternalUrl } from "@/lib/utils";
+
+const toSwipedTrackForm = ({ item, decision }: Swipe): SwipedTrackForm => ({
+  uri: item.uri,
+  name: item.name,
+  artist: item.artists[0].name,
+  cover_url: item.album.images[0]?.url ?? null,
+  duration_ms: item.duration_ms,
+  release_year: Number.parseInt(item.album.release_date, 10) || null,
+  was_cut: decision === "dislike",
+});
 
 const SwipeSubmitPage = () => {
   const router = useRouter();
@@ -30,8 +41,7 @@ const SwipeSubmitPage = () => {
     data: {
       submission_id: crypto.randomUUID(),
       options,
-      uris: dislikes.map((t) => t.uri),
-      tracks_swiped: swipes.length,
+      swipes: swipes.map(toSwipedTrackForm),
     },
   }));
   const { mutate, isSuccess, isError, data } = useSubmitSwipes({

@@ -8,8 +8,13 @@ from src.core.problems import InvalidSwipesError
 from src.database.service import DatabaseService
 from src.services.spotify.models import LIKED_SONGS_ID, CurrentUser, Playlist
 from src.services.spotify.service import SpotifyService
-from src.services.swipe.models import SwipesForm, SwipesFormOptions
+from src.services.swipe.models import (
+    SwipedTrackForm,
+    SwipesForm,
+    SwipesFormOptions,
+)
 from src.services.swipe.service import SwipeService
+from tests.helpers import build_track_uri
 
 PLAYLIST_ID = "p" * 22
 USER = CurrentUser.model_validate(
@@ -43,7 +48,7 @@ async def test_retry_removes_tracks_after_the_playlist_shrank(spotify, db):
 
     await _submit(spotify, db, form)
 
-    spotify.remove_playlist_tracks.assert_awaited_once_with(PLAYLIST_ID, form.uris)
+    spotify.remove_playlist_tracks.assert_awaited_once_with(PLAYLIST_ID, _cut_uris(150))
 
 
 async def test_records_swipes_that_fit_the_playlist(spotify, db):
@@ -55,6 +60,9 @@ async def test_records_swipes_that_fit_the_playlist(spotify, db):
     session = db.record_swipe_session.await_args.args[0]
     assert (session.tracks_swiped, session.tracks_cut) == (200, 150)
     assert session.submission_id == form.submission_id
+    assert [(track.uri, track.was_cut) for track in session.swiped_tracks] == [
+        (swipe.uri, swipe.was_cut) for swipe in form.swipes
+    ]
 
 
 async def test_does_not_record_more_swipes_than_the_playlist_has(spotify, db):
@@ -65,9 +73,9 @@ async def test_does_not_record_more_swipes_than_the_playlist_has(spotify, db):
     db.record_swipe_session.assert_not_awaited()
 
 
-async def test_rejects_more_cuts_than_swipes(spotify, db):
+async def test_rejects_a_submission_without_cuts(spotify, db):
     spotify.get_playlist.return_value = _build_playlist(total=100)
-    form = _build_form(num_cut=2, tracks_swiped=1)
+    form = _build_form(num_cut=0, tracks_swiped=1)
 
     with pytest.raises(InvalidSwipesError):
         await _submit(spotify, db, form)
@@ -85,9 +93,9 @@ async def test_tracks_are_copied_to_a_backup_playlist(spotify, db):
     assert await _submit(spotify, db, form) == backup
 
     spotify.back_up_tracks.assert_awaited_once_with(
-        source, form.uris, form.submission_id
+        source, _cut_uris(2), form.submission_id
     )
-    spotify.remove_playlist_tracks.assert_awaited_once_with(PLAYLIST_ID, form.uris)
+    spotify.remove_playlist_tracks.assert_awaited_once_with(PLAYLIST_ID, _cut_uris(2))
 
 
 async def test_tracks_are_kept_when_the_backup_fails(spotify, db):
@@ -108,8 +116,8 @@ async def test_tracks_can_also_be_removed_from_liked_songs(spotify, db):
     await _submit(spotify, db, form)
 
     assert spotify.remove_playlist_tracks.await_args_list == [
-        call(PLAYLIST_ID, form.uris),
-        call(LIKED_SONGS_ID, form.uris),
+        call(PLAYLIST_ID, _cut_uris(1)),
+        call(LIKED_SONGS_ID, _cut_uris(1)),
     ]
 
 
@@ -121,7 +129,9 @@ async def test_swiping_liked_songs_removes_tracks_once(spotify, db):
 
     await _submit(spotify, db, form, playlist_id=LIKED_SONGS_ID)
 
-    spotify.remove_playlist_tracks.assert_awaited_once_with(LIKED_SONGS_ID, form.uris)
+    spotify.remove_playlist_tracks.assert_awaited_once_with(
+        LIKED_SONGS_ID, _cut_uris(1)
+    )
 
 
 async def _submit(
@@ -147,9 +157,23 @@ def _build_form(
         options=SwipesFormOptions(
             backup_enabled=backup_enabled, remove_from_likes=remove_from_likes
         ),
-        uris=[f"spotify:track:{i:022}" for i in range(num_cut)],
-        tracks_swiped=tracks_swiped,
+        swipes=[
+            SwipedTrackForm(
+                uri=build_track_uri(number),
+                name=f"Track {number}",
+                artist="Artist",
+                cover_url=None,
+                duration_ms=1000,
+                release_year=None,
+                was_cut=number < num_cut,
+            )
+            for number in range(tracks_swiped)
+        ],
     )
+
+
+def _cut_uris(num_cut: int) -> list[str]:
+    return [build_track_uri(number) for number in range(num_cut)]
 
 
 def _build_playlist(*, total: int, playlist_id: str = PLAYLIST_ID) -> Playlist:
