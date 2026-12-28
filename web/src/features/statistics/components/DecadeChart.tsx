@@ -2,7 +2,7 @@ import type { DecadeMetricsResponse } from "@/api/generated/model";
 import { cn } from "@/lib/utils";
 import StatsSection from "./StatsSection";
 
-const SHOWN_DECADES = 5;
+const SHOWN_DECADES = 4;
 
 type DecadeChartProps = {
   decades: DecadeMetricsResponse[];
