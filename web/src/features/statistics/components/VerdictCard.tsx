@@ -30,7 +30,7 @@ type VerdictCardProps = {
 const VerdictCard = ({ userCutRate, globalCutRate }: VerdictCardProps) => {
   const { title, description } = getVerdict(userCutRate - globalCutRate);
   const bars = [
-    { label: "Your cut rate", cutRate: userCutRate, barClassName: "bg-destructive" },
+    { label: "Your cut rate", cutRate: userCutRate, barClassName: "bg-primary" },
     { label: "Everyone's cut rate", cutRate: globalCutRate, barClassName: "bg-muted" },
   ];
 

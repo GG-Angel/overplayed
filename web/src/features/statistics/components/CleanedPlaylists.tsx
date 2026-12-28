@@ -23,7 +23,7 @@ const CleanedPlaylists = ({ playlistMetrics, playlists }: CleanedPlaylistsProps)
     <StatsSection title="Playlists you've cleaned" subtitle="Share of swiped tracks you cut">
       <div className="flex gap-4 text-xs text-muted">
         <p className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-destructive" />
+          <span className="size-2.5 rounded-sm bg-primary" />
           Cut
         </p>
         <p className="flex items-center gap-1.5">
@@ -46,7 +46,7 @@ const CleanedPlaylists = ({ playlistMetrics, playlists }: CleanedPlaylistsProps)
               </p>
             </div>
             <div className="flex gap-0.5 h-2.5 overflow-hidden rounded">
-              <div className="bg-destructive" style={{ width: formatPercentage(cut_rate) }} />
+              <div className="bg-primary" style={{ width: formatPercentage(cut_rate) }} />
               <div className="flex-1 bg-faded" />
             </div>
           </li>

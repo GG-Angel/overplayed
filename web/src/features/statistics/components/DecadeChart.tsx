@@ -27,10 +27,7 @@ const DecadeChart = ({ decades }: DecadeChartProps) => {
             <div className="flex h-36 w-full flex-col items-center justify-end gap-1 border-b border-faded">
               <p className="font-semibold">{Math.round(cut_rate * 100)}%</p>
               <div
-                className={cn(
-                  "w-6 rounded-t",
-                  decade === worst.decade ? "bg-destructive" : "bg-muted"
-                )}
+                className={cn("w-6 rounded-t", decade === worst.decade ? "bg-primary" : "bg-muted")}
                 style={{ height: `${(cut_rate / worst.cut_rate) * 80}%` }}
               />
             </div>
