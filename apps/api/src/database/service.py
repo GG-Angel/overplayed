@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends
@@ -196,14 +196,13 @@ class DatabaseService:
         ]
 
     async def get_swipe_leaderboard(
-        self, offset: int = 0, limit: int = 10, since: timedelta = timedelta(days=30)
+        self, offset: int = 0, limit: int = 10
     ) -> list[LeaderboardEntry]:
         total_swipes = func.coalesce(func.sum(SwipeSession.tracks_swiped), 0)
         total_cuts = func.coalesce(func.sum(SwipeSession.tracks_cut), 0)
         result = await self.db.execute(
             select(User, total_swipes, total_cuts)
             .join(SwipeSession, User.id == SwipeSession.user_id)
-            .where(SwipeSession.created_at >= datetime.now(UTC) - since)
             .group_by(User.id)
             .order_by(total_cuts.desc())
             .offset(offset)

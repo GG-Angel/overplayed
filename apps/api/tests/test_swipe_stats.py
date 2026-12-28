@@ -194,14 +194,14 @@ async def test_leaderboard_ranks_users_by_cuts(db):
     assert (second.user.id, second.total_swipes, second.total_cuts) == ("alice", 50, 5)
 
 
-async def test_leaderboard_ignores_swipes_older_than_30_days(db):
+async def test_leaderboard_counts_swipes_of_any_age(db):
     now = datetime.now(UTC)
-    await record(db, "alice", swiped=1, cut=1, created_at=now - timedelta(days=29))
-    await record(db, "bob", swiped=1, cut=1, created_at=now - timedelta(days=31))
+    await record(db, "alice", swiped=1, cut=1, created_at=now)
+    await record(db, "alice", swiped=1, cut=1, created_at=now - timedelta(days=365))
 
     [entry] = await db.get_swipe_leaderboard()
 
-    assert entry.user.id == "alice"
+    assert entry.total_cuts == 2
 
 
 async def test_leaderboard_can_be_read_in_pages(db):
