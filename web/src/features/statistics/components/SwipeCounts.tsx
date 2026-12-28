@@ -26,7 +26,7 @@ const SwipeCounts = ({ metrics }: SwipeCountsProps) => (
       />
       <CounterCard
         label="Cut"
-        tone="negative"
+        tone="muted"
         className="px-1"
         amount={formatCount(metrics.num_cuts)}
       />
