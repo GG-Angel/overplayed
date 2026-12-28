@@ -17,7 +17,7 @@ const AccessRequestSection = dynamic(
 );
 
 const AccessPage = () => (
-  <Page className="lg:flex-row lg:justify-between items-center gap-14 pt-8 md:pt-14 pb-24">
+  <Page className="lg:flex-row lg:justify-center items-center gap-14 lg:gap-24 pt-8 md:pt-14 pb-24">
     <AccessRequestSection />
   </Page>
 );
