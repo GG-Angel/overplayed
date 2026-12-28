@@ -68,3 +68,25 @@ test("a logged in user can start on their largest playlist", async ({ page }) =>
 
   await expect(page).toHaveURL("/playlists/playlist/swipe");
 });
+
+test("the global stats count up once they scroll into view", async ({ page }) => {
+  await installFakeStats(page, USER_STATS);
+  await page.goto("/");
+  const startingStats = page.getByText("800 songs swiped.");
+  await expect(startingStats).toBeVisible();
+
+  await startingStats.scrollIntoViewIfNeeded();
+
+  await expect(page.getByText("1,000 songs swiped.")).toBeVisible();
+  await expect(page.getByText("25.0% didn't make the cut.")).toBeVisible();
+});
+
+test("the global stats skip the count-up with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFakeStats(page, USER_STATS);
+  await page.goto("/");
+
+  const finalStats = page.getByText("1,000 songs swiped.");
+  await expect(finalStats).toBeVisible();
+  await expect(finalStats).not.toBeInViewport();
+});

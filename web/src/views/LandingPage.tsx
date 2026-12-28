@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useGetGlobalSwipeStats } from "@/api/generated/stats";
 import Footer from "@/components/layout/Footer";
 import Page from "@/components/layout/Page";
+import CountUp from "@/components/ui/CountUp";
 import Skeleton from "@/components/ui/Skeleton";
 import CallToAction from "@/features/landing/components/CallToAction";
 import Leaderboard from "@/features/landing/components/Leaderboard";
@@ -32,9 +33,13 @@ const GlobalStats = () => {
 
   return (
     <p className="text-3xl sm:text-4xl xl:text-5xl font-semibold tracking-tighter">
-      {metrics.total_swipes.toLocaleString()} songs swiped.
+      <CountUp
+        value={metrics.total_swipes}
+        format={(count) => Math.round(count).toLocaleString()}
+      />{" "}
+      songs swiped.
       <span className="block text-muted">
-        {formatPercentage(metrics.cut_rate)} didn't make the cut.
+        <CountUp value={metrics.cut_rate} format={formatPercentage} /> didn't make the cut.
       </span>
     </p>
   );
