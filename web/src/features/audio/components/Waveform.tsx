@@ -1,4 +1,4 @@
-import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
+import { type Ref, useEffect, useEffectEvent, useImperativeHandle, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
 
 export type WaveformHandler = {
@@ -7,8 +7,6 @@ export type WaveformHandler = {
   skipForward: () => void;
   skipBackward: () => void;
 };
-
-const FALLBACK_HEIGHT = 40;
 
 type WaveformProps = {
   audio: Blob | null | undefined;
@@ -31,12 +29,9 @@ const Waveform = ({
 }: WaveformProps) => {
   const ws = useRef<WaveSurfer>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const callbacks = useRef({ onPlay, onPause, onReady });
-  const volumeRef = useRef(volume);
-
-  useEffect(() => {
-    callbacks.current = { onPlay, onPause, onReady };
-  }, [onPlay, onPause, onReady]);
+  const handlePlay = useEffectEvent(() => onPlay?.());
+  const handlePause = useEffectEvent(() => onPause?.());
+  const handleReady = useEffectEvent(() => onReady?.());
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -45,7 +40,7 @@ const Waveform = ({
       container: containerRef.current,
       waveColor: "gray",
       progressColor: "#1ed760",
-      height: containerRef.current.clientHeight || FALLBACK_HEIGHT,
+      height: "auto",
       barWidth: 1,
       barGap: 2,
       barRadius: 1,
@@ -53,30 +48,16 @@ const Waveform = ({
       dragToSeek: true,
     });
 
-    ws.current.setVolume(volumeRef.current);
+    ws.current.on("ready", () => handleReady());
+    ws.current.on("play", () => handlePlay());
+    ws.current.on("pause", () => handlePause());
+    ws.current.on("finish", () => ws.current?.play());
 
-    const unsubs = [
-      ws.current.on("ready", () => {
-        ws.current?.setVolume(volumeRef.current);
-        callbacks.current.onReady?.();
-      }),
-      ws.current.on("finish", () => {
-        ws.current?.seekTo(0);
-        ws.current?.play();
-      }),
-      ws.current.on("play", () => callbacks.current.onPlay?.()),
-      ws.current.on("pause", () => callbacks.current.onPause?.()),
-    ];
-
-    return () => {
-      for (const unsub of unsubs) unsub();
-      ws.current?.destroy();
-    };
+    return () => ws.current?.destroy();
   }, []);
 
   // update volume
   useEffect(() => {
-    volumeRef.current = volume;
     ws.current?.setVolume(volume);
   }, [volume]);
 
@@ -93,26 +74,17 @@ const Waveform = ({
   }, [audio]);
 
   useImperativeHandle(waveformRef, () => {
-    const skipPlayback = (direction: "forward" | "backward") => {
+    const skip = (seconds: number) => {
       if (!ws.current) return;
-      const current = ws.current.getCurrentTime();
       const duration = ws.current.getDuration();
-
-      const wrap = (value: number, max: number) => ((value % max) + max) % max;
-
-      const seekPosition =
-        direction === "forward"
-          ? wrap(current + 5, duration) / duration
-          : wrap(current - 5, duration) / duration;
-
-      ws.current.seekTo(seekPosition);
+      ws.current.setTime((ws.current.getCurrentTime() + seconds + duration) % duration);
     };
 
     return {
       playPause: () => ws.current?.playPause(),
       isPlaying: () => ws.current?.isPlaying() ?? false,
-      skipForward: () => skipPlayback("forward"),
-      skipBackward: () => skipPlayback("backward"),
+      skipForward: () => skip(5),
+      skipBackward: () => skip(-5),
     };
   }, []);
 
