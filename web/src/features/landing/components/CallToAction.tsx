@@ -1,4 +1,4 @@
-import { Key } from "lucide-react";
+import { Key, ListMusic, Scissors } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useListPlaylists } from "@/api/generated/playlists";
@@ -78,11 +78,16 @@ const UserCallToAction = () => {
         You could probably cut {Math.round(tracks.total * metrics.cut_rate).toLocaleString()}.
       </p>
       <div className="flex flex-wrap justify-center md:justify-start gap-3">
-        <Button size="lg" onClick={() => router.push(`/playlists/${id}/swipe`)}>
-          Start swiping it
+        <Button icon={Scissors} size="lg" onClick={() => router.push(`/playlists/${id}/swipe`)}>
+          Clean up this playlist
         </Button>
-        <Button size="lg" variant="tertiary" onClick={() => router.push("/playlists")}>
-          All playlists
+        <Button
+          icon={ListMusic}
+          size="lg"
+          variant="tertiary"
+          onClick={() => router.push("/playlists")}
+        >
+          Pick another playlist
         </Button>
       </div>
     </>

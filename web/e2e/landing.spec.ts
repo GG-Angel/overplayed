@@ -64,7 +64,7 @@ test("a logged in user can start on their largest playlist", async ({ page }) =>
   await installFakeStats(page, USER_STATS);
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Start swiping it" }).click();
+  await page.getByRole("button", { name: "Clean up this playlist" }).click();
 
   await expect(page).toHaveURL("/playlists/playlist/swipe");
 });

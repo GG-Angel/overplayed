@@ -39,8 +39,8 @@ const LeaderboardRows = () => {
 };
 
 const Leaderboard = () => (
-  <div className="flex flex-col gap-3">
-    <h2 className="heading-3">Most ruthless of all time</h2>
+  <div className="flex flex-col gap-3 min-w-0">
+    <h2 className="heading-3">Most ruthless swipers</h2>
     <LeaderboardRows />
   </div>
 );
