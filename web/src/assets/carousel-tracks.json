@@ -1912,5 +1912,1521 @@
     "is_local": false,
     "external_urls": { "spotify": "https://open.spotify.com/track/3RjB6goQY4QV7wRNPY9FoE" },
     "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3WxATUIaUWiMkcpil3OQYS",
+    "uri": "spotify:track:3WxATUIaUWiMkcpil3OQYS",
+    "explicit": false,
+    "album": {
+      "id": "3OvZYx7AAGplmJjwD29JiV",
+      "uri": "spotify:album:3OvZYx7AAGplmJjwD29JiV",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273cfd93d36fe2365f9436587d1"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02cfd93d36fe2365f9436587d1"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851cfd93d36fe2365f9436587d1"
+        }
+      ],
+      "name": "Timely!!",
+      "release_date": "1983-12-05",
+      "artists": [
+        {
+          "id": "0xGtOrmB2hnrNRLG3vhpSo",
+          "uri": "spotify:artist:0xGtOrmB2hnrNRLG3vhpSo",
+          "name": "Anri",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/0xGtOrmB2hnrNRLG3vhpSo" }
+        }
+      ],
+      "total_tracks": 11,
+      "external_urls": { "spotify": "https://open.spotify.com/album/3OvZYx7AAGplmJjwD29JiV" }
+    },
+    "artists": [
+      {
+        "id": "0xGtOrmB2hnrNRLG3vhpSo",
+        "uri": "spotify:artist:0xGtOrmB2hnrNRLG3vhpSo",
+        "name": "Anri",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/0xGtOrmB2hnrNRLG3vhpSo" }
+      }
+    ],
+    "duration_ms": 217360,
+    "name": "STAY BY ME",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3WxATUIaUWiMkcpil3OQYS" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2BHj31ufdEqVK5CkYDp9mA",
+    "uri": "spotify:track:2BHj31ufdEqVK5CkYDp9mA",
+    "explicit": false,
+    "album": {
+      "id": "1ANaxJNBcbOvvycNL4MCL5",
+      "uri": "spotify:album:1ANaxJNBcbOvvycNL4MCL5",
+      "album_type": "compilation",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27381052badd62d5e14c3377786"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0281052badd62d5e14c3377786"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485181052badd62d5e14c3377786"
+        }
+      ],
+      "name": "Miki Matsubara Best Collection",
+      "release_date": "2008-01-01",
+      "artists": [
+        {
+          "id": "4hUmsYcvD8C5zuVSP93jb1",
+          "uri": "spotify:artist:4hUmsYcvD8C5zuVSP93jb1",
+          "name": "Miki Matsubara",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/4hUmsYcvD8C5zuVSP93jb1" }
+        }
+      ],
+      "total_tracks": 17,
+      "external_urls": { "spotify": "https://open.spotify.com/album/1ANaxJNBcbOvvycNL4MCL5" }
+    },
+    "artists": [
+      {
+        "id": "4hUmsYcvD8C5zuVSP93jb1",
+        "uri": "spotify:artist:4hUmsYcvD8C5zuVSP93jb1",
+        "name": "Miki Matsubara",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/4hUmsYcvD8C5zuVSP93jb1" }
+      }
+    ],
+    "duration_ms": 312293,
+    "name": "Mayonaka no Door / Stay With Me",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2BHj31ufdEqVK5CkYDp9mA" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "4KNzWK6P3baDorUIuMNE0Y",
+    "uri": "spotify:track:4KNzWK6P3baDorUIuMNE0Y",
+    "explicit": false,
+    "album": {
+      "id": "4KWIgw5KftvZPMc0ickYeM",
+      "uri": "spotify:album:4KWIgw5KftvZPMc0ickYeM",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273401f65249eecee73cd761316"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02401f65249eecee73cd761316"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851401f65249eecee73cd761316"
+        }
+      ],
+      "name": "CD'87",
+      "release_date": "1987-05-01",
+      "artists": [
+        {
+          "id": "7140bcJ0ZySe314nUfOo1J",
+          "uri": "spotify:artist:7140bcJ0ZySe314nUfOo1J",
+          "name": "Akina Nakamori",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7140bcJ0ZySe314nUfOo1J" }
+        }
+      ],
+      "total_tracks": 8,
+      "external_urls": { "spotify": "https://open.spotify.com/album/4KWIgw5KftvZPMc0ickYeM" }
+    },
+    "artists": [
+      {
+        "id": "7140bcJ0ZySe314nUfOo1J",
+        "uri": "spotify:artist:7140bcJ0ZySe314nUfOo1J",
+        "name": "Akina Nakamori",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7140bcJ0ZySe314nUfOo1J" }
+      }
+    ],
+    "duration_ms": 264540,
+    "name": "DESIRE -情熱-",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/4KNzWK6P3baDorUIuMNE0Y" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "38NUJ71SZ6h0RhWCTCt2wi",
+    "uri": "spotify:track:38NUJ71SZ6h0RhWCTCt2wi",
+    "explicit": false,
+    "album": {
+      "id": "7fa6VpNPvW2DVbtohJ0x44",
+      "uri": "spotify:album:7fa6VpNPvW2DVbtohJ0x44",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2737d2d24d8a6bf7578a140db55"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e027d2d24d8a6bf7578a140db55"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048517d2d24d8a6bf7578a140db55"
+        }
+      ],
+      "name": "浮遊空間",
+      "release_date": "1983-01-01",
+      "artists": [
+        {
+          "id": "2flF63KTodI9rSqbP5gCnp",
+          "uri": "spotify:artist:2flF63KTodI9rSqbP5gCnp",
+          "name": "Tomoko Aran",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/2flF63KTodI9rSqbP5gCnp" }
+        }
+      ],
+      "total_tracks": 9,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7fa6VpNPvW2DVbtohJ0x44" }
+    },
+    "artists": [
+      {
+        "id": "2flF63KTodI9rSqbP5gCnp",
+        "uri": "spotify:artist:2flF63KTodI9rSqbP5gCnp",
+        "name": "Tomoko Aran",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2flF63KTodI9rSqbP5gCnp" }
+      }
+    ],
+    "duration_ms": 246866,
+    "name": "Body to Body",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/38NUJ71SZ6h0RhWCTCt2wi" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "4Sh2rTnraaXSEV0MnTSgvv",
+    "uri": "spotify:track:4Sh2rTnraaXSEV0MnTSgvv",
+    "explicit": false,
+    "album": {
+      "id": "2jRp1vuXbzjKFg4VEKk4i7",
+      "uri": "spotify:album:2jRp1vuXbzjKFg4VEKk4i7",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273f5b4fd19e19a9a4f716a62c4"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02f5b4fd19e19a9a4f716a62c4"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851f5b4fd19e19a9a4f716a62c4"
+        }
+      ],
+      "name": "R4 -RIDGE RACER TYPE4- Original Soundtrack",
+      "release_date": "2026-02-22",
+      "artists": [
+        {
+          "id": "5vvfZNMJuvaJ53MEazgsWA",
+          "uri": "spotify:artist:5vvfZNMJuvaJ53MEazgsWA",
+          "name": "RIDGE RACER Series",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/5vvfZNMJuvaJ53MEazgsWA" }
+        }
+      ],
+      "total_tracks": 25,
+      "external_urls": { "spotify": "https://open.spotify.com/album/2jRp1vuXbzjKFg4VEKk4i7" }
+    },
+    "artists": [
+      {
+        "id": "5vvfZNMJuvaJ53MEazgsWA",
+        "uri": "spotify:artist:5vvfZNMJuvaJ53MEazgsWA",
+        "name": "RIDGE RACER Series",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5vvfZNMJuvaJ53MEazgsWA" }
+      },
+      {
+        "id": "79TdUM8JBfntiLVLJVTS98",
+        "uri": "spotify:artist:79TdUM8JBfntiLVLJVTS98",
+        "name": "Bandai Namco Game Music",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/79TdUM8JBfntiLVLJVTS98" }
+      }
+    ],
+    "duration_ms": 110933,
+    "name": "URBAN FRAGMENTS",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/4Sh2rTnraaXSEV0MnTSgvv" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "7rU6Iebxzlvqy5t857bKFq",
+    "uri": "spotify:track:7rU6Iebxzlvqy5t857bKFq",
+    "explicit": false,
+    "album": {
+      "id": "3lBX7AtzE4JoZaAIBLptRx",
+      "uri": "spotify:album:3lBX7AtzE4JoZaAIBLptRx",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273ba6b3322182afc4136521d2c"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02ba6b3322182afc4136521d2c"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851ba6b3322182afc4136521d2c"
+        }
+      ],
+      "name": "Expressions",
+      "release_date": "2008-05-21",
+      "artists": [
+        {
+          "id": "3WwGRA2o4Ux1RRMYaYDh7N",
+          "uri": "spotify:artist:3WwGRA2o4Ux1RRMYaYDh7N",
+          "name": "Mariya Takeuchi",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/3WwGRA2o4Ux1RRMYaYDh7N" }
+        }
+      ],
+      "total_tracks": 32,
+      "external_urls": { "spotify": "https://open.spotify.com/album/3lBX7AtzE4JoZaAIBLptRx" }
+    },
+    "artists": [
+      {
+        "id": "3WwGRA2o4Ux1RRMYaYDh7N",
+        "uri": "spotify:artist:3WwGRA2o4Ux1RRMYaYDh7N",
+        "name": "Mariya Takeuchi",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/3WwGRA2o4Ux1RRMYaYDh7N" }
+      }
+    ],
+    "duration_ms": 294493,
+    "name": "Plastic Love",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/7rU6Iebxzlvqy5t857bKFq" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1Jq89qHEa2S1bu9ah1wavm",
+    "uri": "spotify:track:1Jq89qHEa2S1bu9ah1wavm",
+    "explicit": false,
+    "album": {
+      "id": "5c3jWgs4SyWQPyqjKhgXrR",
+      "uri": "spotify:album:5c3jWgs4SyWQPyqjKhgXrR",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273201e417b261e3e65ecff9681"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02201e417b261e3e65ecff9681"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851201e417b261e3e65ecff9681"
+        }
+      ],
+      "name": "LOVE TRIP",
+      "release_date": "1982-11-25",
+      "artists": [
+        {
+          "id": "4rVB9YY0kKlV5iBATVGxQy",
+          "uri": "spotify:artist:4rVB9YY0kKlV5iBATVGxQy",
+          "name": "間宮貴子",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/4rVB9YY0kKlV5iBATVGxQy" }
+        }
+      ],
+      "total_tracks": 10,
+      "external_urls": { "spotify": "https://open.spotify.com/album/5c3jWgs4SyWQPyqjKhgXrR" }
+    },
+    "artists": [
+      {
+        "id": "4rVB9YY0kKlV5iBATVGxQy",
+        "uri": "spotify:artist:4rVB9YY0kKlV5iBATVGxQy",
+        "name": "間宮貴子",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/4rVB9YY0kKlV5iBATVGxQy" }
+      }
+    ],
+    "duration_ms": 240920,
+    "name": "LOVE TRIP",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1Jq89qHEa2S1bu9ah1wavm" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1H2pPtoPS8kNlqCN7HfT6g",
+    "uri": "spotify:track:1H2pPtoPS8kNlqCN7HfT6g",
+    "explicit": false,
+    "album": {
+      "id": "5VEgJeGRLD1U9p0FIaiWp8",
+      "uri": "spotify:album:5VEgJeGRLD1U9p0FIaiWp8",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27356021e26fd463e7c1d062a9d"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0256021e26fd463e7c1d062a9d"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485156021e26fd463e7c1d062a9d"
+        }
+      ],
+      "name": "Constant Companions",
+      "release_date": "2024-10-25",
+      "artists": [
+        {
+          "id": "790JtoMXsEVQqzkerV3xuf",
+          "uri": "spotify:artist:790JtoMXsEVQqzkerV3xuf",
+          "name": "Jamie Paige",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/790JtoMXsEVQqzkerV3xuf" }
+        }
+      ],
+      "total_tracks": 11,
+      "external_urls": { "spotify": "https://open.spotify.com/album/5VEgJeGRLD1U9p0FIaiWp8" }
+    },
+    "artists": [
+      {
+        "id": "790JtoMXsEVQqzkerV3xuf",
+        "uri": "spotify:artist:790JtoMXsEVQqzkerV3xuf",
+        "name": "Jamie Paige",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/790JtoMXsEVQqzkerV3xuf" }
+      }
+    ],
+    "duration_ms": 216744,
+    "name": "Machine Love",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1H2pPtoPS8kNlqCN7HfT6g" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "5ZeTXi7uJgTlZJVqljyqHY",
+    "uri": "spotify:track:5ZeTXi7uJgTlZJVqljyqHY",
+    "explicit": false,
+    "album": {
+      "id": "0DxpTpSwUiOKLDelTQW0Gp",
+      "uri": "spotify:album:0DxpTpSwUiOKLDelTQW0Gp",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2730bf699ca7b246f8626048e21"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e020bf699ca7b246f8626048e21"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048510bf699ca7b246f8626048e21"
+        }
+      ],
+      "name": "Override",
+      "release_date": "2023-12-16",
+      "artists": [
+        {
+          "id": "2beGqnoMiYHPQJSES6M8A5",
+          "uri": "spotify:artist:2beGqnoMiYHPQJSES6M8A5",
+          "name": "Yoshida Yasei",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/2beGqnoMiYHPQJSES6M8A5" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/0DxpTpSwUiOKLDelTQW0Gp" }
+    },
+    "artists": [
+      {
+        "id": "2beGqnoMiYHPQJSES6M8A5",
+        "uri": "spotify:artist:2beGqnoMiYHPQJSES6M8A5",
+        "name": "Yoshida Yasei",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2beGqnoMiYHPQJSES6M8A5" }
+      }
+    ],
+    "duration_ms": 138533,
+    "name": "Override",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/5ZeTXi7uJgTlZJVqljyqHY" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1p4EbJLS0jdWX3tOHdru8S",
+    "uri": "spotify:track:1p4EbJLS0jdWX3tOHdru8S",
+    "explicit": false,
+    "album": {
+      "id": "5B4V5KsVnKtfUqMoUfeda0",
+      "uri": "spotify:album:5B4V5KsVnKtfUqMoUfeda0",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273e20645fb9bba84d7d766d3b0"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02e20645fb9bba84d7d766d3b0"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851e20645fb9bba84d7d766d3b0"
+        }
+      ],
+      "name": "Tetoris",
+      "release_date": "2024-11-27",
+      "artists": [
+        {
+          "id": "4kmKTxjchPXGEcnpiW8iTx",
+          "uri": "spotify:artist:4kmKTxjchPXGEcnpiW8iTx",
+          "name": "柊マグネタイト",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/4kmKTxjchPXGEcnpiW8iTx" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/5B4V5KsVnKtfUqMoUfeda0" }
+    },
+    "artists": [
+      {
+        "id": "4kmKTxjchPXGEcnpiW8iTx",
+        "uri": "spotify:artist:4kmKTxjchPXGEcnpiW8iTx",
+        "name": "柊マグネタイト",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/4kmKTxjchPXGEcnpiW8iTx" }
+      }
+    ],
+    "duration_ms": 142588,
+    "name": "Tetoris",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1p4EbJLS0jdWX3tOHdru8S" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "5ic62hKqeDhZsa9l6YQxzJ",
+    "uri": "spotify:track:5ic62hKqeDhZsa9l6YQxzJ",
+    "explicit": false,
+    "album": {
+      "id": "3DkZ625ZGRV80f5aFnlPCL",
+      "uri": "spotify:album:3DkZ625ZGRV80f5aFnlPCL",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27321333eb66e3cf9f3818e789f"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0221333eb66e3cf9f3818e789f"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485121333eb66e3cf9f3818e789f"
+        }
+      ],
+      "name": "メズマライザー",
+      "release_date": "2024-05-17",
+      "artists": [
+        {
+          "id": "76SIHZoc1kOba5ynrOtvOX",
+          "uri": "spotify:artist:76SIHZoc1kOba5ynrOtvOX",
+          "name": "32ki",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/76SIHZoc1kOba5ynrOtvOX" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/3DkZ625ZGRV80f5aFnlPCL" }
+    },
+    "artists": [
+      {
+        "id": "76SIHZoc1kOba5ynrOtvOX",
+        "uri": "spotify:artist:76SIHZoc1kOba5ynrOtvOX",
+        "name": "32ki",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/76SIHZoc1kOba5ynrOtvOX" }
+      },
+      {
+        "id": "6pNgnvzBa6Bthsv8SrZJYl",
+        "uri": "spotify:artist:6pNgnvzBa6Bthsv8SrZJYl",
+        "name": "Hatsune Miku",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6pNgnvzBa6Bthsv8SrZJYl" }
+      },
+      {
+        "id": "7Al85ZdCo2ZoQiBghDSj7o",
+        "uri": "spotify:artist:7Al85ZdCo2ZoQiBghDSj7o",
+        "name": "重音テト",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7Al85ZdCo2ZoQiBghDSj7o" }
+      }
+    ],
+    "duration_ms": 156972,
+    "name": "メズマライザー (feat. 初音ミク&重音テト)",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/5ic62hKqeDhZsa9l6YQxzJ" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2zAi85TQB7mLzl8P1ySAj9",
+    "uri": "spotify:track:2zAi85TQB7mLzl8P1ySAj9",
+    "explicit": false,
+    "album": {
+      "id": "0QoalZudcGlnFFoN9Qr8UB",
+      "uri": "spotify:album:0QoalZudcGlnFFoN9Qr8UB",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27312d6eaddbbff6de7dd946fe7"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0212d6eaddbbff6de7dd946fe7"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485112d6eaddbbff6de7dd946fe7"
+        }
+      ],
+      "name": "ANTICYCLONE",
+      "release_date": "2019-11-17",
+      "artists": [
+        {
+          "id": "25b7eSZD64Sm8ReHZ1WDc7",
+          "uri": "spotify:artist:25b7eSZD64Sm8ReHZ1WDc7",
+          "name": "INABAKUMORI",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/25b7eSZD64Sm8ReHZ1WDc7" }
+        }
+      ],
+      "total_tracks": 14,
+      "external_urls": { "spotify": "https://open.spotify.com/album/0QoalZudcGlnFFoN9Qr8UB" }
+    },
+    "artists": [
+      {
+        "id": "25b7eSZD64Sm8ReHZ1WDc7",
+        "uri": "spotify:artist:25b7eSZD64Sm8ReHZ1WDc7",
+        "name": "INABAKUMORI",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/25b7eSZD64Sm8ReHZ1WDc7" }
+      }
+    ],
+    "duration_ms": 204497,
+    "name": "Lost Umbrella",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2zAi85TQB7mLzl8P1ySAj9" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3aVxxF7zMwTIna1cPSYLAl",
+    "uri": "spotify:track:3aVxxF7zMwTIna1cPSYLAl",
+    "explicit": false,
+    "album": {
+      "id": "2TSjeWN6pd1z8ZW2ifkqXc",
+      "uri": "spotify:album:2TSjeWN6pd1z8ZW2ifkqXc",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273c16d1249e4776bf5eceaa614"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02c16d1249e4776bf5eceaa614"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851c16d1249e4776bf5eceaa614"
+        }
+      ],
+      "name": "25:00",
+      "release_date": "2024-11-09",
+      "artists": [
+        {
+          "id": "7rKqFSJHYkHiyh2WoVg6Az",
+          "uri": "spotify:artist:7rKqFSJHYkHiyh2WoVg6Az",
+          "name": "Shokupanw",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7rKqFSJHYkHiyh2WoVg6Az" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/2TSjeWN6pd1z8ZW2ifkqXc" }
+    },
+    "artists": [
+      {
+        "id": "7rKqFSJHYkHiyh2WoVg6Az",
+        "uri": "spotify:artist:7rKqFSJHYkHiyh2WoVg6Az",
+        "name": "Shokupanw",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7rKqFSJHYkHiyh2WoVg6Az" }
+      }
+    ],
+    "duration_ms": 134220,
+    "name": "25:00",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3aVxxF7zMwTIna1cPSYLAl" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "42XHIAi2ubVExpk9ZJxQ0K",
+    "uri": "spotify:track:42XHIAi2ubVExpk9ZJxQ0K",
+    "explicit": false,
+    "album": {
+      "id": "7fUIC392CtQ5eOg8Yj8MSh",
+      "uri": "spotify:album:7fUIC392CtQ5eOg8Yj8MSh",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273cdd3dce7658f9a5f04721e27"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02cdd3dce7658f9a5f04721e27"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851cdd3dce7658f9a5f04721e27"
+        }
+      ],
+      "name": "voidroid",
+      "release_date": "2023-09-01",
+      "artists": [
+        {
+          "id": "7os1UVlIK50EAaP990Z8aE",
+          "uri": "spotify:artist:7os1UVlIK50EAaP990Z8aE",
+          "name": "r-906",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7os1UVlIK50EAaP990Z8aE" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7fUIC392CtQ5eOg8Yj8MSh" }
+    },
+    "artists": [
+      {
+        "id": "7os1UVlIK50EAaP990Z8aE",
+        "uri": "spotify:artist:7os1UVlIK50EAaP990Z8aE",
+        "name": "r-906",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7os1UVlIK50EAaP990Z8aE" }
+      }
+    ],
+    "duration_ms": 129229,
+    "name": "voidroid",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/42XHIAi2ubVExpk9ZJxQ0K" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "4K0A4d4mnbsinsL12OX6r8",
+    "uri": "spotify:track:4K0A4d4mnbsinsL12OX6r8",
+    "explicit": false,
+    "album": {
+      "id": "3hsfXHLUkapAJnVjJYcvG6",
+      "uri": "spotify:album:3hsfXHLUkapAJnVjJYcvG6",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273a1d15cd81be0c3f88b8eca95"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02a1d15cd81be0c3f88b8eca95"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851a1d15cd81be0c3f88b8eca95"
+        }
+      ],
+      "name": "tifutrance EP",
+      "release_date": "2022-03-24",
+      "artists": [
+        {
+          "id": "2Z5jvAA3r5Sjn4CnlI1mT4",
+          "uri": "spotify:artist:2Z5jvAA3r5Sjn4CnlI1mT4",
+          "name": "Tfwamirite",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/2Z5jvAA3r5Sjn4CnlI1mT4" }
+        }
+      ],
+      "total_tracks": 5,
+      "external_urls": { "spotify": "https://open.spotify.com/album/3hsfXHLUkapAJnVjJYcvG6" }
+    },
+    "artists": [
+      {
+        "id": "2Z5jvAA3r5Sjn4CnlI1mT4",
+        "uri": "spotify:artist:2Z5jvAA3r5Sjn4CnlI1mT4",
+        "name": "Tfwamirite",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2Z5jvAA3r5Sjn4CnlI1mT4" }
+      }
+    ],
+    "duration_ms": 160803,
+    "name": "だきしめたい",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/4K0A4d4mnbsinsL12OX6r8" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3PULFWU1CEbvOtSna3ApaY",
+    "uri": "spotify:track:3PULFWU1CEbvOtSna3ApaY",
+    "explicit": false,
+    "album": {
+      "id": "7cJ30P4nlPuIwMnN9rEi1M",
+      "uri": "spotify:album:7cJ30P4nlPuIwMnN9rEi1M",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2732984bf769dcfa7b6e537be69"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e022984bf769dcfa7b6e537be69"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048512984bf769dcfa7b6e537be69"
+        }
+      ],
+      "name": "wanna gogo",
+      "release_date": "2021-02-05",
+      "artists": [
+        {
+          "id": "0xR08Dp7M1PF7XbISrKwbW",
+          "uri": "spotify:artist:0xR08Dp7M1PF7XbISrKwbW",
+          "name": "Deathbrain",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/0xR08Dp7M1PF7XbISrKwbW" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7cJ30P4nlPuIwMnN9rEi1M" }
+    },
+    "artists": [
+      {
+        "id": "0xR08Dp7M1PF7XbISrKwbW",
+        "uri": "spotify:artist:0xR08Dp7M1PF7XbISrKwbW",
+        "name": "Deathbrain",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/0xR08Dp7M1PF7XbISrKwbW" }
+      }
+    ],
+    "duration_ms": 214186,
+    "name": "wanna gogo",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3PULFWU1CEbvOtSna3ApaY" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1XHqMNwzKXKexziBIf3f1m",
+    "uri": "spotify:track:1XHqMNwzKXKexziBIf3f1m",
+    "explicit": false,
+    "album": {
+      "id": "3brVPLKMZduKjYj1fHTXO5",
+      "uri": "spotify:album:3brVPLKMZduKjYj1fHTXO5",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273fcece62cd86dd2e373a69ea8"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02fcece62cd86dd2e373a69ea8"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851fcece62cd86dd2e373a69ea8"
+        }
+      ],
+      "name": "SEXDUIT WIFECORE",
+      "release_date": "2023-06-09",
+      "artists": [
+        {
+          "id": "5OqtUcLnQsI4uPnyWACQBg",
+          "uri": "spotify:artist:5OqtUcLnQsI4uPnyWACQBg",
+          "name": "Purity Filter",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/5OqtUcLnQsI4uPnyWACQBg" }
+        }
+      ],
+      "total_tracks": 6,
+      "external_urls": { "spotify": "https://open.spotify.com/album/3brVPLKMZduKjYj1fHTXO5" }
+    },
+    "artists": [
+      {
+        "id": "5OqtUcLnQsI4uPnyWACQBg",
+        "uri": "spotify:artist:5OqtUcLnQsI4uPnyWACQBg",
+        "name": "Purity Filter",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5OqtUcLnQsI4uPnyWACQBg" }
+      },
+      {
+        "id": "3QkzcRNHg1pCeifBUZGmb6",
+        "uri": "spotify:artist:3QkzcRNHg1pCeifBUZGmb6",
+        "name": "Vertigoaway",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/3QkzcRNHg1pCeifBUZGmb6" }
+      }
+    ],
+    "duration_ms": 120000,
+    "name": "static.link - metora _stasis222",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1XHqMNwzKXKexziBIf3f1m" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3S6JW3MSexrR570Mi1avnI",
+    "uri": "spotify:track:3S6JW3MSexrR570Mi1avnI",
+    "explicit": false,
+    "album": {
+      "id": "7BNwZIJ5FU0x1sc2TC0TB2",
+      "uri": "spotify:album:7BNwZIJ5FU0x1sc2TC0TB2",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2738b184936dd3537faa7575ddf"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e028b184936dd3537faa7575ddf"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048518b184936dd3537faa7575ddf"
+        }
+      ],
+      "name": "malleable",
+      "release_date": "2022-02-13",
+      "artists": [
+        {
+          "id": "3elrubrV0HRwqbCHw9uR3D",
+          "uri": "spotify:artist:3elrubrV0HRwqbCHw9uR3D",
+          "name": "rainsdeaf",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/3elrubrV0HRwqbCHw9uR3D" }
+        }
+      ],
+      "total_tracks": 8,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7BNwZIJ5FU0x1sc2TC0TB2" }
+    },
+    "artists": [
+      {
+        "id": "3elrubrV0HRwqbCHw9uR3D",
+        "uri": "spotify:artist:3elrubrV0HRwqbCHw9uR3D",
+        "name": "rainsdeaf",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/3elrubrV0HRwqbCHw9uR3D" }
+      },
+      {
+        "id": "01UqUzVuxurk0R4qPIEAC3",
+        "uri": "spotify:artist:01UqUzVuxurk0R4qPIEAC3",
+        "name": "#ff85f7",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/01UqUzVuxurk0R4qPIEAC3" }
+      }
+    ],
+    "duration_ms": 182168,
+    "name": "8xem350",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3S6JW3MSexrR570Mi1avnI" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1GD1zuhqDqZ58i9XMnNo0x",
+    "uri": "spotify:track:1GD1zuhqDqZ58i9XMnNo0x",
+    "explicit": false,
+    "album": {
+      "id": "7q4KUJlw5R40qOdo3FD1kk",
+      "uri": "spotify:album:7q4KUJlw5R40qOdo3FD1kk",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273d7d912799f7d3acf528099d2"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02d7d912799f7d3acf528099d2"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851d7d912799f7d3acf528099d2"
+        }
+      ],
+      "name": "Ether Drive",
+      "release_date": "2024-04-28",
+      "artists": [
+        {
+          "id": "1GkulgH4pDrPg8EpIHI2hg",
+          "uri": "spotify:artist:1GkulgH4pDrPg8EpIHI2hg",
+          "name": "crayvxn",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/1GkulgH4pDrPg8EpIHI2hg" }
+        }
+      ],
+      "total_tracks": 12,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7q4KUJlw5R40qOdo3FD1kk" }
+    },
+    "artists": [
+      {
+        "id": "1GkulgH4pDrPg8EpIHI2hg",
+        "uri": "spotify:artist:1GkulgH4pDrPg8EpIHI2hg",
+        "name": "crayvxn",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/1GkulgH4pDrPg8EpIHI2hg" }
+      }
+    ],
+    "duration_ms": 288000,
+    "name": "Ghost Phonon",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1GD1zuhqDqZ58i9XMnNo0x" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3PFzbm4yWBfujv0iGdjnfa",
+    "uri": "spotify:track:3PFzbm4yWBfujv0iGdjnfa",
+    "explicit": false,
+    "album": {
+      "id": "75QzkP5eqBU1JT9fyW9xso",
+      "uri": "spotify:album:75QzkP5eqBU1JT9fyW9xso",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2732bc9c0b31904731715ecf88e"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e022bc9c0b31904731715ecf88e"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048512bc9c0b31904731715ecf88e"
+        }
+      ],
+      "name": "until death do us part",
+      "release_date": "2024-06-29",
+      "artists": [
+        {
+          "id": "38YUXG9QnKWCSJZkbN0t8w",
+          "uri": "spotify:artist:38YUXG9QnKWCSJZkbN0t8w",
+          "name": "2040x2040",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/38YUXG9QnKWCSJZkbN0t8w" }
+        }
+      ],
+      "total_tracks": 9,
+      "external_urls": { "spotify": "https://open.spotify.com/album/75QzkP5eqBU1JT9fyW9xso" }
+    },
+    "artists": [
+      {
+        "id": "38YUXG9QnKWCSJZkbN0t8w",
+        "uri": "spotify:artist:38YUXG9QnKWCSJZkbN0t8w",
+        "name": "2040x2040",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/38YUXG9QnKWCSJZkbN0t8w" }
+      }
+    ],
+    "duration_ms": 130243,
+    "name": "never let you go",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3PFzbm4yWBfujv0iGdjnfa" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2uxmaOqUv8HGSWyZNMJIA0",
+    "uri": "spotify:track:2uxmaOqUv8HGSWyZNMJIA0",
+    "explicit": false,
+    "album": {
+      "id": "1ZxKili2mstqTPvHrVhbeN",
+      "uri": "spotify:album:1ZxKili2mstqTPvHrVhbeN",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27389c49b19d8663bdde1b83467"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0289c49b19d8663bdde1b83467"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485189c49b19d8663bdde1b83467"
+        }
+      ],
+      "name": "Odyssey Soundsystem",
+      "release_date": "2025-04-11",
+      "artists": [
+        {
+          "id": "20yuGdfbRkW0HH3OfG1Nkg",
+          "uri": "spotify:artist:20yuGdfbRkW0HH3OfG1Nkg",
+          "name": "No Mana",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/20yuGdfbRkW0HH3OfG1Nkg" }
+        }
+      ],
+      "total_tracks": 4,
+      "external_urls": { "spotify": "https://open.spotify.com/album/1ZxKili2mstqTPvHrVhbeN" }
+    },
+    "artists": [
+      {
+        "id": "20yuGdfbRkW0HH3OfG1Nkg",
+        "uri": "spotify:artist:20yuGdfbRkW0HH3OfG1Nkg",
+        "name": "No Mana",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/20yuGdfbRkW0HH3OfG1Nkg" }
+      },
+      {
+        "id": "2K0uRwlc2VKeRoWS8Iuija",
+        "uri": "spotify:artist:2K0uRwlc2VKeRoWS8Iuija",
+        "name": "nuphory",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2K0uRwlc2VKeRoWS8Iuija" }
+      },
+      {
+        "id": "6yDrbCYEt6ICpuW4Uc9YZu",
+        "uri": "spotify:artist:6yDrbCYEt6ICpuW4Uc9YZu",
+        "name": "Lava Hong",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6yDrbCYEt6ICpuW4Uc9YZu" }
+      }
+    ],
+    "duration_ms": 210666,
+    "name": "Forget About Us",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2uxmaOqUv8HGSWyZNMJIA0" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1OG2C2b1tS25GXHI3Sbxca",
+    "uri": "spotify:track:1OG2C2b1tS25GXHI3Sbxca",
+    "explicit": false,
+    "album": {
+      "id": "73IsdH5dp8YtDCf4jRybXL",
+      "uri": "spotify:album:73IsdH5dp8YtDCf4jRybXL",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2733e2d6d5d2aad201d70eef594"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e023e2d6d5d2aad201d70eef594"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048513e2d6d5d2aad201d70eef594"
+        }
+      ],
+      "name": "M2AF:",
+      "release_date": "2025-05-30",
+      "artists": [
+        {
+          "id": "56zdYcwtmdYq3WlBYQeHoA",
+          "uri": "spotify:artist:56zdYcwtmdYq3WlBYQeHoA",
+          "name": "DJmegan23",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/56zdYcwtmdYq3WlBYQeHoA" }
+        }
+      ],
+      "total_tracks": 2,
+      "external_urls": { "spotify": "https://open.spotify.com/album/73IsdH5dp8YtDCf4jRybXL" }
+    },
+    "artists": [
+      {
+        "id": "56zdYcwtmdYq3WlBYQeHoA",
+        "uri": "spotify:artist:56zdYcwtmdYq3WlBYQeHoA",
+        "name": "DJmegan23",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/56zdYcwtmdYq3WlBYQeHoA" }
+      },
+      {
+        "id": "6z72OeYDuO9OHmMAiybOfk",
+        "uri": "spotify:artist:6z72OeYDuO9OHmMAiybOfk",
+        "name": "microsoft points",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6z72OeYDuO9OHmMAiybOfk" }
+      }
+    ],
+    "duration_ms": 138111,
+    "name": "XxX_TALLER_XxX",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1OG2C2b1tS25GXHI3Sbxca" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "7o8Gw7U778elkitRRwn2uy",
+    "uri": "spotify:track:7o8Gw7U778elkitRRwn2uy",
+    "explicit": false,
+    "album": {
+      "id": "6mgahAs1oQhwCdvgUgv951",
+      "uri": "spotify:album:6mgahAs1oQhwCdvgUgv951",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273cadf50714dcede7b1e61a740"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02cadf50714dcede7b1e61a740"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851cadf50714dcede7b1e61a740"
+        }
+      ],
+      "name": "chasing sunsets",
+      "release_date": "2022-06-16",
+      "artists": [
+        {
+          "id": "32EPfJgEPYMc9W0qTJPGjl",
+          "uri": "spotify:artist:32EPfJgEPYMc9W0qTJPGjl",
+          "name": "Cleopard2000",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/32EPfJgEPYMc9W0qTJPGjl" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/6mgahAs1oQhwCdvgUgv951" }
+    },
+    "artists": [
+      {
+        "id": "32EPfJgEPYMc9W0qTJPGjl",
+        "uri": "spotify:artist:32EPfJgEPYMc9W0qTJPGjl",
+        "name": "Cleopard2000",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/32EPfJgEPYMc9W0qTJPGjl" }
+      }
+    ],
+    "duration_ms": 289860,
+    "name": "chasing sunsets",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/7o8Gw7U778elkitRRwn2uy" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "0byrx9AGVNLUhMrZBuHZNC",
+    "uri": "spotify:track:0byrx9AGVNLUhMrZBuHZNC",
+    "explicit": false,
+    "album": {
+      "id": "2CTjWz0OICHI3EVbNn2BgV",
+      "uri": "spotify:album:2CTjWz0OICHI3EVbNn2BgV",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273a88381635ea5e3b91c37a81f"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02a88381635ea5e3b91c37a81f"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851a88381635ea5e3b91c37a81f"
+        }
+      ],
+      "name": "Lovedata",
+      "release_date": "2022-05-07",
+      "artists": [
+        {
+          "id": "5MJREYwNVcTl1ohELWlciR",
+          "uri": "spotify:artist:5MJREYwNVcTl1ohELWlciR",
+          "name": "Heatace",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/5MJREYwNVcTl1ohELWlciR" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/2CTjWz0OICHI3EVbNn2BgV" }
+    },
+    "artists": [
+      {
+        "id": "5MJREYwNVcTl1ohELWlciR",
+        "uri": "spotify:artist:5MJREYwNVcTl1ohELWlciR",
+        "name": "Heatace",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5MJREYwNVcTl1ohELWlciR" }
+      }
+    ],
+    "duration_ms": 206670,
+    "name": "Lovedata",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/0byrx9AGVNLUhMrZBuHZNC" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1StqeI2zQwLavgKLSfEZ96",
+    "uri": "spotify:track:1StqeI2zQwLavgKLSfEZ96",
+    "explicit": false,
+    "album": {
+      "id": "4m7V1Z5lDCHe3MnmYG89wh",
+      "uri": "spotify:album:4m7V1Z5lDCHe3MnmYG89wh",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273873d977463b0d9efc4c6ff15"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02873d977463b0d9efc4c6ff15"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851873d977463b0d9efc4c6ff15"
+        }
+      ],
+      "name": "akihabara days",
+      "release_date": "2025-05-02",
+      "artists": [
+        {
+          "id": "68N4FJeVB8LaUAVN0174TW",
+          "uri": "spotify:artist:68N4FJeVB8LaUAVN0174TW",
+          "name": "Mai is outside",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/68N4FJeVB8LaUAVN0174TW" }
+        }
+      ],
+      "total_tracks": 5,
+      "external_urls": { "spotify": "https://open.spotify.com/album/4m7V1Z5lDCHe3MnmYG89wh" }
+    },
+    "artists": [
+      {
+        "id": "68N4FJeVB8LaUAVN0174TW",
+        "uri": "spotify:artist:68N4FJeVB8LaUAVN0174TW",
+        "name": "Mai is outside",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/68N4FJeVB8LaUAVN0174TW" }
+      }
+    ],
+    "duration_ms": 137175,
+    "name": "heartful",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1StqeI2zQwLavgKLSfEZ96" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1Joi6F2Tz4teJRqIbaEfBd",
+    "uri": "spotify:track:1Joi6F2Tz4teJRqIbaEfBd",
+    "explicit": false,
+    "album": {
+      "id": "0heKaETTaA9kXCsbGD2SXY",
+      "uri": "spotify:album:0heKaETTaA9kXCsbGD2SXY",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2738f26a77a37af83a682501afa"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e028f26a77a37af83a682501afa"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048518f26a77a37af83a682501afa"
+        }
+      ],
+      "name": "Kira Kira Killaz on K3Tamine",
+      "release_date": "2025-08-31",
+      "artists": [
+        {
+          "id": "3YzF853GBPeymWmX7F8duC",
+          "uri": "spotify:artist:3YzF853GBPeymWmX7F8duC",
+          "name": "dr1ft",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/3YzF853GBPeymWmX7F8duC" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/0heKaETTaA9kXCsbGD2SXY" }
+    },
+    "artists": [
+      {
+        "id": "3YzF853GBPeymWmX7F8duC",
+        "uri": "spotify:artist:3YzF853GBPeymWmX7F8duC",
+        "name": "dr1ft",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/3YzF853GBPeymWmX7F8duC" }
+      },
+      {
+        "id": "6BXUyeKirtGRlNzfp4RJXf",
+        "uri": "spotify:artist:6BXUyeKirtGRlNzfp4RJXf",
+        "name": "EmYtnw0rb",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6BXUyeKirtGRlNzfp4RJXf" }
+      }
+    ],
+    "duration_ms": 136378,
+    "name": "Kira Kira Killaz on K3Tamine",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1Joi6F2Tz4teJRqIbaEfBd" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "5KzoEsYy2DSOdpOOU1H2y9",
+    "uri": "spotify:track:5KzoEsYy2DSOdpOOU1H2y9",
+    "explicit": false,
+    "album": {
+      "id": "02ds18oRY6QCBeUo1kxoRQ",
+      "uri": "spotify:album:02ds18oRY6QCBeUo1kxoRQ",
+      "album_type": "compilation",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2739c7323642c42b21dfd479cb2"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e029c7323642c42b21dfd479cb2"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048519c7323642c42b21dfd479cb2"
+        }
+      ],
+      "name": "under.net compilation vol. 3",
+      "release_date": "2025-02-22",
+      "artists": [
+        {
+          "id": "0LyfQWJT6nXafLPZqxe9Of",
+          "uri": "spotify:artist:0LyfQWJT6nXafLPZqxe9Of",
+          "name": "Various Artists",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/0LyfQWJT6nXafLPZqxe9Of" }
+        }
+      ],
+      "total_tracks": 24,
+      "external_urls": { "spotify": "https://open.spotify.com/album/02ds18oRY6QCBeUo1kxoRQ" }
+    },
+    "artists": [
+      {
+        "id": "5dWoWpmyoQz9VHHUt29Ftq",
+        "uri": "spotify:artist:5dWoWpmyoQz9VHHUt29Ftq",
+        "name": "enable secret",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5dWoWpmyoQz9VHHUt29Ftq" }
+      }
+    ],
+    "duration_ms": 230458,
+    "name": "make u stay",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/5KzoEsYy2DSOdpOOU1H2y9" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "0lJor2xK9yTKpR7EAxKAZk",
+    "uri": "spotify:track:0lJor2xK9yTKpR7EAxKAZk",
+    "explicit": false,
+    "album": {
+      "id": "5w1bivy8rNuRDlnwd93He9",
+      "uri": "spotify:album:5w1bivy8rNuRDlnwd93He9",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2736fc2f81bfafaab1414d970da"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e026fc2f81bfafaab1414d970da"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048516fc2f81bfafaab1414d970da"
+        }
+      ],
+      "name": "TRRST (echia vs oxy)",
+      "release_date": "2024-04-07",
+      "artists": [
+        {
+          "id": "33IUWalMk0jmn0XIc7fHPT",
+          "uri": "spotify:artist:33IUWalMk0jmn0XIc7fHPT",
+          "name": "echia",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/33IUWalMk0jmn0XIc7fHPT" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/5w1bivy8rNuRDlnwd93He9" }
+    },
+    "artists": [
+      {
+        "id": "33IUWalMk0jmn0XIc7fHPT",
+        "uri": "spotify:artist:33IUWalMk0jmn0XIc7fHPT",
+        "name": "echia",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/33IUWalMk0jmn0XIc7fHPT" }
+      },
+      {
+        "id": "07duA1UzNrUY0s0fCEbZrV",
+        "uri": "spotify:artist:07duA1UzNrUY0s0fCEbZrV",
+        "name": "oxycodone",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/07duA1UzNrUY0s0fCEbZrV" }
+      }
+    ],
+    "duration_ms": 352941,
+    "name": "TRRST (echia vs oxy)",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/0lJor2xK9yTKpR7EAxKAZk" },
+    "external_ids": { "isrc": null }
   }
 ]
