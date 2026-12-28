@@ -1,17 +1,17 @@
+import { useQueries } from "@tanstack/react-query";
 import type { TrackResponse } from "@/api/generated/model";
-import { useTrackPreviews } from "@/api/queries";
-import usePreloadAudio from "@/features/audio/hooks/usePreloadAudio";
+import { previewAudioQueryOptions } from "./usePreviewAudio";
 
-const PRELOAD_RANGE = 5;
+const PRELOAD_COUNT = 4;
 
 const usePreloadTrackAudio = (tracks: TrackResponse[], currentTrackIndex: number) => {
-  const start = Math.max(0, currentTrackIndex - PRELOAD_RANGE);
-  const end = Math.min(tracks.length, currentTrackIndex + PRELOAD_RANGE);
+  const window = tracks.slice(currentTrackIndex, currentTrackIndex + PRELOAD_COUNT + 1);
+  const isrcs = new Set(window.map((track) => track.external_ids.isrc));
 
-  const window = tracks.slice(start, end).map((track) => track.external_ids.isrc);
-
-  const trackPreviews = useTrackPreviews(window);
-  return usePreloadAudio(trackPreviews.urls);
+  useQueries({
+    queries: [...isrcs].map(previewAudioQueryOptions),
+    combine: () => null,
+  });
 };
 
 export default usePreloadTrackAudio;

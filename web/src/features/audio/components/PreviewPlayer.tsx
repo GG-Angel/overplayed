@@ -1,6 +1,5 @@
 import { Pause, Play } from "lucide-react";
 import { lazy, useCallback, useRef, useState } from "react";
-import type { TrackPreviewResponse } from "@/api/generated/model";
 import IconButton from "@/components/ui/buttons/IconButton";
 import Card from "@/components/ui/cards/Card";
 import useDebouncedStorage from "@/hooks/useDebouncedStorage";
@@ -15,7 +14,7 @@ import WaveformSkeleton from "./WaveformSkeleton";
 const Waveform = lazy(() => import("./Waveform"));
 
 type PreviewPlayerProps = {
-  preview: TrackPreviewResponse | null | undefined;
+  audio: Blob | null | undefined;
   isLoading: boolean;
   isError: boolean;
   className?: string;
@@ -25,7 +24,7 @@ type PreviewPlayerProps = {
 const DEFAULT_VOLUME = 0.3;
 
 const AudioPlayer = ({
-  preview,
+  audio,
   isLoading,
   isError,
   className,
@@ -40,12 +39,12 @@ const AudioPlayer = ({
   );
   const [muteCount, setMuteCount] = useState(0);
   const waveformRef = useRef<WaveformHandler>(null);
-  const showWaveform = isReady && !isLoading && !isError && preview?.url;
+  const showWaveform = isReady && !isLoading && !isError && audio;
 
   let skeletonMessage = "play to listen!";
   if (isLoading) skeletonMessage = "loading...";
   else if (isError) skeletonMessage = "failed to load preview :(";
-  else if (!preview?.url) skeletonMessage = "no preview :(";
+  else if (!audio) skeletonMessage = "no preview :(";
 
   // persist volume settings
   useDebouncedStorage(localStorage, storageKeys.volume, volume);
@@ -94,14 +93,14 @@ const AudioPlayer = ({
       <IconButton
         size="xs"
         className="phone-landscape:p-4.5"
-        icon={isPlaying && preview?.url ? Pause : Play}
-        disabled={!isPlaying && !preview?.url}
+        icon={isPlaying && audio ? Pause : Play}
+        disabled={!isPlaying && !audio}
         onClick={handlePlayPause}
-        aria-label={isPlaying && preview?.url ? "Pause" : "Play"}
+        aria-label={isPlaying && audio ? "Pause" : "Play"}
       />
       <div className="relative flex-1 self-stretch phone-landscape:hidden">
         <Waveform
-          url={preview?.url}
+          audio={audio}
           waveformRef={waveformRef}
           volume={volume}
           onPlay={handlePlay}

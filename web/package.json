@@ -36,7 +36,7 @@
     "react-hook-form": "^7.94.0",
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
-    "wavesurfer.js": "^7.12.12",
+    "wavesurfer.js": "^8.1.7",
     "zod": "^4.6.7",
     "zustand": "^5.1.1"
   },
