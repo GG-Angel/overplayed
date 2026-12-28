@@ -8,6 +8,7 @@ import {
 } from "./fixtures";
 
 const STARTING_CUTS = 9;
+const PILE_LIMIT = 17;
 
 test.describe("the swipe demo", () => {
   test.beforeEach(async ({ page }) => {
@@ -20,6 +21,19 @@ test.describe("the swipe demo", () => {
     await page.getByRole("button", { name: "Remove" }).click();
 
     await expect(page.getByTestId("cut-pile").locator("> *")).toHaveCount(STARTING_CUTS + 1);
+  });
+
+  test("the oldest song leaves the pile once it is full", async ({ page }) => {
+    const pile = page.getByTestId("cut-pile").locator("> *");
+    const oldestSong = await pile.first().innerText();
+
+    for (let cuts = STARTING_CUTS; cuts <= PILE_LIMIT; cuts++) {
+      await page.getByRole("button", { name: "Remove" }).click();
+      await page.waitForTimeout(500);
+    }
+
+    await expect(pile).toHaveCount(PILE_LIMIT);
+    await expect(pile.first()).not.toHaveText(oldestSong, { useInnerText: true });
   });
 
   test("a kept song stays out of the pile", async ({ page }) => {

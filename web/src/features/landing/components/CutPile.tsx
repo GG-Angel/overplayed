@@ -1,4 +1,4 @@
-import { MotionConfig, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import type { TrackResponse } from "@/api/generated/model";
 import TrackCard from "@/components/playlist/TrackCard";
 
@@ -37,23 +37,26 @@ const CutPile = ({ tracks }: CutPileProps) => {
         data-testid="cut-pile"
         className="relative col-span-full justify-self-stretch mx-[calc(50%-50vw)] h-60 lg:h-76 overflow-hidden border-b-2 border-border"
       >
-        {tracks.slice(numBuried).map((track, i) => {
-          const cutNumber = numBuried + i;
-          const { left, bottom, rotate } = SPOTS[cutNumber % SPOTS.length];
+        <AnimatePresence>
+          {tracks.slice(numBuried).map((track, i) => {
+            const cutNumber = numBuried + i;
+            const { left, bottom, rotate } = SPOTS[cutNumber % SPOTS.length];
 
-          return (
-            <motion.div
-              key={cutNumber}
-              className="absolute w-34 lg:w-44 -translate-x-1/2"
-              style={{ left: `${left}%`, bottom }}
-              initial={{ opacity: 0, y: -DROP_HEIGHT, rotate: 0 }}
-              animate={{ opacity: 1, y: 0, rotate }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-            >
-              <TrackCard track={track} padding="sm" className="gap-2 text-sm shadow-xl" />
-            </motion.div>
-          );
-        })}
+            return (
+              <motion.div
+                key={cutNumber}
+                className="absolute w-34 lg:w-44 -translate-x-1/2"
+                style={{ left: `${left}%`, bottom }}
+                initial={{ opacity: 0, y: -DROP_HEIGHT, rotate: 0 }}
+                animate={{ opacity: 1, y: 0, rotate }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+              >
+                <TrackCard track={track} padding="sm" className="gap-2 text-sm shadow-xl" />
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   );
