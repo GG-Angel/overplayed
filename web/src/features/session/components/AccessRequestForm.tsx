@@ -19,7 +19,7 @@ export type AccessRequestFormValues = z.infer<typeof formSchema>;
 type AccessRequestFormProps = {
   initialValues: AccessRequestFormValues;
   submitLabel: string;
-  notice: string | null;
+  notice: string | undefined;
   requestAccess: ReturnType<typeof useRequestAccess>;
   onRequested: (email: string) => void;
   onCheckStatus: (email: string) => void;
@@ -82,7 +82,7 @@ const AccessRequestForm = ({
             </ExternalLink>
           </>
         }
-        error={errors.email?.message ?? notice ?? undefined}
+        error={errors.email?.message ?? notice}
         disabled={requestAccess.isPending}
         {...register("email")}
       />

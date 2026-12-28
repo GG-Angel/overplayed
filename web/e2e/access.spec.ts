@@ -10,7 +10,8 @@ const sendButton = (page: Page) => page.getByRole("button", { name: "Claim my sp
 const checkButton = (page: Page) => page.getByRole("button", { name: "Check your place" });
 const heading = (page: Page, title: string) => page.getByRole("heading", { name: title });
 
-const openPageWithEmail = (page: Page) => page.goto(`/access?email=${encodeURIComponent(EMAIL)}`);
+const openPageWithEmail = (page: Page, otherParams = "") =>
+  page.goto(`/access?email=${encodeURIComponent(EMAIL)}${otherParams}`);
 
 const requestAccess = async (page: Page) => {
   await emailInput(page).fill(EMAIL);
@@ -169,19 +170,31 @@ test("a waiting user can switch to a different email", async ({ page, queueApi }
 });
 
 const redirectErrors = [
-  { code: "no_access", title: "You don't have access yet" },
-  { code: "invalid_token", title: "This verification link has expired" },
-  { code: "rate_limited", title: "Too many attempts" },
-  { code: "verification_failed", title: "Something went wrong on our end" },
+  { code: "no_access", notice: "That Spotify account doesn't have a spot yet." },
+  { code: "invalid_token", notice: "That link has expired." },
+  { code: "rate_limited", notice: "You've opened that link too many times." },
+  { code: "verification_failed", notice: "Something broke on our end." },
 ];
 
-for (const { code, title } of redirectErrors) {
-  test(`the ${code} redirect explains what went wrong`, async ({ page }) => {
+for (const { code, notice } of redirectErrors) {
+  test(`the ${code} redirect explains what went wrong until the next request`, async ({ page }) => {
     await page.goto(`/access?error=${code}`);
-    await expect(heading(page, title)).toBeVisible();
+    await expect(page.getByText(notice)).toBeVisible();
 
-    await page.getByRole("button", { name: /Understood|Got it/ }).click();
+    await requestAccess(page);
 
-    await expect(heading(page, title)).toBeHidden();
+    await expect(heading(page, "Check your inbox.")).toBeVisible();
+    await expect(page.getByText(notice)).toBeHidden();
   });
 }
+
+test("a failed link is explained to a user who still has to confirm", async ({
+  page,
+  queueApi,
+}) => {
+  queueApi.setAccess({ status: "confirmation_pending", email: EMAIL });
+  await openPageWithEmail(page, "&error=rate_limited");
+
+  await expect(heading(page, "Check your inbox.")).toBeVisible();
+  await expect(page.getByText("You've opened that link too many times.")).toBeVisible();
+});

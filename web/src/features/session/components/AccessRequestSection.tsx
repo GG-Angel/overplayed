@@ -12,12 +12,17 @@ import {
 } from "@/api/generated/queue";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
 import AccessIntro from "./AccessIntro";
-import { RedirectErrorModal } from "./AccessNotices";
 import AccessRequestForm, { type AccessRequestFormValues } from "./AccessRequestForm";
 import AccessStatus, { type OngoingAccess } from "./AccessStatus";
 import QueueOverview from "./QueueOverview";
 
 const REFETCH_INTERVAL_MS = 10 * 1000;
+const REDIRECT_NOTICES: Record<string, string | undefined> = {
+  no_access: "That Spotify account doesn't have a spot yet. Make sure you're using its email.",
+  invalid_token: "That link has expired. Links only work for 15 minutes.",
+  rate_limited: "You've opened that link too many times. Try again in an hour.",
+  verification_failed: "Something broke on our end. Try your link again in a moment.",
+};
 
 const isWaiting = (access: GetAccessStatusQueryResult | undefined) =>
   access?.status === "confirmation_pending" || access?.status === "in_queue";
@@ -50,6 +55,10 @@ const AccessRequestSection = () => {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState(() => getInitialEmail(searchParams.get("email")));
 
+  const [redirectNotice, setRedirectNotice] = useState(
+    () => REDIRECT_NOTICES[searchParams.get("error") ?? ""]
+  );
+
   const queryClient = useQueryClient();
   const requestAccess = useRequestAccess();
   const { data: overview } = useGetQueueOverview({
@@ -65,15 +74,21 @@ const AccessRequestSection = () => {
     },
   });
 
+  const switchEmail = (newEmail: string) => {
+    setRedirectNotice(undefined);
+    setEmail(newEmail);
+  };
+
   const checkStatus = (newEmail: string) => {
     requestAccess.reset();
     queryClient.resetQueries({ queryKey: getGetAccessStatusQueryKey(newEmail) });
-    setEmail(newEmail);
+    switchEmail(newEmail);
   };
 
   const getNotice = () => {
     if (requestAccess.error) return describeRequestError(requestAccess.error);
-    return statusError && describeStatusError(statusError, email);
+    if (redirectNotice) return redirectNotice;
+    return statusError ? describeStatusError(statusError, email) : undefined;
   };
 
   const renderRequest = () => {
@@ -82,7 +97,13 @@ const AccessRequestSection = () => {
     }
 
     if (isOngoing(access)) {
-      return <AccessStatus access={access} onChangeEmail={() => setEmail("")} />;
+      return (
+        <AccessStatus
+          access={access}
+          notice={redirectNotice}
+          onChangeEmail={() => switchEmail("")}
+        />
+      );
     }
 
     return (
@@ -93,7 +114,7 @@ const AccessRequestSection = () => {
           submitLabel={getSubmitLabel(access, overview?.open_slots ?? 0)}
           notice={getNotice()}
           requestAccess={requestAccess}
-          onRequested={setEmail}
+          onRequested={switchEmail}
           onCheckStatus={checkStatus}
         />
       </>
@@ -104,7 +125,6 @@ const AccessRequestSection = () => {
     <>
       <section className="flex flex-col gap-6 w-full max-w-lg">{renderRequest()}</section>
       <QueueOverview overview={overview} access={access} />
-      <RedirectErrorModal errorCode={searchParams.get("error")} />
     </>
   );
 };

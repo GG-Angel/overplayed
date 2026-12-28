@@ -11,6 +11,7 @@ export type OngoingAccess = Exclude<GetAccessStatusQueryResult, { status: Settle
 
 type AccessStatusProps = {
   access: OngoingAccess;
+  notice?: string;
   onChangeEmail: () => void;
 };
 
@@ -29,7 +30,7 @@ const Message = ({ title, children }: { title: ReactNode; children: ReactNode })
   </>
 );
 
-const StatusMessage = ({ access }: { access: OngoingAccess }) => {
+const StatusMessage = ({ access, notice }: Omit<AccessStatusProps, "onChangeEmail">) => {
   const { user, login } = useAuth();
 
   switch (access.status) {
@@ -40,6 +41,7 @@ const StatusMessage = ({ access }: { access: OngoingAccess }) => {
             We sent a link to <Email>{access.email}</Email>. Open it within 15 minutes to save your
             place.
           </Message>
+          {notice && <p className="text-sm text-destructive">{notice}</p>}
           <p className="text-sm text-muted">Nothing there? Try your spam folder.</p>
         </>
       );
@@ -87,9 +89,9 @@ const StatusMessage = ({ access }: { access: OngoingAccess }) => {
   }
 };
 
-const AccessStatus = ({ access, onChangeEmail }: AccessStatusProps) => (
+const AccessStatus = ({ access, notice, onChangeEmail }: AccessStatusProps) => (
   <div className="flex flex-col gap-6">
-    <StatusMessage access={access} />
+    <StatusMessage access={access} notice={notice} />
     <button
       type="button"
       onClick={onChangeEmail}
