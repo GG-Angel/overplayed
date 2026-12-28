@@ -113,7 +113,7 @@ const AudioPlayer = ({
               {message}
             </p>
           ) : (
-            <Skeleton className="absolute inset-0" />
+            <Skeleton className="absolute inset-0 bg-card-border" />
           ))}
       </div>
       <VolumeControl
