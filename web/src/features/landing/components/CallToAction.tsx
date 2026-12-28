@@ -11,7 +11,9 @@ import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
 
 const Tagline = () => (
-  <p className="text-lg text-muted">Tinder for your playlists. Right to keep, left to cut.</p>
+  <p className="text-lg text-muted">
+    Tinder for your Spotify playlists. Right to keep, left to cut.
+  </p>
 );
 
 const CallToActionSkeleton = () => (

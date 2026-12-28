@@ -4,12 +4,13 @@ import { expect, installFakePlaylist, logInUntilSignOut, recordSignIns, test } f
 const SITE_URL = "https://overplayed.gaelangel.com/";
 const DESCRIPTION =
   "Tinder for your Spotify playlists. Swipe right to keep, left to cut. Clean up years of saved songs in minutes.";
+const LANDING_TITLE = "Overplayed · Clean up your Spotify playlists";
 const PREBUILT_PAGES = [
   { path: "/", heading: "Your playlist is bloated." },
   { path: "/access", heading: "Request access." },
 ];
 const PAGE_TITLES = [
-  { path: "/", title: "Overplayed" },
+  { path: "/", title: LANDING_TITLE },
   { path: "/access", title: "Request Access · Overplayed" },
   { path: "/statistics", title: "Statistics · Overplayed" },
   { path: "/playlists", title: "Playlists · Overplayed" },
@@ -81,7 +82,7 @@ test.describe("without JavaScript", () => {
 test("the page carries its metadata", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveTitle("Overplayed");
+  await expect(page).toHaveTitle(LANDING_TITLE);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", SITE_URL);
 
   const metaTags = [
