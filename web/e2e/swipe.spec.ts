@@ -178,6 +178,18 @@ test("the swipe and options survive going from review to swipe and back", async 
   await expect(page.getByRole("button", { name: "Remove 1 Song" })).toBeVisible();
 });
 
+test("a song taken off the review list is no longer cut", async ({ page }) => {
+  await page.goto(SWIPE_URL);
+  await clickButton(page, "Remove");
+  await clickButton(page, "Finish");
+
+  await clickButton(page, "Remove Track from list");
+
+  await expect(page.getByText("Nothing to Remove!")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Nothing to Remove!")).toBeVisible();
+});
+
 test("refreshing the review page keeps the swipe", async ({ page }) => {
   await page.goto(SWIPE_URL);
   await clickButton(page, "Remove");

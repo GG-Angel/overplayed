@@ -21,8 +21,9 @@ import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeC
 import { type Swipe, splitSwipes } from "@/features/swipe/store/swipeStore";
 import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import useConfetti from "@/hooks/useConfetti";
+import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import { KAOMOJIS, LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
-import { removeFromStorage, storageKeys } from "@/lib/storage";
+import { storageKeys } from "@/lib/storage";
 import { formatCount, pluralize } from "@/lib/utils";
 
 const toSwipedTrackForm = ({ item, decision }: Swipe): SwipedTrackForm => ({
@@ -42,6 +43,7 @@ const ReviewSwipesPage = () => {
   const { playlist } = useSwipeContext();
   const swipes = useSwipeStore((state) => state.swipes);
   const options = useSwipeStore((state) => state.options);
+  const keepTrack = useSwipeStore((state) => state.keepTrack);
   const toggleBackup = useSwipeStore((state) => state.toggleBackup);
   const toggleRemoveFromLikes = useSwipeStore((state) => state.toggleRemoveFromLikes);
   const clearSwipes = useSwipeStore((state) => state.clearSwipes);
@@ -52,7 +54,6 @@ const ReviewSwipesPage = () => {
       onSuccess: () => {
         setRemovedTracks(dislikes);
         clearSwipes();
-        removeFromStorage(sessionStorage, storageKeys.swipes(playlist.id, playlist.snapshot_id));
         // avoid immediate refetch to maintain pre-submission playlist info
         return queryClient.invalidateQueries({
           queryKey: getListPlaylistsQueryKey(),
@@ -80,6 +81,12 @@ const ReviewSwipesPage = () => {
         swipes: swipes.map(toSwipedTrackForm),
       },
     });
+
+  useDebouncedStorage(
+    sessionStorage,
+    storageKeys.swipes(playlist.id, playlist.snapshot_id),
+    swipes
+  );
 
   useConfetti({ enabled: swipes.length > 0 && dislikes.length === 0 });
 
@@ -184,7 +191,7 @@ const ReviewSwipesPage = () => {
         )}
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_20rem] items-start gap-8">
-        <CutList tracks={dislikes} />
+        <CutList tracks={dislikes} onKeep={keepTrack} />
         <div className="flex flex-col gap-5">
           <ReviewOption
             title="Back up removed songs?"
