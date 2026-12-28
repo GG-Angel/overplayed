@@ -37,7 +37,7 @@
   --color-success-foreground: var(--color-sp-black);
 
   --color-destructive: var(--color-sp-red);
-  --color-destructive-foreground: var(--color-sp-white);
+  --color-destructive-foreground: var(--color-sp-black);
 
   --color-faded: var(--color-sp-faded);
   --color-muted: var(--color-sp-muted);
@@ -95,14 +95,6 @@
 }
 
 @layer components {
-  .heading-1 {
-    @apply text-5xl tracking-tighter font-bold;
-  }
-
-  .heading-2 {
-    @apply text-xl tracking-tight font-semibold;
-  }
-
   .heading-3 {
     @apply text-lg tracking-tight font-medium;
   }

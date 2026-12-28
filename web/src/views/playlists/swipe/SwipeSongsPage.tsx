@@ -139,7 +139,7 @@ const SwipeSongsPage = () => {
               disabled={!hasLoadedAllTracks}
               shortcut={{ key: "shuffle", triggers: shuffleCount }}
               shouldPulseWhenDisabled
-              className="phone-landscape:size-14 phone-landscape:justify-center phone-landscape:border-2"
+              className="phone-landscape:size-14 phone-landscape:justify-center"
             >
               <span className="phone-landscape:sr-only">
                 {hasLoadedAllTracks ? "Shuffle" : `${tracksLoaded} / ${playlist.tracks.total}`}

@@ -8,7 +8,7 @@ export type CardHeadingProps = ComponentProps<"h2"> & {
 
 const CardHeading = ({ icon: Icon, className, children, ...props }: CardHeadingProps) => (
   <h2 className={cn("flex items-center gap-2", className)} {...props}>
-    <Icon className="shrink-0" />
+    <Icon className="size-5 shrink-0 md:size-6" />
     {children}
   </h2>
 );

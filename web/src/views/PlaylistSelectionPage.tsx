@@ -41,19 +41,27 @@ const SORT_CONFIG: Record<PlaylistSortKey, { label: string }> = {
 
 const LAYOUT_CONFIG: Record<
   PlaylistLayout,
-  { icon: LucideIcon; component: ComponentType<PlaylistDisplayProps>; containerClassName: string }
+  {
+    label: string;
+    icon: LucideIcon;
+    component: ComponentType<PlaylistDisplayProps>;
+    containerClassName: string;
+  }
 > = {
   text: {
+    label: "List",
     icon: Menu,
     component: PlaylistRow,
     containerClassName: "flex flex-col gap-y-1.5",
   },
   card: {
+    label: "Cards",
     icon: Rows,
     component: PlaylistCard,
-    containerClassName: "grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6",
+    containerClassName: "grid grid-cols-1 md:grid-cols-2 gap-4",
   },
   cover: {
+    label: "Covers",
     icon: LayoutGrid,
     component: PlaylistCover,
     containerClassName: "grid grid-cols-2 xs:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4",
@@ -125,9 +133,9 @@ const PlaylistSelectionPage = () => {
   );
 
   return (
-    <Page className="h-full">
+    <Page className="h-full pt-2">
       <h1 className="text-center">Select a Playlist</h1>
-      <div className="flex items-center justify-between gap-8">
+      <div className="flex items-center justify-between gap-3">
         <Input
           className="flex-1"
           icon={Search}
@@ -138,17 +146,18 @@ const PlaylistSelectionPage = () => {
         />
         <Dropdown
           align="right"
-          className="justify-self-end h-full flex items-center justify-end xs:w-36 mr-4.5"
+          className="shrink-0"
           open={isLayoutDropdownOpen}
           setOpen={setIsLayoutDropdownOpen}
           trigger={
             <button
               type="button"
-              className="flex shrink-0 items-center gap-3 cursor-pointer font-medium hover:scale-105 active:scale-100 text-muted hover:text-foreground transition-all"
+              className="flex h-10 items-center gap-2 rounded-md border-2 border-card-border bg-card px-3 text-sm font-medium text-muted cursor-pointer transition hover:border-muted hover:text-foreground active:scale-[98%]"
+              aria-expanded={isLayoutDropdownOpen}
               onClick={() => setIsLayoutDropdownOpen((prev) => !prev)}
             >
-              <span className="hidden xs:block">{SORT_CONFIG[sortKey].label}</span>
-              <List />
+              <span className="sr-only xs:not-sr-only">{SORT_CONFIG[sortKey].label}</span>
+              <List className="size-5 shrink-0" />
             </button>
           }
         >
@@ -163,13 +172,13 @@ const PlaylistSelectionPage = () => {
                   className={cn("justify-between", isSelected && "text-primary")}
                 >
                   {SORT_CONFIG[option].label}
-                  {isSelected && <SortIcon className="shrink-0" />}
+                  {isSelected && <SortIcon />}
                 </DropdownMenuButton>
               );
             })}
             <DropdownMenuDivider />
             <DropdownMenuSection label="View as" />
-            <div className="grid auto-cols-fr grid-flow-col bg-background rounded-lg p-1 gap-1">
+            <div className="grid auto-cols-fr grid-flow-col bg-background rounded-md p-1 gap-1">
               {(Object.keys(LAYOUT_CONFIG) as PlaylistLayout[]).map((option) => {
                 const Icon = LAYOUT_CONFIG[option].icon;
                 const isSelected = option === layout;
@@ -177,13 +186,15 @@ const PlaylistSelectionPage = () => {
                   <button
                     type="button"
                     key={option}
+                    aria-label={LAYOUT_CONFIG[option].label}
+                    aria-pressed={isSelected}
                     className={cn(
-                      "flex justify-center text-muted p-1 rounded-sm cursor-pointer hover:bg-card",
-                      isSelected && "text-accent bg-card"
+                      "flex justify-center text-muted p-1.5 rounded-sm cursor-pointer transition-colors hover:bg-card hover:text-foreground",
+                      isSelected && "text-accent bg-card hover:text-accent"
                     )}
                     onClick={() => setLayout(option)}
                   >
-                    <Icon />
+                    <Icon className="size-5" />
                   </button>
                 );
               })}

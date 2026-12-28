@@ -11,7 +11,7 @@ import AvailabilityMeter from "@/features/session/components/AvailabilityMeter";
 
 const AccessRequestSection = dynamic(
   () => import("@/features/session/components/AccessRequestSection"),
-  { ssr: false, loading: () => <div className="h-57.5 sm:h-44.5" /> }
+  { ssr: false, loading: () => <div className="h-57 sm:h-44" /> }
 );
 
 const AccessPage = () => {

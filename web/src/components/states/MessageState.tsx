@@ -42,7 +42,7 @@ const MessageState = ({
         {subtitle}
       </div>
       {shownActions.length > 0 && (
-        <div className="grid grid-cols-1 xs:grid-flow-col xs:auto-cols-fr gap-2 *:w-full w-full max-w-lg self-center">
+        <div className="grid grid-cols-1 xs:grid-flow-col xs:auto-cols-fr gap-3 *:w-full w-full max-w-lg self-center">
           {shownActions.map(({ label, onClick, icon, variant }) => (
             <Button key={label} icon={icon} variant={variant} onClick={onClick}>
               {label}

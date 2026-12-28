@@ -78,10 +78,7 @@ const CallToAction = () => {
             <Button
               key="request-access-btn"
               icon={Key}
-              className={cn(
-                "overflow-visible group relative flex items-center",
-                hasRequestedAccess ? "w-full" : "self-center"
-              )}
+              className={cn("relative", hasRequestedAccess ? "w-full" : "self-center")}
               size="lg"
               variant={hasRequestedAccess ? "secondary" : "primary"}
               onClick={() => router.push("/access")}

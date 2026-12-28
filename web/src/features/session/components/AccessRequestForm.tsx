@@ -79,22 +79,22 @@ const AccessRequestForm = ({
 
   return (
     <form className="flex flex-col gap-4" onSubmit={sendRequest}>
-      <div className="flex flex-col flex-1 gap-1.5">
-        <Input
-          type="email"
-          label="Spotify account email"
-          placeholder="user@example.com"
-          error={errors.email?.message}
-          disabled={requestAccess.isPending}
-          {...register("email")}
-        />
-        <span className="text-sm text-muted">
-          You can find your email{" "}
-          <ExternalLink href="https://www.spotify.com/account/profile/" className="text-accent">
-            here.
-          </ExternalLink>
-        </span>
-      </div>
+      <Input
+        type="email"
+        label="Spotify account email"
+        placeholder="user@example.com"
+        hint={
+          <>
+            You can find your email{" "}
+            <ExternalLink href="https://www.spotify.com/account/profile/" className="text-accent">
+              here.
+            </ExternalLink>
+          </>
+        }
+        error={errors.email?.message}
+        disabled={requestAccess.isPending}
+        {...register("email")}
+      />
 
       <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
         <Button
