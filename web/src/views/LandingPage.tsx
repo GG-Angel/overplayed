@@ -22,12 +22,14 @@ const SwipeDemo = dynamic(() => import("@/features/landing/components/SwipeDemo"
 const GlobalStats = () => {
   const { data: metrics } = useGetGlobalSwipeStats();
 
-  if (!metrics) return <Skeleton tone="muted" className="h-36" />;
+  if (!metrics) return <Skeleton tone="muted" className="h-18 sm:h-20 xl:h-24" />;
 
   return (
-    <p className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tighter">
-      {metrics.total_swipes.toLocaleString()} songs swiped.{" "}
-      <span className="text-muted">{formatPercentage(metrics.cut_rate)} didn't make the cut.</span>
+    <p className="text-3xl sm:text-4xl xl:text-5xl font-semibold tracking-tighter">
+      {metrics.total_swipes.toLocaleString()} songs swiped.
+      <span className="block text-muted">
+        {formatPercentage(metrics.cut_rate)} didn't make the cut.
+      </span>
     </p>
   );
 };
