@@ -30,7 +30,7 @@ jobs:
     steps:
       - name: Run Release Please
         id: release-please
-        uses: googleapis/release-please-action@v5
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
 
   publish-images:
     name: Publish Docker images
@@ -49,10 +49,10 @@ jobs:
 
     steps:
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -61,7 +61,7 @@ jobs:
       - parallel:
 
           - name: Publish API
-            uses: docker/build-push-action@v7
+            uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
             with:
               file: apps/api/Dockerfile
               push: true
@@ -70,7 +70,7 @@ jobs:
                 ${{ env.REGISTRY }}/overplayed-api:latest
 
           - name: Publish web
-            uses: docker/build-push-action@v7
+            uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
             with:
               file: web/Dockerfile
               build-args: |
@@ -81,7 +81,7 @@ jobs:
                 ${{ env.REGISTRY }}/overplayed-web:latest
 
   deploy:
-    name: Deploy to server
+    name: Deploy with Dokploy
     needs: [release, publish-images]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -94,29 +94,17 @@ jobs:
 
     steps:
       - name: Connect to Tailscale
-        uses: tailscale/github-action@v4
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
         with:
           oauth-client-id: ${{ secrets.TS_FI_CLIENT_ID }}
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: tag:ci
 
-      - name: Find the server's IP address
-        id: server
-        run: echo "ip=$(tailscale ip -4 vps)" >> "$GITHUB_OUTPUT"
-
       - name: Deploy release
-        uses: appleboy/ssh-action@v1
+        uses: benbristow/dokploy-deploy-action@0739f8d0954eefe6d73de3ca38ea6ffa75afb0ee # 0.3.0
         with:
-          host: ${{ steps.server.outputs.ip }}
-          username: ${{ secrets.SSH_USERNAME }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          passphrase: ${{ secrets.SSH_PRIVATE_KEY_PASSPHRASE }}
-          script: |
-            set -e
-            cd ~/overplayed
-            git fetch --tags
-            git checkout ${{ needs.release.outputs.tag }}
-            export COMPOSE_FILE=compose.yaml
-            docker compose up -d --pull always --remove-orphans
-            docker compose restart grafana prometheus
-            docker image prune -af
+          dokploy_url: http://vps:3000
+          api_token: ${{ secrets.DOKPLOY_API_KEY }}
+          application_id: ${{ vars.DOKPLOY_COMPOSE_ID }}
+          service_type: compose
+          title: ${{ needs.release.outputs.tag }}
