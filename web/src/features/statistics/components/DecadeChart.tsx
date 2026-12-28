@@ -12,10 +12,10 @@ const DecadeChart = ({ decades }: DecadeChartProps) => {
   return (
     <StatsSection
       title={`The ${worst.decade}s aged worst`}
-      subtitle="Share of tracks cut, by release decade"
+      subtitle="Share of tracks cut, by decade"
       className="flex-1"
     >
-      <ul className="grid flex-1 grid-flow-col auto-cols-fr gap-1 text-xs">
+      <ul className="grid flex-1 grid-flow-col auto-cols-fr text-xs">
         {decades.map(({ decade, cut_rate }) => (
           <li key={decade} className="flex flex-col items-center gap-1.5">
             <div className="flex h-36 w-full flex-col items-center justify-end gap-1 border-b border-faded">
@@ -23,7 +23,7 @@ const DecadeChart = ({ decades }: DecadeChartProps) => {
               <div
                 className={cn(
                   "w-6 rounded-t",
-                  decade === worst.decade ? "bg-destructive" : "bg-muted"
+                  decade === worst.decade ? "bg-destructive" : "bg-muted",
                 )}
                 style={{ height: `${(cut_rate / worst.cut_rate) * 80}%` }}
               />
