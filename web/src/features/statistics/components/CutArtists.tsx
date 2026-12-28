@@ -11,7 +11,7 @@ const CutArtists = ({ artists }: CutArtistsProps) => {
 
   return (
     <StatsSection title="Artists you're over" subtitle="Tracks cut, by artist" className="flex-1">
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
         {artists.map(({ name, num_cuts }) => (
           <li
             key={name}
