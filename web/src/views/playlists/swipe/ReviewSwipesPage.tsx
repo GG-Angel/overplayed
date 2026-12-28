@@ -3,9 +3,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Home, Play, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SwipedTrackForm, TrackResponse } from "@/api/generated/model";
-import { getListPlaylistsQueryKey, useSubmitSwipes } from "@/api/generated/playlists";
+import {
+  getGetPlaylistQueryKey,
+  getListPlaylistsQueryKey,
+  useSubmitSwipes,
+} from "@/api/generated/playlists";
 import Page from "@/components/layout/Page";
 import TrackCard from "@/components/playlist/TrackCard";
 import MessageState from "@/components/states/MessageState";
@@ -59,6 +63,13 @@ const ReviewSwipesPage = () => {
       },
     },
   });
+
+  useEffect(() => {
+    if (!submission.isSuccess) return;
+    return () => {
+      queryClient.resetQueries({ queryKey: getGetPlaylistQueryKey(playlist.id) });
+    };
+  }, [submission.isSuccess, queryClient, playlist.id]);
 
   const navigateHome = () => leave(() => router.replace("/"));
   const navigateToSwipe = () => router.push(`/playlists/${playlist.id}/swipe`);

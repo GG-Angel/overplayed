@@ -227,6 +227,20 @@ test("Back and Forward after a submission do not submit again", async ({ page })
   expect(submissionIds).toHaveLength(1);
 });
 
+test("Back after a submission reloads the playlist without the removed tracks", async ({
+  page,
+}) => {
+  await recordSubmissions(page, acceptSubmission);
+  await cutTrackAndSubmit(page);
+  await expect(page.getByText("Tracks Removed!")).toBeVisible();
+  await page.route("**/api/playlists/playlist/tracks", (route) => route.fulfill({ body: "" }));
+
+  await page.goBack();
+
+  await expect(page).toHaveURL(SWIPE_URL);
+  await expect(page.getByText("This Playlist is Empty")).toBeVisible();
+});
+
 test("Try Again reuses the submission id", async ({ page }) => {
   const submissionIds = await recordSubmissions(page, (route) =>
     route.fulfill({ status: 500, json: {} })
