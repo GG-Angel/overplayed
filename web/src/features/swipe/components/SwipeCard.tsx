@@ -1,4 +1,11 @@
-import { animate, motion, type PanInfo, useMotionValue, useTransform } from "framer-motion";
+import {
+  animate,
+  motion,
+  type PanInfo,
+  useMotionValue,
+  useTransform,
+  type ValueAnimationTransition,
+} from "framer-motion";
 import { Heart, X } from "lucide-react";
 import { type Ref, useCallback, useEffect, useImperativeHandle } from "react";
 import type { TrackResponse } from "@/api/generated/model";
@@ -10,14 +17,16 @@ const OPACITY_DISTANCE = 200;
 const SWIPE_DISTANCE = 70;
 const FLICK_VELOCITY = 500;
 
-const SWIPE_DURATION = 0.3;
+const SWIPE_TRANSITION: SwipeTransition = { duration: 0.3, ease: "easeOut" };
 const ROTATE_AMOUNT = 5;
 const MOUNT_OFFSET = 20;
 
 export type SwipeDirection = "left" | "right";
 
+export type SwipeTransition = Pick<ValueAnimationTransition<number>, "duration" | "ease">;
+
 export type SwipeCardController = {
-  swipe: (direction: SwipeDirection) => void;
+  swipe: (direction: SwipeDirection, transition?: SwipeTransition) => void;
 };
 
 type SwipeCardProps = {
@@ -60,20 +69,16 @@ const SwipeCard = ({
   );
 
   useEffect(() => {
-    const controls = animate(rotate, baseRotate, {
-      duration: SWIPE_DURATION,
-      ease: "easeOut",
-    });
+    const controls = animate(rotate, baseRotate, SWIPE_TRANSITION);
     return () => controls.stop();
   }, [baseRotate, rotate]);
 
   const handleSwipe = useCallback(
-    (direction: SwipeDirection) => {
+    (direction: SwipeDirection, transition = SWIPE_TRANSITION) => {
       onSwipeStart?.();
       const xTarget = direction === "right" ? OPACITY_DISTANCE : -OPACITY_DISTANCE;
       animate(x, xTarget, {
-        duration: SWIPE_DURATION,
-        ease: "easeOut",
+        ...transition,
         onComplete: () => onSwipeEnd?.(direction),
       });
     },
