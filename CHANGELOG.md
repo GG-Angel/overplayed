@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/GG-Angel/overplayed/compare/v1.5.0...v1.5.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **web:** smooth the landing demo's swipes, uncover the pile's border, and quiet the skeletons ([#191](https://github.com/GG-Angel/overplayed/issues/191)) ([3d8d547](https://github.com/GG-Angel/overplayed/commit/3d8d54718594804bbc7f9b9fa691df0c9ebfff34))
+
 ## [1.5.0](https://github.com/GG-Angel/overplayed/compare/v1.4.0...v1.5.0) (2026-12-28)
 
 
