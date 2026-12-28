@@ -24,6 +24,7 @@ const Graveyard = ({ cuts }: GraveyardProps) => {
             <ExternalLink
               href={`https://open.spotify.com/track/${uri.split(":").at(-1)}`}
               className="group hover:no-underline"
+              title={`${name} · ${artist}`}
             >
               <Image
                 src={fallbackImageUrl(cover_url)}

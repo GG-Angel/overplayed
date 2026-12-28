@@ -44,6 +44,20 @@ test("Show more reveals the remaining cuts", async ({ page }) => {
   await expect(lastCut).toHaveAttribute("href", "https://open.spotify.com/track/cut14");
 });
 
+test("Show more reveals the remaining playlists", async ({ page }) => {
+  const playlists = Array.from({ length: 8 }, (_, i) => ({
+    ...USER_STATS.playlists[0],
+    playlist_id: `playlist${i}`,
+  }));
+  await openStatistics(page, { ...USER_STATS, recent_cuts: [], playlists });
+  const names = page.getByText("Unknown playlist");
+  await expect(names).toHaveCount(6);
+
+  await page.getByRole("button", { name: "Show more" }).click();
+
+  await expect(names).toHaveCount(8);
+});
+
 test("sections without track data are hidden", async ({ page }) => {
   await openStatistics(page, {
     ...USER_STATS,
