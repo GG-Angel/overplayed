@@ -4,8 +4,7 @@ import { useParams } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { useStore } from "zustand";
 import type { PlaylistResponse, TrackResponse } from "@/api/generated/model";
-import { useGetPlaylist } from "@/api/generated/playlists";
-import { usePlaylistTracks } from "@/api/queries";
+import { useGetPlaylist, useStreamPlaylistTracks } from "@/api/generated/playlists";
 import ErrorState from "@/components/states/ErrorState";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
 import SwipeSkeleton from "../components/SwipeSkeleton";
@@ -26,7 +25,7 @@ type SwipeProviderInnerProps = SwipeProviderProps & {
 const SwipeProvider = ({ children }: SwipeProviderProps) => {
   const { playlistId } = useParams<{ playlistId: string }>();
   const playlist = useGetPlaylist(playlistId);
-  const tracks = usePlaylistTracks(playlistId);
+  const tracks = useStreamPlaylistTracks(playlistId, { query: { structuralSharing: false } });
 
   if (playlist.isError) return <ErrorState message="Failed to Load Playlist" />;
   if (tracks.isError) return <ErrorState message="Failed to Load Tracks" />;
