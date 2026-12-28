@@ -60,6 +60,26 @@ test("sections without track data are hidden", async ({ page }) => {
   await expect(page.getByText("of music you no longer have to skip")).toBeHidden();
 });
 
+for (const { name, width, numDecades, label } of [
+  { name: "in full with few decades", width: 1280, numDecades: 8, label: "2020s" },
+  { name: "shortened with many decades", width: 1280, numDecades: 9, label: "20s" },
+  { name: "shortened on a phone", width: 375, numDecades: 2, label: "20s" },
+]) {
+  test(`decade labels are ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const decades = Array.from({ length: numDecades }, (_, i) => ({
+      decade: 2020 - (numDecades - 1 - i) * 10,
+      num_swipes: 20,
+      num_cuts: 10,
+      cut_rate: 0.5,
+    }));
+    await openStatistics(page, { ...USER_STATS, decades });
+
+    const latestLabel = page.getByRole("listitem").filter({ hasText: "2020s" }).locator("> p");
+    await expect(latestLabel).toHaveText(label, { useInnerText: true });
+  });
+}
+
 test("statistics without swipes invites swiping a playlist", async ({ page }) => {
   await openStatistics(page, { ...USER_STATS, num_swipes: 0 });
 
