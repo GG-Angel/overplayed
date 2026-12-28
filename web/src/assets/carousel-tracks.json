@@ -1086,5 +1086,735 @@
     "is_local": false,
     "external_urls": { "spotify": "https://open.spotify.com/track/0rtJywmTvwcyvabSIYWHdE" },
     "external_ids": { "isrc": "NLCY30801834" }
+  },
+  {
+    "id": "11Iv8RCFmeImLOpaHYxKb4",
+    "uri": "spotify:track:11Iv8RCFmeImLOpaHYxKb4",
+    "explicit": false,
+    "album": {
+      "id": "774YoW7RL5qzrPdZFi8xJE",
+      "uri": "spotify:album:774YoW7RL5qzrPdZFi8xJE",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273695991d6f4a544a05df4c1c0"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02695991d6f4a544a05df4c1c0"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851695991d6f4a544a05df4c1c0"
+        }
+      ],
+      "name": "Stereo Love",
+      "release_date": "2009-01-01",
+      "artists": [
+        {
+          "id": "6XwwFnewNgWp81MYMK8zLq",
+          "uri": "spotify:artist:6XwwFnewNgWp81MYMK8zLq",
+          "name": "Edward Maya",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/6XwwFnewNgWp81MYMK8zLq" }
+        }
+      ],
+      "total_tracks": 12,
+      "external_urls": { "spotify": "https://open.spotify.com/album/774YoW7RL5qzrPdZFi8xJE" }
+    },
+    "artists": [
+      {
+        "id": "6XwwFnewNgWp81MYMK8zLq",
+        "uri": "spotify:artist:6XwwFnewNgWp81MYMK8zLq",
+        "name": "Edward Maya",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6XwwFnewNgWp81MYMK8zLq" }
+      },
+      {
+        "id": "34dZRjYum6vVBGslgYaBtB",
+        "uri": "spotify:artist:34dZRjYum6vVBGslgYaBtB",
+        "name": "Vika Jigulina",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/34dZRjYum6vVBGslgYaBtB" }
+      }
+    ],
+    "duration_ms": 184015,
+    "name": "Stereo Love",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/11Iv8RCFmeImLOpaHYxKb4" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "7MmG8p0F9N3C4AXdK6o6Eb",
+    "uri": "spotify:track:7MmG8p0F9N3C4AXdK6o6Eb",
+    "explicit": false,
+    "album": {
+      "id": "48zisMeiXniWLzOQghbPqS",
+      "uri": "spotify:album:48zisMeiXniWLzOQghbPqS",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2738fba5806a323efd272677c4d"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e028fba5806a323efd272677c4d"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048518fba5806a323efd272677c4d"
+        }
+      ],
+      "name": "Motion",
+      "release_date": "2014-10-31",
+      "artists": [
+        {
+          "id": "7CajNmpbOovFoOoasH2HaY",
+          "uri": "spotify:artist:7CajNmpbOovFoOoasH2HaY",
+          "name": "Calvin Harris",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7CajNmpbOovFoOoasH2HaY" }
+        }
+      ],
+      "total_tracks": 15,
+      "external_urls": { "spotify": "https://open.spotify.com/album/48zisMeiXniWLzOQghbPqS" }
+    },
+    "artists": [
+      {
+        "id": "7CajNmpbOovFoOoasH2HaY",
+        "uri": "spotify:artist:7CajNmpbOovFoOoasH2HaY",
+        "name": "Calvin Harris",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7CajNmpbOovFoOoasH2HaY" }
+      },
+      {
+        "id": "0X2BH1fck6amBIoJhDVmmJ",
+        "uri": "spotify:artist:0X2BH1fck6amBIoJhDVmmJ",
+        "name": "Ellie Goulding",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/0X2BH1fck6amBIoJhDVmmJ" }
+      }
+    ],
+    "duration_ms": 227266,
+    "name": "Outside (feat. Ellie Goulding)",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/7MmG8p0F9N3C4AXdK6o6Eb" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1gihuPhrLraKYrJMAEONyc",
+    "uri": "spotify:track:1gihuPhrLraKYrJMAEONyc",
+    "explicit": false,
+    "album": {
+      "id": "7w19PFbxAjwZ7UVNp9z0uT",
+      "uri": "spotify:album:7w19PFbxAjwZ7UVNp9z0uT",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273dcef905cb144d4867119850b"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02dcef905cb144d4867119850b"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851dcef905cb144d4867119850b"
+        }
+      ],
+      "name": "18 Months",
+      "release_date": "2012-10-29",
+      "artists": [
+        {
+          "id": "7CajNmpbOovFoOoasH2HaY",
+          "uri": "spotify:artist:7CajNmpbOovFoOoasH2HaY",
+          "name": "Calvin Harris",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7CajNmpbOovFoOoasH2HaY" }
+        }
+      ],
+      "total_tracks": 15,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7w19PFbxAjwZ7UVNp9z0uT" }
+    },
+    "artists": [
+      {
+        "id": "7CajNmpbOovFoOoasH2HaY",
+        "uri": "spotify:artist:7CajNmpbOovFoOoasH2HaY",
+        "name": "Calvin Harris",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7CajNmpbOovFoOoasH2HaY" }
+      }
+    ],
+    "duration_ms": 206413,
+    "name": "Feel So Close - Radio Edit",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1gihuPhrLraKYrJMAEONyc" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "7e1h7rqNB0BBC2fUuWEEFe",
+    "uri": "spotify:track:7e1h7rqNB0BBC2fUuWEEFe",
+    "explicit": false,
+    "album": {
+      "id": "7fHeCs5cgtXYqxBPG1iK1n",
+      "uri": "spotify:album:7fHeCs5cgtXYqxBPG1iK1n",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2731813115ff10c5f5ae028321d"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e021813115ff10c5f5ae028321d"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048511813115ff10c5f5ae028321d"
+        }
+      ],
+      "name": "One More Love",
+      "release_date": "2010-11-22",
+      "artists": [
+        {
+          "id": "1Cs0zKBU1kc0i8ypK3B9ai",
+          "uri": "spotify:artist:1Cs0zKBU1kc0i8ypK3B9ai",
+          "name": "David Guetta",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/1Cs0zKBU1kc0i8ypK3B9ai" }
+        }
+      ],
+      "total_tracks": 27,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7fHeCs5cgtXYqxBPG1iK1n" }
+    },
+    "artists": [
+      {
+        "id": "1Cs0zKBU1kc0i8ypK3B9ai",
+        "uri": "spotify:artist:1Cs0zKBU1kc0i8ypK3B9ai",
+        "name": "David Guetta",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/1Cs0zKBU1kc0i8ypK3B9ai" }
+      },
+      {
+        "id": "5pKCCKE2ajJHZ9KAiaK11H",
+        "uri": "spotify:artist:5pKCCKE2ajJHZ9KAiaK11H",
+        "name": "Rihanna",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5pKCCKE2ajJHZ9KAiaK11H" }
+      }
+    ],
+    "duration_ms": 201040,
+    "name": "Who's That Chick? (feat. Rihanna)",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/7e1h7rqNB0BBC2fUuWEEFe" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "591nHHHzZl1NLt9PMKpinM",
+    "uri": "spotify:track:591nHHHzZl1NLt9PMKpinM",
+    "explicit": false,
+    "album": {
+      "id": "292ltz2MxXuFZw9FaEbaZ3",
+      "uri": "spotify:album:292ltz2MxXuFZw9FaEbaZ3",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273c37b2ce76e8cc86b6683e0a5"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02c37b2ce76e8cc86b6683e0a5"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851c37b2ce76e8cc86b6683e0a5"
+        }
+      ],
+      "name": "I Could Be The One [Avicii vs Nicky Romero]",
+      "release_date": "2012-01-01",
+      "artists": [
+        {
+          "id": "1vCWHaC5f2uS3yhpwWbIA6",
+          "uri": "spotify:artist:1vCWHaC5f2uS3yhpwWbIA6",
+          "name": "Avicii",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/1vCWHaC5f2uS3yhpwWbIA6" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/292ltz2MxXuFZw9FaEbaZ3" }
+    },
+    "artists": [
+      {
+        "id": "1vCWHaC5f2uS3yhpwWbIA6",
+        "uri": "spotify:artist:1vCWHaC5f2uS3yhpwWbIA6",
+        "name": "Avicii",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/1vCWHaC5f2uS3yhpwWbIA6" }
+      },
+      {
+        "id": "5ChF3i92IPZHduM7jN3dpg",
+        "uri": "spotify:artist:5ChF3i92IPZHduM7jN3dpg",
+        "name": "Nicky Romero",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5ChF3i92IPZHduM7jN3dpg" }
+      }
+    ],
+    "duration_ms": 208316,
+    "name": "I Could Be The One (Avicii Vs. Nicky Romero) - Radio Edit",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/591nHHHzZl1NLt9PMKpinM" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "02shCNmb6IvgB5jLqKjtkK",
+    "uri": "spotify:track:02shCNmb6IvgB5jLqKjtkK",
+    "explicit": false,
+    "album": {
+      "id": "35waq1Bkgy11OjZNGuk9Gj",
+      "uri": "spotify:album:35waq1Bkgy11OjZNGuk9Gj",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273f48a2a4e66094853072c3b79"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02f48a2a4e66094853072c3b79"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851f48a2a4e66094853072c3b79"
+        }
+      ],
+      "name": "Nevada",
+      "release_date": "2016-06-24",
+      "artists": [
+        {
+          "id": "0daugAjUgbJSqdlyYNwIbT",
+          "uri": "spotify:artist:0daugAjUgbJSqdlyYNwIbT",
+          "name": "Vicetone",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/0daugAjUgbJSqdlyYNwIbT" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/35waq1Bkgy11OjZNGuk9Gj" }
+    },
+    "artists": [
+      {
+        "id": "0daugAjUgbJSqdlyYNwIbT",
+        "uri": "spotify:artist:0daugAjUgbJSqdlyYNwIbT",
+        "name": "Vicetone",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/0daugAjUgbJSqdlyYNwIbT" }
+      },
+      {
+        "id": "5wMfct6VVvaVQ8xGCXxIUa",
+        "uri": "spotify:artist:5wMfct6VVvaVQ8xGCXxIUa",
+        "name": "Cozi Zuehlsdorff",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5wMfct6VVvaVQ8xGCXxIUa" }
+      }
+    ],
+    "duration_ms": 208561,
+    "name": "Nevada",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/02shCNmb6IvgB5jLqKjtkK" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "5XVjNRubJUW0iPhhSWpLCj",
+    "uri": "spotify:track:5XVjNRubJUW0iPhhSWpLCj",
+    "explicit": false,
+    "album": {
+      "id": "7wyEph8JrTyNFNPmRCu3pU",
+      "uri": "spotify:album:7wyEph8JrTyNFNPmRCu3pU",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2738d897b8994ce008298200408"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e028d897b8994ce008298200408"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048518d897b8994ce008298200408"
+        }
+      ],
+      "name": "Who Needs Guitars Anyway?",
+      "release_date": "2000-10-01",
+      "artists": [
+        {
+          "id": "2tbvDi9eXf9XXp06LupkED",
+          "uri": "spotify:artist:2tbvDi9eXf9XXp06LupkED",
+          "name": "Alice Deejay",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/2tbvDi9eXf9XXp06LupkED" }
+        }
+      ],
+      "total_tracks": 14,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7wyEph8JrTyNFNPmRCu3pU" }
+    },
+    "artists": [
+      {
+        "id": "2tbvDi9eXf9XXp06LupkED",
+        "uri": "spotify:artist:2tbvDi9eXf9XXp06LupkED",
+        "name": "Alice Deejay",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2tbvDi9eXf9XXp06LupkED" }
+      }
+    ],
+    "duration_ms": 214883,
+    "name": "Better Off Alone",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/5XVjNRubJUW0iPhhSWpLCj" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "5Nr1ZcH9PGTiQdGl9HCCS1",
+    "uri": "spotify:track:5Nr1ZcH9PGTiQdGl9HCCS1",
+    "explicit": false,
+    "album": {
+      "id": "1UjziXy5WUcJkEkmHJKLDZ",
+      "uri": "spotify:album:1UjziXy5WUcJkEkmHJKLDZ",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27367ba84c79a28e584194c42d9"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0267ba84c79a28e584194c42d9"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485167ba84c79a28e584194c42d9"
+        }
+      ],
+      "name": "Now You're Gone - The Album",
+      "release_date": "2008-01-15",
+      "artists": [
+        {
+          "id": "37DdwREpvvQHmGLFEZ4h0Q",
+          "uri": "spotify:artist:37DdwREpvvQHmGLFEZ4h0Q",
+          "name": "Basshunter",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/37DdwREpvvQHmGLFEZ4h0Q" }
+        }
+      ],
+      "total_tracks": 16,
+      "external_urls": { "spotify": "https://open.spotify.com/album/1UjziXy5WUcJkEkmHJKLDZ" }
+    },
+    "artists": [
+      {
+        "id": "37DdwREpvvQHmGLFEZ4h0Q",
+        "uri": "spotify:artist:37DdwREpvvQHmGLFEZ4h0Q",
+        "name": "Basshunter",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/37DdwREpvvQHmGLFEZ4h0Q" }
+      },
+      {
+        "id": "0zVBfaGL0d4vtZZuZWv9lt",
+        "uri": "spotify:artist:0zVBfaGL0d4vtZZuZWv9lt",
+        "name": "DJ Mental Theos Bazzheadz",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/0zVBfaGL0d4vtZZuZWv9lt" }
+      }
+    ],
+    "duration_ms": 148186,
+    "name": "Now You're Gone (feat. DJ Mental Theo's Bazzheadz) - Video Edit",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/5Nr1ZcH9PGTiQdGl9HCCS1" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2KgCPRTAECwNbJG1uYdfjl",
+    "uri": "spotify:track:2KgCPRTAECwNbJG1uYdfjl",
+    "explicit": false,
+    "album": {
+      "id": "7MbWoZrF41CMAzeUZdS8In",
+      "uri": "spotify:album:7MbWoZrF41CMAzeUZdS8In",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2732016a5cf5888dbfd036872e6"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e022016a5cf5888dbfd036872e6"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048512016a5cf5888dbfd036872e6"
+        }
+      ],
+      "name": "Stamp!",
+      "release_date": "2010-12-10",
+      "artists": [
+        {
+          "id": "5nkYRuiIHg2xXHFC8bfosJ",
+          "uri": "spotify:artist:5nkYRuiIHg2xXHFC8bfosJ",
+          "name": "ItaloBrothers",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/5nkYRuiIHg2xXHFC8bfosJ" }
+        }
+      ],
+      "total_tracks": 14,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7MbWoZrF41CMAzeUZdS8In" }
+    },
+    "artists": [
+      {
+        "id": "5nkYRuiIHg2xXHFC8bfosJ",
+        "uri": "spotify:artist:5nkYRuiIHg2xXHFC8bfosJ",
+        "name": "ItaloBrothers",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5nkYRuiIHg2xXHFC8bfosJ" }
+      }
+    ],
+    "duration_ms": 197961,
+    "name": "Stamp On The Ground",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2KgCPRTAECwNbJG1uYdfjl" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3G1SVODcssMmS5YM5G3tun",
+    "uri": "spotify:track:3G1SVODcssMmS5YM5G3tun",
+    "explicit": false,
+    "album": {
+      "id": "4DG2AOiKIXzl41ySz4KAsB",
+      "uri": "spotify:album:4DG2AOiKIXzl41ySz4KAsB",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273125b721f053abbd946b2e9de"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02125b721f053abbd946b2e9de"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851125b721f053abbd946b2e9de"
+        }
+      ],
+      "name": "Old Skool Masters - S3RL",
+      "release_date": "2007-01-01",
+      "artists": [
+        {
+          "id": "11aa081aKYUzmeFm0yHdT2",
+          "uri": "spotify:artist:11aa081aKYUzmeFm0yHdT2",
+          "name": "S3RL",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/11aa081aKYUzmeFm0yHdT2" }
+        }
+      ],
+      "total_tracks": 12,
+      "external_urls": { "spotify": "https://open.spotify.com/album/4DG2AOiKIXzl41ySz4KAsB" }
+    },
+    "artists": [
+      {
+        "id": "11aa081aKYUzmeFm0yHdT2",
+        "uri": "spotify:artist:11aa081aKYUzmeFm0yHdT2",
+        "name": "S3RL",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/11aa081aKYUzmeFm0yHdT2" }
+      }
+    ],
+    "duration_ms": 363428,
+    "name": "Pretty Rave Girl",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3G1SVODcssMmS5YM5G3tun" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "0CySZwyRJ0vyUqtSjM9i2k",
+    "uri": "spotify:track:0CySZwyRJ0vyUqtSjM9i2k",
+    "explicit": false,
+    "album": {
+      "id": "2lIZef4lzdvZkiiCzvPKj7",
+      "uri": "spotify:album:2lIZef4lzdvZkiiCzvPKj7",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273f88b43d15fd14e9525338b59"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02f88b43d15fd14e9525338b59"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851f88b43d15fd14e9525338b59"
+        }
+      ],
+      "name": "BRAT",
+      "release_date": "2024-06-07",
+      "artists": [
+        {
+          "id": "25uiPmTg16RbhZWAqwLBy5",
+          "uri": "spotify:artist:25uiPmTg16RbhZWAqwLBy5",
+          "name": "Charli xcx",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/25uiPmTg16RbhZWAqwLBy5" }
+        }
+      ],
+      "total_tracks": 15,
+      "external_urls": { "spotify": "https://open.spotify.com/album/2lIZef4lzdvZkiiCzvPKj7" }
+    },
+    "artists": [
+      {
+        "id": "25uiPmTg16RbhZWAqwLBy5",
+        "uri": "spotify:artist:25uiPmTg16RbhZWAqwLBy5",
+        "name": "Charli xcx",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/25uiPmTg16RbhZWAqwLBy5" }
+      }
+    ],
+    "duration_ms": 153526,
+    "name": "Club classics",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/0CySZwyRJ0vyUqtSjM9i2k" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2DYEpPQYwuaKORz2slWUfH",
+    "uri": "spotify:track:2DYEpPQYwuaKORz2slWUfH",
+    "explicit": false,
+    "album": {
+      "id": "2WruUIeVL07lON0EIRNKT6",
+      "uri": "spotify:album:2WruUIeVL07lON0EIRNKT6",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273bd744471cac5f11b4aa5d17c"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02bd744471cac5f11b4aa5d17c"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851bd744471cac5f11b4aa5d17c"
+        }
+      ],
+      "name": "Rewind featuring bladee",
+      "release_date": "2024-10-10",
+      "artists": [
+        {
+          "id": "25uiPmTg16RbhZWAqwLBy5",
+          "uri": "spotify:artist:25uiPmTg16RbhZWAqwLBy5",
+          "name": "Charli xcx",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/25uiPmTg16RbhZWAqwLBy5" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/2WruUIeVL07lON0EIRNKT6" }
+    },
+    "artists": [
+      {
+        "id": "25uiPmTg16RbhZWAqwLBy5",
+        "uri": "spotify:artist:25uiPmTg16RbhZWAqwLBy5",
+        "name": "Charli xcx",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/25uiPmTg16RbhZWAqwLBy5" }
+      },
+      {
+        "id": "2xvtxDNInKDV4AvGmjw6d1",
+        "uri": "spotify:artist:2xvtxDNInKDV4AvGmjw6d1",
+        "name": "Bladee",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2xvtxDNInKDV4AvGmjw6d1" }
+      },
+      {
+        "id": "335TWGWGFan4vaacJzSiU8",
+        "uri": "spotify:artist:335TWGWGFan4vaacJzSiU8",
+        "name": "A. G. Cook",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/335TWGWGFan4vaacJzSiU8" }
+      }
+    ],
+    "duration_ms": 162921,
+    "name": "Rewind featuring bladee",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2DYEpPQYwuaKORz2slWUfH" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "7hvwgwbZCCGZaNRQSf8bin",
+    "uri": "spotify:track:7hvwgwbZCCGZaNRQSf8bin",
+    "explicit": false,
+    "album": {
+      "id": "3j75sKW2Lw9gUEhjNzPKn4",
+      "uri": "spotify:album:3j75sKW2Lw9gUEhjNzPKn4",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2738504a0836dfaa61b28930505"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e028504a0836dfaa61b28930505"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048518504a0836dfaa61b28930505"
+        }
+      ],
+      "name": "Crest",
+      "release_date": "2022-03-18",
+      "artists": [
+        {
+          "id": "2xvtxDNInKDV4AvGmjw6d1",
+          "uri": "spotify:artist:2xvtxDNInKDV4AvGmjw6d1",
+          "name": "Bladee",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/2xvtxDNInKDV4AvGmjw6d1" }
+        }
+      ],
+      "total_tracks": 9,
+      "external_urls": { "spotify": "https://open.spotify.com/album/3j75sKW2Lw9gUEhjNzPKn4" }
+    },
+    "artists": [
+      {
+        "id": "2xvtxDNInKDV4AvGmjw6d1",
+        "uri": "spotify:artist:2xvtxDNInKDV4AvGmjw6d1",
+        "name": "Bladee",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2xvtxDNInKDV4AvGmjw6d1" }
+      },
+      {
+        "id": "6hG0VsXXlD10l60TqiIHIX",
+        "uri": "spotify:artist:6hG0VsXXlD10l60TqiIHIX",
+        "name": "Ecco2k",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6hG0VsXXlD10l60TqiIHIX" }
+      }
+    ],
+    "duration_ms": 134693,
+    "name": "Girls Just Want to Have Fun",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/7hvwgwbZCCGZaNRQSf8bin" },
+    "external_ids": { "isrc": null }
   }
 ]
