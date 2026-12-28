@@ -42,6 +42,22 @@ test("the swipe demo keeps going while the pointer is over it", async ({ page })
   });
 });
 
+test("the swipe demo resumes after a card is dragged out of it", async ({ page }) => {
+  await page.goto("/");
+  const pile = page.getByTestId("cut-pile").locator("> *");
+  const removeButton = await page.getByRole("button", { name: "Remove" }).boundingBox();
+  if (!removeButton) throw new Error("The swipe demo is not visible");
+  await page.evaluate(() => {
+    Math.random = () => 0;
+  });
+  await page.mouse.move(removeButton.x, removeButton.y - 150);
+  await page.mouse.down();
+  await page.mouse.move(removeButton.x - 300, removeButton.y - 150, { steps: 10 });
+  await page.mouse.up();
+
+  await expect(pile).toHaveCount(STARTING_CUTS + 3, { timeout: 10_000 });
+});
+
 test("a logged in user can start on their largest playlist", async ({ page }) => {
   await logInUntilSignOut(page);
   await installFakePlaylist(page);

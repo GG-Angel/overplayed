@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Heart, X } from "lucide-react";
 import { useState } from "react";
 import type { TrackResponse } from "@/api/generated/model";
@@ -20,15 +21,16 @@ const SwipeDemo = () => {
     swipe,
     handleSwipeStart,
     handleSwipeEnd,
-    stopAutoSwipe,
+    pauseAutoSwipe,
+    resumeAutoSwipe,
   } = useSwipeDemo(tracks);
 
   return (
     <>
-      <div
+      <motion.div
         className="flex flex-col items-center gap-6"
-        onPointerDown={stopAutoSwipe}
-        onFocusCapture={stopAutoSwipe}
+        onPointerDown={pauseAutoSwipe}
+        onHoverEnd={resumeAutoSwipe}
       >
         <SwipeCardStack
           className="touch-pan-y"
@@ -47,7 +49,7 @@ const SwipeDemo = () => {
             onClick={() => swipe("right")}
           />
         </div>
-      </div>
+      </motion.div>
       <CutPile tracks={cutTracks} />
     </>
   );
