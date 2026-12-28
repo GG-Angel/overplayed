@@ -4,7 +4,7 @@ import { expect, installFakePlaylist, logInUntilSignOut, recordSignIns, test } f
 const SITE_URL = "https://overplayed.gaelangel.com/";
 const DESCRIPTION =
   "Tinder for your Spotify playlists. Swipe right to keep, left to cut. Clean up years of saved songs in minutes.";
-const LANDING_TITLE = "Overplayed · Clean up your Spotify playlists";
+const LANDING_TITLE = "Clean Up Your Spotify Playlists · Overplayed";
 const PREBUILT_PAGES = [
   { path: "/", heading: "Your playlist is bloated." },
   { path: "/access", heading: "Request access." },
