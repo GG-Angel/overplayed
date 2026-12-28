@@ -13,7 +13,11 @@ const CutArtists = ({ artists }: CutArtistsProps) => {
   const mostCuts = Math.max(...shownArtists.map((artist) => artist.num_cuts));
 
   return (
-    <StatsSection title="Artists you're over" subtitle="Songs cut" className="md:flex-1">
+    <StatsSection
+      title="Artists you're over"
+      subtitle="You cut their songs the most."
+      className="md:flex-1"
+    >
       <ul className="flex flex-col gap-2">
         {shownArtists.map(({ name, num_cuts }) => (
           <li
