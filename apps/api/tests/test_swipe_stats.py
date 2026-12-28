@@ -6,10 +6,14 @@ from sqlalchemy import select
 
 from src.database.schemas import SwipeSession, User
 from src.database.service import (
+    ArtistCuts,
     DatabaseService,
+    DecadeAggregates,
     GlobalSwipeAggregates,
+    PlaylistAggregates,
     UserSwipeAggregates,
 )
+from tests.helpers import build_swiped_track
 
 
 @pytest.fixture
@@ -38,9 +42,22 @@ async def record(db, user_id, *, playlist_id="playlist", swiped, cut, **values):
     )
 
 
+async def record_tracks(db, user_id, *tracks, **values):
+    await record(
+        db,
+        user_id,
+        swiped=len(tracks),
+        cut=sum(track.was_cut for track in tracks),
+        swiped_tracks=list(tracks),
+        **values,
+    )
+
+
 async def test_stats_are_zero_without_swipes(db):
     assert await db.get_global_swipe_stats() == GlobalSwipeAggregates(0, 0, 0, 0)
-    assert await db.get_user_swipe_stats("alice") == UserSwipeAggregates(0, 0, 0)
+    assert await db.get_user_swipe_stats("alice") == UserSwipeAggregates(
+        0, 0, 0, 0, [], [], [], []
+    )
     assert await db.get_swipe_leaderboard() == []
 
 
@@ -53,9 +70,115 @@ async def test_stats_add_up_sessions(db):
     assert await db.get_global_swipe_stats() == GlobalSwipeAggregates(
         total_sessions=4, total_users=2, total_swipes=100, total_cuts=10
     )
-    assert await db.get_user_swipe_stats("alice") == UserSwipeAggregates(
-        num_swipes=60, num_cuts=6, num_modified=2
+    stats = await db.get_user_swipe_stats("alice")
+    assert (stats.num_swipes, stats.num_cuts, stats.num_modified) == (60, 6, 2)
+
+
+async def test_time_saved_adds_up_the_cut_tracks_of_the_user(db):
+    await record_tracks(
+        db,
+        "alice",
+        build_swiped_track(duration_ms=1000),
+        build_swiped_track(duration_ms=2000),
+        build_swiped_track(duration_ms=4000, was_cut=False),
     )
+    await record_tracks(db, "bob", build_swiped_track(duration_ms=8000))
+
+    stats = await db.get_user_swipe_stats("alice")
+
+    assert stats.time_saved_ms == 3000
+
+
+async def test_top_cut_artists_are_the_five_the_user_cut_most(db):
+    await record_tracks(
+        db,
+        "alice",
+        *(build_swiped_track(artist=artist) for artist in "FEDCBAFF"),
+        build_swiped_track(artist="E"),
+        build_swiped_track(artist="A", was_cut=False),
+        build_swiped_track(artist="A", was_cut=False),
+    )
+    await record_tracks(db, "bob", build_swiped_track(artist="D"))
+
+    stats = await db.get_user_swipe_stats("alice")
+
+    assert stats.top_cut_artists == [
+        ArtistCuts("F", 3),
+        ArtistCuts("E", 2),
+        ArtistCuts("A", 1),
+        ArtistCuts("B", 1),
+        ArtistCuts("C", 1),
+    ]
+
+
+async def test_decades_count_the_swipes_with_a_release_year(db):
+    await record_tracks(
+        db,
+        "alice",
+        build_swiped_track(release_year=2019),
+        build_swiped_track(release_year=2010, was_cut=False),
+        build_swiped_track(release_year=1999, was_cut=False),
+        build_swiped_track(release_year=None),
+    )
+    await record_tracks(db, "bob", build_swiped_track(release_year=1985))
+
+    stats = await db.get_user_swipe_stats("alice")
+
+    assert stats.decades == [
+        DecadeAggregates(decade=1990, num_swipes=1, num_cuts=0),
+        DecadeAggregates(decade=2010, num_swipes=2, num_cuts=1),
+    ]
+
+
+async def test_recent_cuts_are_the_latest_60_of_the_user(db):
+    now = datetime.now(UTC)
+    await record_tracks(
+        db,
+        "alice",
+        *(build_swiped_track(name=f"new {number}") for number in range(59)),
+        build_swiped_track(name="kept", was_cut=False),
+        created_at=now,
+    )
+    await record_tracks(
+        db,
+        "alice",
+        build_swiped_track(name="too old"),
+        build_swiped_track(name="old"),
+        created_at=now - timedelta(days=1),
+    )
+    await record_tracks(db, "bob", build_swiped_track(name="of another user"))
+
+    stats = await db.get_user_swipe_stats("alice")
+
+    assert [track.name for track in stats.recent_cuts] == [
+        *(f"new {number}" for number in reversed(range(59))),
+        "old",
+    ]
+
+
+async def test_playlists_add_up_their_sessions_latest_first(db):
+    now = datetime.now(UTC)
+    yesterday = now - timedelta(days=1)
+    await record(
+        db, "alice", playlist_id="first", swiped=10, cut=1, created_at=yesterday
+    )
+    await record(db, "alice", playlist_id="second", swiped=20, cut=2, created_at=now)
+    await record(
+        db,
+        "alice",
+        playlist_id="first",
+        swiped=30,
+        cut=3,
+        created_at=now - timedelta(days=2),
+    )
+    await record(db, "bob", playlist_id="first", swiped=40, cut=4)
+
+    stats = await db.get_user_swipe_stats("alice")
+
+    assert stats.playlists == [
+        PlaylistAggregates("second", 20, 2, now),
+        PlaylistAggregates("first", 40, 4, yesterday),
+    ]
 
 
 async def test_leaderboard_ranks_users_by_cuts(db):

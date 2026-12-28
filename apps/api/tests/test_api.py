@@ -1,5 +1,6 @@
 import json
 import time
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -234,12 +235,35 @@ async def test_submitted_swipes_appear_in_the_stats(client, spotify):
 
     await submit_swipes(client)
 
-    assert await get_json(client, "/api/stats/me") == {
+    stats = await get_json(client, "/api/stats/me")
+    last_swiped_at = stats["playlists"][0].pop("last_swiped_at")
+    assert datetime.fromisoformat(last_swiped_at) <= datetime.now(UTC)
+    assert isinstance(stats["recent_cuts"][0].pop("id"), int)
+    assert stats == {
         "num_swipes": 3,
         "num_cuts": 1,
         "num_kept": 2,
         "num_modified": 1,
         "cut_rate": 0.33,
+        "time_saved_ms": 1000,
+        "top_cut_artists": [{"name": "Artist", "num_cuts": 1}],
+        "decades": [{"decade": 2010, "num_swipes": 3, "num_cuts": 1, "cut_rate": 0.33}],
+        "recent_cuts": [
+            {
+                "uri": build_track_uri(1),
+                "name": "Track 1",
+                "artist": "Artist",
+                "cover_url": COVER_URL,
+            }
+        ],
+        "playlists": [
+            {
+                "playlist_id": PLAYLIST_ID,
+                "num_swipes": 3,
+                "num_cuts": 1,
+                "cut_rate": 0.33,
+            }
+        ],
     }
     assert await get_json(client, "/api/stats") == {
         "total_swipes": 3,

@@ -1624,6 +1624,100 @@
         ],
         "title": "CurrentUserResponse"
       },
+      "CutArtistResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "num_cuts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Cuts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "num_cuts"
+        ],
+        "title": "CutArtistResponse"
+      },
+      "CutTrackResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "cover_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "uri",
+          "name",
+          "artist",
+          "cover_url"
+        ],
+        "title": "CutTrackResponse"
+      },
+      "DecadeMetricsResponse": {
+        "properties": {
+          "decade": {
+            "type": "integer",
+            "title": "Decade"
+          },
+          "num_swipes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Swipes"
+          },
+          "num_cuts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Cuts"
+          },
+          "cut_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cut Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decade",
+          "num_swipes",
+          "num_cuts",
+          "cut_rate"
+        ],
+        "title": "DecadeMetricsResponse"
+      },
       "ExternalIdsResponse": {
         "properties": {
           "isrc": {
@@ -1853,6 +1947,44 @@
           "picture_url"
         ],
         "title": "LeaderboardUserResponse"
+      },
+      "PlaylistMetricsResponse": {
+        "properties": {
+          "playlist_id": {
+            "type": "string",
+            "title": "Playlist Id"
+          },
+          "num_swipes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Swipes"
+          },
+          "num_cuts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Cuts"
+          },
+          "cut_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cut Rate"
+          },
+          "last_swiped_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Swiped At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "playlist_id",
+          "num_swipes",
+          "num_cuts",
+          "cut_rate",
+          "last_swiped_at"
+        ],
+        "title": "PlaylistMetricsResponse"
       },
       "PlaylistResponse": {
         "properties": {
@@ -2323,6 +2455,39 @@
             "maximum": 1.0,
             "minimum": 0.0,
             "title": "Cut Rate"
+          },
+          "time_saved_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Time Saved Ms"
+          },
+          "top_cut_artists": {
+            "items": {
+              "$ref": "#/components/schemas/CutArtistResponse"
+            },
+            "type": "array",
+            "title": "Top Cut Artists"
+          },
+          "decades": {
+            "items": {
+              "$ref": "#/components/schemas/DecadeMetricsResponse"
+            },
+            "type": "array",
+            "title": "Decades"
+          },
+          "recent_cuts": {
+            "items": {
+              "$ref": "#/components/schemas/CutTrackResponse"
+            },
+            "type": "array",
+            "title": "Recent Cuts"
+          },
+          "playlists": {
+            "items": {
+              "$ref": "#/components/schemas/PlaylistMetricsResponse"
+            },
+            "type": "array",
+            "title": "Playlists"
           }
         },
         "type": "object",
@@ -2331,7 +2496,12 @@
           "num_modified",
           "num_cuts",
           "num_kept",
-          "cut_rate"
+          "cut_rate",
+          "time_saved_ms",
+          "top_cut_artists",
+          "decades",
+          "recent_cuts",
+          "playlists"
         ],
         "title": "UserSwipeMetricsResponse"
       },

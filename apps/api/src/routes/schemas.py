@@ -12,8 +12,10 @@ from pydantic import (
 )
 
 from src.database.service import (
+    DecadeAggregates,
     GlobalSwipeAggregates,
     LeaderboardEntry,
+    PlaylistAggregates,
     UserSwipeAggregates,
 )
 
@@ -128,12 +130,64 @@ class GlobalSwipeMetricsResponse(_Schema):
         )
 
 
+class CutArtistResponse(_Schema):
+    name: str
+    num_cuts: NonNegativeInt
+
+
+class DecadeMetricsResponse(_Schema):
+    decade: int
+    num_swipes: NonNegativeInt
+    num_cuts: NonNegativeInt
+    cut_rate: Rate
+
+    @classmethod
+    def from_aggregates(cls, agg: DecadeAggregates) -> "DecadeMetricsResponse":
+        return cls(
+            decade=agg.decade,
+            num_swipes=agg.num_swipes,
+            num_cuts=agg.num_cuts,
+            cut_rate=_cut_rate(agg.num_cuts, agg.num_swipes),
+        )
+
+
+class CutTrackResponse(_Schema):
+    id: int
+    uri: str
+    name: str
+    artist: str
+    cover_url: HttpUrl | None
+
+
+class PlaylistMetricsResponse(_Schema):
+    playlist_id: str
+    num_swipes: NonNegativeInt
+    num_cuts: NonNegativeInt
+    cut_rate: Rate
+    last_swiped_at: datetime
+
+    @classmethod
+    def from_aggregates(cls, agg: PlaylistAggregates) -> "PlaylistMetricsResponse":
+        return cls(
+            playlist_id=agg.playlist_id,
+            num_swipes=agg.num_swipes,
+            num_cuts=agg.num_cuts,
+            cut_rate=_cut_rate(agg.num_cuts, agg.num_swipes),
+            last_swiped_at=agg.last_swiped_at,
+        )
+
+
 class UserSwipeMetricsResponse(_Schema):
     num_swipes: NonNegativeInt
     num_modified: NonNegativeInt
     num_cuts: NonNegativeInt
     num_kept: NonNegativeInt
     cut_rate: Rate
+    time_saved_ms: NonNegativeInt
+    top_cut_artists: list[CutArtistResponse]
+    decades: list[DecadeMetricsResponse]
+    recent_cuts: list[CutTrackResponse]
+    playlists: list[PlaylistMetricsResponse]
 
     @classmethod
     def from_aggregates(cls, agg: UserSwipeAggregates) -> "UserSwipeMetricsResponse":
@@ -143,6 +197,21 @@ class UserSwipeMetricsResponse(_Schema):
             num_modified=agg.num_modified,
             num_kept=max(0, agg.num_swipes - agg.num_cuts),
             cut_rate=_cut_rate(agg.num_cuts, agg.num_swipes),
+            time_saved_ms=agg.time_saved_ms,
+            top_cut_artists=[
+                CutArtistResponse.model_validate(artist)
+                for artist in agg.top_cut_artists
+            ],
+            decades=[
+                DecadeMetricsResponse.from_aggregates(decade) for decade in agg.decades
+            ],
+            recent_cuts=[
+                CutTrackResponse.model_validate(track) for track in agg.recent_cuts
+            ],
+            playlists=[
+                PlaylistMetricsResponse.from_aggregates(playlist)
+                for playlist in agg.playlists
+            ],
         )
 
 
