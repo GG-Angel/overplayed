@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useListPlaylists } from "@/api/generated/playlists";
 import { useGetGlobalSwipeStats } from "@/api/generated/stats";
 import Button from "@/components/ui/buttons/Button";
-import { Spinner } from "@/components/ui/Spinner";
+import Skeleton from "@/components/ui/Skeleton";
 import SpotifyIcon from "@/components/ui/SpotifyIcon";
 import useAuth from "@/features/session/auth/useAuth";
 import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
@@ -12,6 +12,13 @@ import { loadFromStorage, storageKeys } from "@/lib/storage";
 
 const Tagline = () => (
   <p className="text-lg text-muted">Tinder for your playlists. Right to keep, left to cut.</p>
+);
+
+const CallToActionSkeleton = () => (
+  <>
+    <Tagline />
+    <Skeleton className="w-44 h-10" />
+  </>
 );
 
 type VisitorCallToActionProps = {
@@ -50,8 +57,10 @@ const VisitorCallToAction = ({ onLogIn }: VisitorCallToActionProps) => {
 
 const UserCallToAction = () => {
   const router = useRouter();
-  const { data: metrics } = useGetGlobalSwipeStats();
-  const { data: playlists } = useListPlaylists();
+  const { data: metrics, isLoading: isLoadingMetrics } = useGetGlobalSwipeStats();
+  const { data: playlists, isLoading: isLoadingPlaylists } = useListPlaylists();
+
+  if (isLoadingMetrics || isLoadingPlaylists) return <CallToActionSkeleton />;
 
   const largestPlaylist = playlists
     ?.filter(({ id }) => id !== LIKED_SONGS_PLAYLIST_ID)
@@ -97,14 +106,7 @@ const UserCallToAction = () => {
 const CallToAction = () => {
   const { user, isLoading, login } = useAuth();
 
-  if (isLoading) {
-    return (
-      <>
-        <Tagline />
-        <Spinner className="flex items-center h-10" size="sm" />
-      </>
-    );
-  }
+  if (isLoading) return <CallToActionSkeleton />;
 
   return user ? <UserCallToAction /> : <VisitorCallToAction onLogIn={login} />;
 };

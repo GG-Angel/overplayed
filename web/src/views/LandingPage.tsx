@@ -13,7 +13,13 @@ const SwipeDemo = dynamic(() => import("@/features/landing/components/SwipeDemo"
   ssr: false,
   loading: () => (
     <>
-      <div className="w-64 sm:w-72 lg:w-84 h-101 sm:h-109 lg:h-121" />
+      <div className="flex flex-col items-center gap-6">
+        <Skeleton className="w-64 sm:w-72 lg:w-84 h-78 sm:h-86 lg:h-98" />
+        <div className="flex gap-3">
+          <Skeleton className="size-17 rounded-full" />
+          <Skeleton className="size-17 rounded-full" />
+        </div>
+      </div>
       <div className="col-span-full h-60 lg:h-76" />
     </>
   ),
