@@ -10,18 +10,6 @@ export type WaveformHandler = {
 
 const FALLBACK_HEIGHT = 40;
 
-/**
- * Tears down the media element the way `Player.destroy()` should: dropping the
- * `src` attribute rather than assigning `""`, which resolves to the page URL
- * and makes the browser log an invalid-URI failure.
- */
-const releaseMedia = (media: HTMLAudioElement) => {
-  const src = media.currentSrc || media.src;
-  if (src.startsWith("blob:")) URL.revokeObjectURL(src);
-  media.removeAttribute("src");
-  media.load();
-};
-
 type WaveformProps = {
   audio: Blob | null | undefined;
   waveformRef: Ref<WaveformHandler>;
@@ -53,12 +41,8 @@ const Waveform = ({
   useEffect(() => {
     if (!containerRef.current) return;
 
-    const media = document.createElement("audio");
-    media.preload = "auto";
-
     ws.current = WaveSurfer.create({
       container: containerRef.current,
-      media,
       waveColor: "gray",
       progressColor: "#1ed760",
       height: containerRef.current.clientHeight || FALLBACK_HEIGHT,
@@ -87,7 +71,6 @@ const Waveform = ({
     return () => {
       for (const unsub of unsubs) unsub();
       ws.current?.destroy();
-      releaseMedia(media);
     };
   }, []);
 
