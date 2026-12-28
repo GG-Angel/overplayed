@@ -38,8 +38,7 @@ const StatusMessage = ({ access, notice }: Omit<AccessStatusProps, "onChangeEmai
       return (
         <>
           <Message title="Check your inbox.">
-            We sent a link to <Email>{access.email}</Email>. Open it within 15 minutes to save your
-            place.
+            We sent a verification link to <Email>{access.email}</Email>.
           </Message>
           {notice && <p className="text-sm text-destructive">{notice}</p>}
           <p className="text-sm text-muted">Nothing there? Try your spam folder.</p>
