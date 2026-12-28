@@ -172,7 +172,7 @@ const ReviewSwipesPage = () => {
   const songCount = formatCount(dislikes.length);
 
   return (
-    <Page width="4xl" gap="lg" className="pt-2 pb-8">
+    <Page width="4xl" gap="lg" className="lg:flex-1 lg:justify-center pt-2 pb-8 lg:pb-14">
       <div className="flex flex-col gap-2 text-center">
         <h1>
           Remove {songCount} {pluralize("song", dislikes.length)}?
