@@ -1816,5 +1816,919 @@
     "is_local": false,
     "external_urls": { "spotify": "https://open.spotify.com/track/7hvwgwbZCCGZaNRQSf8bin" },
     "external_ids": { "isrc": null }
+  },
+  {
+    "id": "6h7otZE1lZfWkynZKUcCqq",
+    "uri": "spotify:track:6h7otZE1lZfWkynZKUcCqq",
+    "explicit": false,
+    "album": {
+      "id": "0GKpUIgQxhMX7dAdRGfatQ",
+      "uri": "spotify:album:0GKpUIgQxhMX7dAdRGfatQ",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27354da68b9097521fb43bc9fe1"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0254da68b9097521fb43bc9fe1"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485154da68b9097521fb43bc9fe1"
+        }
+      ],
+      "name": "My Life Is a Party",
+      "release_date": "2012-07-27",
+      "artists": [
+        {
+          "id": "5nkYRuiIHg2xXHFC8bfosJ",
+          "uri": "spotify:artist:5nkYRuiIHg2xXHFC8bfosJ",
+          "name": "ItaloBrothers",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/5nkYRuiIHg2xXHFC8bfosJ" }
+        }
+      ],
+      "total_tracks": 8,
+      "external_urls": { "spotify": "https://open.spotify.com/album/0GKpUIgQxhMX7dAdRGfatQ" }
+    },
+    "artists": [
+      {
+        "id": "5nkYRuiIHg2xXHFC8bfosJ",
+        "uri": "spotify:artist:5nkYRuiIHg2xXHFC8bfosJ",
+        "name": "ItaloBrothers",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5nkYRuiIHg2xXHFC8bfosJ" }
+      }
+    ],
+    "duration_ms": 192751,
+    "name": "My Life Is a Party - Radio Edit",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/6h7otZE1lZfWkynZKUcCqq" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "6HjtZWIo0bh0KLD8Tq4ujR",
+    "uri": "spotify:track:6HjtZWIo0bh0KLD8Tq4ujR",
+    "explicit": false,
+    "album": {
+      "id": "682Hmk9B735917lt9qwZz4",
+      "uri": "spotify:album:682Hmk9B735917lt9qwZz4",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2734699e8c0e35827c9249d1618"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e024699e8c0e35827c9249d1618"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048514699e8c0e35827c9249d1618"
+        }
+      ],
+      "name": "LOL (2008 yellow bonus version/no videos_France)",
+      "release_date": "2006-01-01",
+      "artists": [
+        {
+          "id": "37DdwREpvvQHmGLFEZ4h0Q",
+          "uri": "spotify:artist:37DdwREpvvQHmGLFEZ4h0Q",
+          "name": "Basshunter",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/37DdwREpvvQHmGLFEZ4h0Q" }
+        }
+      ],
+      "total_tracks": 15,
+      "external_urls": { "spotify": "https://open.spotify.com/album/682Hmk9B735917lt9qwZz4" }
+    },
+    "artists": [
+      {
+        "id": "37DdwREpvvQHmGLFEZ4h0Q",
+        "uri": "spotify:artist:37DdwREpvvQHmGLFEZ4h0Q",
+        "name": "Basshunter",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/37DdwREpvvQHmGLFEZ4h0Q" }
+      }
+    ],
+    "duration_ms": 200560,
+    "name": "DotA - Radio Edit",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/6HjtZWIo0bh0KLD8Tq4ujR" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2zK1krCIeewkY2v0RNPcBu",
+    "uri": "spotify:track:2zK1krCIeewkY2v0RNPcBu",
+    "explicit": false,
+    "album": {
+      "id": "61ZZ2XHEGHwl9gHov01GUs",
+      "uri": "spotify:album:61ZZ2XHEGHwl9gHov01GUs",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273d73002a9766319568a359e64"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02d73002a9766319568a359e64"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851d73002a9766319568a359e64"
+        }
+      ],
+      "name": "Slowed",
+      "release_date": "2022-07-15",
+      "artists": [
+        {
+          "id": "7vk5e3vY1uw9plTHJAMwjN",
+          "uri": "spotify:artist:7vk5e3vY1uw9plTHJAMwjN",
+          "name": "Alan Walker",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7vk5e3vY1uw9plTHJAMwjN" }
+        }
+      ],
+      "total_tracks": 5,
+      "external_urls": { "spotify": "https://open.spotify.com/album/61ZZ2XHEGHwl9gHov01GUs" }
+    },
+    "artists": [
+      {
+        "id": "7vk5e3vY1uw9plTHJAMwjN",
+        "uri": "spotify:artist:7vk5e3vY1uw9plTHJAMwjN",
+        "name": "Alan Walker",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7vk5e3vY1uw9plTHJAMwjN" }
+      }
+    ],
+    "duration_ms": 236400,
+    "name": "Faded - Slowed Remix",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2zK1krCIeewkY2v0RNPcBu" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2uP1AxSN4g6zm9Kvjlyh57",
+    "uri": "spotify:track:2uP1AxSN4g6zm9Kvjlyh57",
+    "explicit": false,
+    "album": {
+      "id": "5I8hHwzWH9SpwHH6Wvfywn",
+      "uri": "spotify:album:5I8hHwzWH9SpwHH6Wvfywn",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2734c4c5b722b5471637891a4ae"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e024c4c5b722b5471637891a4ae"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048514c4c5b722b5471637891a4ae"
+        }
+      ],
+      "name": "The Spectre (Remixes)",
+      "release_date": "2023-09-16",
+      "artists": [
+        {
+          "id": "7vk5e3vY1uw9plTHJAMwjN",
+          "uri": "spotify:artist:7vk5e3vY1uw9plTHJAMwjN",
+          "name": "Alan Walker",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7vk5e3vY1uw9plTHJAMwjN" }
+        }
+      ],
+      "total_tracks": 3,
+      "external_urls": { "spotify": "https://open.spotify.com/album/5I8hHwzWH9SpwHH6Wvfywn" }
+    },
+    "artists": [
+      {
+        "id": "7vk5e3vY1uw9plTHJAMwjN",
+        "uri": "spotify:artist:7vk5e3vY1uw9plTHJAMwjN",
+        "name": "Alan Walker",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7vk5e3vY1uw9plTHJAMwjN" }
+      }
+    ],
+    "duration_ms": 214500,
+    "name": "The Spectre - Slowed Remix",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2uP1AxSN4g6zm9Kvjlyh57" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3cpWFWotsUhySmcRgkAUCT",
+    "uri": "spotify:track:3cpWFWotsUhySmcRgkAUCT",
+    "explicit": false,
+    "album": {
+      "id": "7cpdHFI1QRqKG9OmXJ0G9V",
+      "uri": "spotify:album:7cpdHFI1QRqKG9OmXJ0G9V",
+      "album_type": "compilation",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27344b9cefbeef969c96190cc0a"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0244b9cefbeef969c96190cc0a"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485144b9cefbeef969c96190cc0a"
+        }
+      ],
+      "name": "Nightcore",
+      "release_date": "2015-09-11",
+      "artists": [
+        {
+          "id": "0LyfQWJT6nXafLPZqxe9Of",
+          "uri": "spotify:artist:0LyfQWJT6nXafLPZqxe9Of",
+          "name": "Various Artists",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/0LyfQWJT6nXafLPZqxe9Of" }
+        }
+      ],
+      "total_tracks": 41,
+      "external_urls": { "spotify": "https://open.spotify.com/album/7cpdHFI1QRqKG9OmXJ0G9V" }
+    },
+    "artists": [
+      {
+        "id": "2zgkC2iqDlq3FcI2B7ChnD",
+        "uri": "spotify:artist:2zgkC2iqDlq3FcI2B7ChnD",
+        "name": "Manian",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2zgkC2iqDlq3FcI2B7ChnD" }
+      },
+      {
+        "id": "5A4jQkUcDv5sXqT5oqPfVG",
+        "uri": "spotify:artist:5A4jQkUcDv5sXqT5oqPfVG",
+        "name": "Nightcore",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/5A4jQkUcDv5sXqT5oqPfVG" }
+      }
+    ],
+    "duration_ms": 167603,
+    "name": "Ravers Fantasy - Nightcore Edit",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3cpWFWotsUhySmcRgkAUCT" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "1GEbVL88ZQybkdi2MHo6Ke",
+    "uri": "spotify:track:1GEbVL88ZQybkdi2MHo6Ke",
+    "explicit": false,
+    "album": {
+      "id": "6H3Ie35vQl8iOZXpK7LiEX",
+      "uri": "spotify:album:6H3Ie35vQl8iOZXpK7LiEX",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273748ea07b1609e08932eead46"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02748ea07b1609e08932eead46"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851748ea07b1609e08932eead46"
+        }
+      ],
+      "name": "Twilight",
+      "release_date": "2020-09-26",
+      "artists": [
+        {
+          "id": "7LnxkP0AcgHvS1yX6xtFbR",
+          "uri": "spotify:artist:7LnxkP0AcgHvS1yX6xtFbR",
+          "name": "descent",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7LnxkP0AcgHvS1yX6xtFbR" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/6H3Ie35vQl8iOZXpK7LiEX" }
+    },
+    "artists": [
+      {
+        "id": "7LnxkP0AcgHvS1yX6xtFbR",
+        "uri": "spotify:artist:7LnxkP0AcgHvS1yX6xtFbR",
+        "name": "descent",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7LnxkP0AcgHvS1yX6xtFbR" }
+      },
+      {
+        "id": "4QwZcXfq8Yrxbp3T3cgPYM",
+        "uri": "spotify:artist:4QwZcXfq8Yrxbp3T3cgPYM",
+        "name": "Jxlyy",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/4QwZcXfq8Yrxbp3T3cgPYM" }
+      },
+      {
+        "id": "7rPqMJJDN2K2gtmZK7f8rv",
+        "uri": "spotify:artist:7rPqMJJDN2K2gtmZK7f8rv",
+        "name": "Odel",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7rPqMJJDN2K2gtmZK7f8rv" }
+      }
+    ],
+    "duration_ms": 203200,
+    "name": "Twilight",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/1GEbVL88ZQybkdi2MHo6Ke" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "31RtShBICxYaZbzerWBE9u",
+    "uri": "spotify:track:31RtShBICxYaZbzerWBE9u",
+    "explicit": false,
+    "album": {
+      "id": "6cPSD583Rf7B8ZoIZ2bbEH",
+      "uri": "spotify:album:6cPSD583Rf7B8ZoIZ2bbEH",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273b15a115bd64cd6ae2ecd9aef"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02b15a115bd64cd6ae2ecd9aef"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851b15a115bd64cd6ae2ecd9aef"
+        }
+      ],
+      "name": "The Return Of Headhunterz",
+      "release_date": "2018-03-02",
+      "artists": [
+        {
+          "id": "6C0KWmCdqrLU2LzzWBPbOy",
+          "uri": "spotify:artist:6C0KWmCdqrLU2LzzWBPbOy",
+          "name": "Headhunterz",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/6C0KWmCdqrLU2LzzWBPbOy" }
+        }
+      ],
+      "total_tracks": 10,
+      "external_urls": { "spotify": "https://open.spotify.com/album/6cPSD583Rf7B8ZoIZ2bbEH" }
+    },
+    "artists": [
+      {
+        "id": "6C0KWmCdqrLU2LzzWBPbOy",
+        "uri": "spotify:artist:6C0KWmCdqrLU2LzzWBPbOy",
+        "name": "Headhunterz",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6C0KWmCdqrLU2LzzWBPbOy" }
+      }
+    ],
+    "duration_ms": 199199,
+    "name": "Takin' It Back",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/31RtShBICxYaZbzerWBE9u" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "6XuJC0bOwW55BUpbByrorG",
+    "uri": "spotify:track:6XuJC0bOwW55BUpbByrorG",
+    "explicit": false,
+    "album": {
+      "id": "0v8KP37V6sBI0jyiERfJ3k",
+      "uri": "spotify:album:0v8KP37V6sBI0jyiERfJ3k",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2733fd97af0cee9f66010a4ddf1"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e023fd97af0cee9f66010a4ddf1"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048513fd97af0cee9f66010a4ddf1"
+        }
+      ],
+      "name": "Clarity",
+      "release_date": "2016-11-28",
+      "artists": [
+        {
+          "id": "1Ok5WQlGEnuFOiUlpCKcVT",
+          "uri": "spotify:artist:1Ok5WQlGEnuFOiUlpCKcVT",
+          "name": "Wasted Penguinz",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/1Ok5WQlGEnuFOiUlpCKcVT" }
+        }
+      ],
+      "total_tracks": 15,
+      "external_urls": { "spotify": "https://open.spotify.com/album/0v8KP37V6sBI0jyiERfJ3k" }
+    },
+    "artists": [
+      {
+        "id": "1Ok5WQlGEnuFOiUlpCKcVT",
+        "uri": "spotify:artist:1Ok5WQlGEnuFOiUlpCKcVT",
+        "name": "Wasted Penguinz",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/1Ok5WQlGEnuFOiUlpCKcVT" }
+      }
+    ],
+    "duration_ms": 264172,
+    "name": "Clarity",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/6XuJC0bOwW55BUpbByrorG" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2h7vLf7jv2KsRb7fV77w5H",
+    "uri": "spotify:track:2h7vLf7jv2KsRb7fV77w5H",
+    "explicit": false,
+    "album": {
+      "id": "0JfgfkFvNYiZIt5mS3skmZ",
+      "uri": "spotify:album:0JfgfkFvNYiZIt5mS3skmZ",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2733db98a6290b17283bd2a3186"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e023db98a6290b17283bd2a3186"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048513db98a6290b17283bd2a3186"
+        }
+      ],
+      "name": "boy",
+      "release_date": "2024-06-07",
+      "artists": [
+        {
+          "id": "72NhFAGG5Pt91VbheJeEPG",
+          "uri": "spotify:artist:72NhFAGG5Pt91VbheJeEPG",
+          "name": "2hollis",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/72NhFAGG5Pt91VbheJeEPG" }
+        }
+      ],
+      "total_tracks": 13,
+      "external_urls": { "spotify": "https://open.spotify.com/album/0JfgfkFvNYiZIt5mS3skmZ" }
+    },
+    "artists": [
+      {
+        "id": "72NhFAGG5Pt91VbheJeEPG",
+        "uri": "spotify:artist:72NhFAGG5Pt91VbheJeEPG",
+        "name": "2hollis",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/72NhFAGG5Pt91VbheJeEPG" }
+      }
+    ],
+    "duration_ms": 146225,
+    "name": "crush",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2h7vLf7jv2KsRb7fV77w5H" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "74PYQHEdWRBPtLcJh5tzJj",
+    "uri": "spotify:track:74PYQHEdWRBPtLcJh5tzJj",
+    "explicit": false,
+    "album": {
+      "id": "6Ucd9PvaoiSlQXY8OOupkW",
+      "uri": "spotify:album:6Ucd9PvaoiSlQXY8OOupkW",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27397ec72076650af730e21ad18"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0297ec72076650af730e21ad18"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485197ec72076650af730e21ad18"
+        }
+      ],
+      "name": "gold",
+      "release_date": "2024-10-04",
+      "artists": [
+        {
+          "id": "72NhFAGG5Pt91VbheJeEPG",
+          "uri": "spotify:artist:72NhFAGG5Pt91VbheJeEPG",
+          "name": "2hollis",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/72NhFAGG5Pt91VbheJeEPG" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/6Ucd9PvaoiSlQXY8OOupkW" }
+    },
+    "artists": [
+      {
+        "id": "72NhFAGG5Pt91VbheJeEPG",
+        "uri": "spotify:artist:72NhFAGG5Pt91VbheJeEPG",
+        "name": "2hollis",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/72NhFAGG5Pt91VbheJeEPG" }
+      }
+    ],
+    "duration_ms": 126988,
+    "name": "gold",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/74PYQHEdWRBPtLcJh5tzJj" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "7BMSBNctr9IPelr6MFvuRL",
+    "uri": "spotify:track:7BMSBNctr9IPelr6MFvuRL",
+    "explicit": true,
+    "album": {
+      "id": "21b4cDNse2AMpj94ykfuON",
+      "uri": "spotify:album:21b4cDNse2AMpj94ykfuON",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273ab0d83b752dcf9f2a7ddd51b"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02ab0d83b752dcf9f2a7ddd51b"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851ab0d83b752dcf9f2a7ddd51b"
+        }
+      ],
+      "name": "Revengeseekerz",
+      "release_date": "2025-04-04",
+      "artists": [
+        {
+          "id": "2rLGlNI6htigNxx172qxLu",
+          "uri": "spotify:artist:2rLGlNI6htigNxx172qxLu",
+          "name": "Jane Remover",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/2rLGlNI6htigNxx172qxLu" }
+        }
+      ],
+      "total_tracks": 12,
+      "external_urls": { "spotify": "https://open.spotify.com/album/21b4cDNse2AMpj94ykfuON" }
+    },
+    "artists": [
+      {
+        "id": "2rLGlNI6htigNxx172qxLu",
+        "uri": "spotify:artist:2rLGlNI6htigNxx172qxLu",
+        "name": "Jane Remover",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2rLGlNI6htigNxx172qxLu" }
+      },
+      {
+        "id": "7aA592KWirLsnfb5ulGWvU",
+        "uri": "spotify:artist:7aA592KWirLsnfb5ulGWvU",
+        "name": "Danny Brown",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7aA592KWirLsnfb5ulGWvU" }
+      }
+    ],
+    "duration_ms": 244844,
+    "name": "Psychoboost",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/7BMSBNctr9IPelr6MFvuRL" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "30YaPM8Aba7TVcyaiZFbWC",
+    "uri": "spotify:track:30YaPM8Aba7TVcyaiZFbWC",
+    "explicit": false,
+    "album": {
+      "id": "0Pm3i5huHlt1mjSLxyA1Re",
+      "uri": "spotify:album:0Pm3i5huHlt1mjSLxyA1Re",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b2732f5066ea2ce297e83fe6c724"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e022f5066ea2ce297e83fe6c724"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d000048512f5066ea2ce297e83fe6c724"
+        }
+      ],
+      "name": "Frailty",
+      "release_date": "2021-11-12",
+      "artists": [
+        {
+          "id": "2rLGlNI6htigNxx172qxLu",
+          "uri": "spotify:artist:2rLGlNI6htigNxx172qxLu",
+          "name": "Jane Remover",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/2rLGlNI6htigNxx172qxLu" }
+        }
+      ],
+      "total_tracks": 13,
+      "external_urls": { "spotify": "https://open.spotify.com/album/0Pm3i5huHlt1mjSLxyA1Re" }
+    },
+    "artists": [
+      {
+        "id": "2rLGlNI6htigNxx172qxLu",
+        "uri": "spotify:artist:2rLGlNI6htigNxx172qxLu",
+        "name": "Jane Remover",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2rLGlNI6htigNxx172qxLu" }
+      }
+    ],
+    "duration_ms": 345796,
+    "name": "movies for guys",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/30YaPM8Aba7TVcyaiZFbWC" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3Om0j8yTp9MMMvrf4Xe94N",
+    "uri": "spotify:track:3Om0j8yTp9MMMvrf4Xe94N",
+    "explicit": false,
+    "album": {
+      "id": "01Si4JV49tWw0ZI3o9L7VQ",
+      "uri": "spotify:album:01Si4JV49tWw0ZI3o9L7VQ",
+      "album_type": "single",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273a8a908e872460de06f5df1e2"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02a8a908e872460de06f5df1e2"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851a8a908e872460de06f5df1e2"
+        }
+      ],
+      "name": "So What If I'm A Freak",
+      "release_date": "2024-04-03",
+      "artists": [
+        {
+          "id": "6TsAG8Ve1icEC8ydeHm3C8",
+          "uri": "spotify:artist:6TsAG8Ve1icEC8ydeHm3C8",
+          "name": "Snow Strippers",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/6TsAG8Ve1icEC8ydeHm3C8" }
+        }
+      ],
+      "total_tracks": 1,
+      "external_urls": { "spotify": "https://open.spotify.com/album/01Si4JV49tWw0ZI3o9L7VQ" }
+    },
+    "artists": [
+      {
+        "id": "6TsAG8Ve1icEC8ydeHm3C8",
+        "uri": "spotify:artist:6TsAG8Ve1icEC8ydeHm3C8",
+        "name": "Snow Strippers",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6TsAG8Ve1icEC8ydeHm3C8" }
+      }
+    ],
+    "duration_ms": 146865,
+    "name": "So What If I'm A Freak",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3Om0j8yTp9MMMvrf4Xe94N" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "2Iw00mEDHOYFm1kqtqBg60",
+    "uri": "spotify:track:2Iw00mEDHOYFm1kqtqBg60",
+    "explicit": true,
+    "album": {
+      "id": "5rkvqB9hpyAd8ZpSg9UL4r",
+      "uri": "spotify:album:5rkvqB9hpyAd8ZpSg9UL4r",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b27391590083ef347ee3f391deca"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e0291590083ef347ee3f391deca"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d0000485191590083ef347ee3f391deca"
+        }
+      ],
+      "name": "Basspunk 2",
+      "release_date": "2025-01-30",
+      "artists": [
+        {
+          "id": "7f8ydynRRnrJBqWxevKLcM",
+          "uri": "spotify:artist:7f8ydynRRnrJBqWxevKLcM",
+          "name": "Bassvictim",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/7f8ydynRRnrJBqWxevKLcM" }
+        }
+      ],
+      "total_tracks": 12,
+      "external_urls": { "spotify": "https://open.spotify.com/album/5rkvqB9hpyAd8ZpSg9UL4r" }
+    },
+    "artists": [
+      {
+        "id": "7f8ydynRRnrJBqWxevKLcM",
+        "uri": "spotify:artist:7f8ydynRRnrJBqWxevKLcM",
+        "name": "Bassvictim",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/7f8ydynRRnrJBqWxevKLcM" }
+      }
+    ],
+    "duration_ms": 125687,
+    "name": "Alice",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/2Iw00mEDHOYFm1kqtqBg60" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "3RjB6goQY4QV7wRNPY9FoE",
+    "uri": "spotify:track:3RjB6goQY4QV7wRNPY9FoE",
+    "explicit": false,
+    "album": {
+      "id": "443fOM9A1XN8A0HImpYKVT",
+      "uri": "spotify:album:443fOM9A1XN8A0HImpYKVT",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273e49806ff277ac693976caa97"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02e49806ff277ac693976caa97"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851e49806ff277ac693976caa97"
+        }
+      ],
+      "name": "E",
+      "release_date": "2019-11-27",
+      "artists": [
+        {
+          "id": "6hG0VsXXlD10l60TqiIHIX",
+          "uri": "spotify:artist:6hG0VsXXlD10l60TqiIHIX",
+          "name": "Ecco2k",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/6hG0VsXXlD10l60TqiIHIX" }
+        }
+      ],
+      "total_tracks": 12,
+      "external_urls": { "spotify": "https://open.spotify.com/album/443fOM9A1XN8A0HImpYKVT" }
+    },
+    "artists": [
+      {
+        "id": "6hG0VsXXlD10l60TqiIHIX",
+        "uri": "spotify:artist:6hG0VsXXlD10l60TqiIHIX",
+        "name": "Ecco2k",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/6hG0VsXXlD10l60TqiIHIX" }
+      }
+    ],
+    "duration_ms": 252000,
+    "name": "AAA Powerline",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/3RjB6goQY4QV7wRNPY9FoE" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "6HJszgJO19tAKff7X40ggp",
+    "uri": "spotify:track:6HJszgJO19tAKff7X40ggp",
+    "explicit": false,
+    "album": {
+      "id": "38grabLpTHYySHEyG0TyUN",
+      "uri": "spotify:album:38grabLpTHYySHEyG0TyUN",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273d754d2ef29e3f7dcd73caa3b"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02d754d2ef29e3f7dcd73caa3b"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851d754d2ef29e3f7dcd73caa3b"
+        }
+      ],
+      "name": "333",
+      "release_date": "2020-07-16",
+      "artists": [
+        {
+          "id": "2xvtxDNInKDV4AvGmjw6d1",
+          "uri": "spotify:artist:2xvtxDNInKDV4AvGmjw6d1",
+          "name": "Bladee",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/2xvtxDNInKDV4AvGmjw6d1" }
+        }
+      ],
+      "total_tracks": 16,
+      "external_urls": { "spotify": "https://open.spotify.com/album/38grabLpTHYySHEyG0TyUN" }
+    },
+    "artists": [
+      {
+        "id": "2xvtxDNInKDV4AvGmjw6d1",
+        "uri": "spotify:artist:2xvtxDNInKDV4AvGmjw6d1",
+        "name": "Bladee",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/2xvtxDNInKDV4AvGmjw6d1" }
+      }
+    ],
+    "duration_ms": 123586,
+    "name": "Reality Surf",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/6HJszgJO19tAKff7X40ggp" },
+    "external_ids": { "isrc": null }
+  },
+  {
+    "id": "7fBzVMo0aAD3GIqhq6zv3s",
+    "uri": "spotify:track:7fBzVMo0aAD3GIqhq6zv3s",
+    "explicit": false,
+    "album": {
+      "id": "2O3rWF27iqSzozxnVfPkXA",
+      "uri": "spotify:album:2O3rWF27iqSzozxnVfPkXA",
+      "album_type": "album",
+      "images": [
+        {
+          "width": 640,
+          "height": 640,
+          "url": "https://i.scdn.co/image/ab67616d0000b273fa1210f6e72342dd9efbd990"
+        },
+        {
+          "width": 300,
+          "height": 300,
+          "url": "https://i.scdn.co/image/ab67616d00001e02fa1210f6e72342dd9efbd990"
+        },
+        {
+          "width": 64,
+          "height": 64,
+          "url": "https://i.scdn.co/image/ab67616d00004851fa1210f6e72342dd9efbd990"
+        }
+      ],
+      "name": "kidsgonemad!",
+      "release_date": "2023-10-20",
+      "artists": [
+        {
+          "id": "4zVCMnjw54nkhGHU4e1Pav",
+          "uri": "spotify:artist:4zVCMnjw54nkhGHU4e1Pav",
+          "name": "ISOxo",
+          "external_urls": { "spotify": "https://open.spotify.com/artist/4zVCMnjw54nkhGHU4e1Pav" }
+        }
+      ],
+      "total_tracks": 13,
+      "external_urls": { "spotify": "https://open.spotify.com/album/2O3rWF27iqSzozxnVfPkXA" }
+    },
+    "artists": [
+      {
+        "id": "4zVCMnjw54nkhGHU4e1Pav",
+        "uri": "spotify:artist:4zVCMnjw54nkhGHU4e1Pav",
+        "name": "ISOxo",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/4zVCMnjw54nkhGHU4e1Pav" }
+      },
+      {
+        "id": "3MekbRujJg5VZThubOlrkR",
+        "uri": "spotify:artist:3MekbRujJg5VZThubOlrkR",
+        "name": "Ninajirachi",
+        "external_urls": { "spotify": "https://open.spotify.com/artist/3MekbRujJg5VZThubOlrkR" }
+      }
+    ],
+    "duration_ms": 208941,
+    "name": "SHYPOP",
+    "is_local": false,
+    "external_urls": { "spotify": "https://open.spotify.com/track/7fBzVMo0aAD3GIqhq6zv3s" },
+    "external_ids": { "isrc": null }
   }
 ]
