@@ -35,7 +35,7 @@ const CutPile = ({ tracks }: CutPileProps) => {
       <div
         inert
         data-testid="cut-pile"
-        className="relative col-span-full justify-self-stretch mx-[calc(50%-50vw)] h-60 lg:h-76 overflow-hidden border-b-2 border-border"
+        className="relative col-span-full justify-self-stretch mx-[calc(50%-50vw)] h-60 lg:h-76 [clip-path:inset(-10rem_0_0)] border-b-2 border-border"
       >
         <AnimatePresence>
           {tracks.slice(numBuried).map((track, i) => {
