@@ -1,17 +1,10 @@
 import { cn } from "@/lib/utils";
-import Skeleton from "../Skeleton";
 import Card, { type CardProps } from "./Card";
-
-type CounterCardSkeletonProps = Pick<CardProps, "className" | "tone">;
 
 type CounterCardProps = CardProps & {
   amount: number | string;
   label: string;
   className?: string;
-};
-
-export const CounterCardSkeleton = ({ className, ...props }: CounterCardSkeletonProps) => {
-  return <Skeleton className={cn("h-24", className)} {...props} />;
 };
 
 const CounterCard = ({ amount, label, className, ...props }: CounterCardProps) => (
