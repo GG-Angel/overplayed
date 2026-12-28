@@ -74,25 +74,17 @@ test("sections without track data are hidden", async ({ page }) => {
   await expect(page.getByText("of music you no longer have to skip")).toBeHidden();
 });
 
-test("the decade chart shows the 4 most swiped decades in order", async ({ page }) => {
-  const decades = [1, 60, 20, 50, 30, 40].map((num_swipes, i) => ({
-    decade: 1970 + i * 10,
-    num_swipes,
-    num_cuts: 1,
-    cut_rate: 1 / num_swipes,
-  }));
+test("the decade chart shows the 4 most cut decades in order", async ({ page }) => {
+  const decades = [10, 40, 5, 20, 25].map((num_cuts, i) => ({ decade: 1980 + i * 10, num_cuts }));
   await openStatistics(page, { ...USER_STATS, decades });
 
-  await expect(heading(page, "The 2010s aged worst")).toBeVisible();
-  await expect(page.getByText(/^\d{4}s$/)).toHaveText(["1980s", "2000s", "2010s", "2020s"]);
-});
-
-test("the decade chart is hidden when nothing was cut", async ({ page }) => {
-  const decades = [{ decade: 2010, num_swipes: 20, num_cuts: 0, cut_rate: 0 }];
-  await openStatistics(page, { ...USER_STATS, decades });
-
-  await expect(heading(page, "Artists you're over")).toBeVisible();
-  await expect(heading(page, "aged worst")).toBeHidden();
+  await expect(heading(page, "The 1990s aged worst")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: /^\d+%\d{4}s$/ })).toHaveText([
+    "10%1980s",
+    "40%1990s",
+    "20%2010s",
+    "25%2020s",
+  ]);
 });
 
 test("statistics without swipes invites swiping a playlist", async ({ page }) => {

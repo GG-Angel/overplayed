@@ -219,8 +219,8 @@ export const USER_STATS: UserSwipeMetricsResponse = {
   time_saved_ms: 3_600_000,
   top_cut_artists: [{ name: "Overplayed Artist", num_cuts: 4 }],
   decades: [
-    { decade: 2000, num_swipes: 20, num_cuts: 4, cut_rate: 0.2 },
-    { decade: 2010, num_swipes: 20, num_cuts: 12, cut_rate: 0.6 },
+    { decade: 2000, num_cuts: 4 },
+    { decade: 2010, num_cuts: 12 },
   ],
   recent_cuts: Array.from({ length: 14 }, (_, i) => ({
     id: i + 1,

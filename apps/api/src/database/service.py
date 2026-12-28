@@ -27,9 +27,8 @@ class ArtistCuts:
 
 
 @dataclass
-class DecadeAggregates:
+class DecadeCuts:
     decade: int
-    num_swipes: int
     num_cuts: int
 
 
@@ -48,7 +47,7 @@ class UserSwipeAggregates:
     num_modified: int
     time_saved_ms: int
     top_cut_artists: list[ArtistCuts]
-    decades: list[DecadeAggregates]
+    decades: list[DecadeCuts]
     recent_cuts: list[SwipedTrack]
     playlists: list[PlaylistAggregates]
 
@@ -115,7 +114,7 @@ class DatabaseService:
             num_modified=num_modified,
             time_saved_ms=await self._get_time_saved_ms(user_id),
             top_cut_artists=await self._get_top_cut_artists(user_id),
-            decades=await self._get_decade_stats(user_id),
+            decades=await self._get_decade_cuts(user_id),
             recent_cuts=await self._get_recent_cuts(user_id),
             playlists=await self._get_playlist_stats(user_id),
         )
@@ -140,26 +139,20 @@ class DatabaseService:
         )
         return [ArtistCuts(name=name, num_cuts=cuts) for name, cuts in result.all()]
 
-    async def _get_decade_stats(self, user_id: str) -> list[DecadeAggregates]:
+    async def _get_decade_cuts(self, user_id: str) -> list[DecadeCuts]:
         decade = (SwipedTrack.release_year // 10 * 10).label("decade")
         result = await self.db.execute(
-            select(
-                decade,
-                func.count(SwipedTrack.id),
-                func.count(SwipedTrack.id).filter(SwipedTrack.was_cut),
-            )
+            select(decade, func.count(SwipedTrack.id))
             .join(SwipeSession)
             .where(
                 SwipeSession.user_id == user_id,
+                SwipedTrack.was_cut,
                 SwipedTrack.release_year.is_not(None),
             )
             .group_by(decade)
             .order_by(decade)
         )
-        return [
-            DecadeAggregates(decade=year, num_swipes=swipes, num_cuts=cuts)
-            for year, swipes, cuts in result.all()
-        ]
+        return [DecadeCuts(decade=year, num_cuts=cuts) for year, cuts in result.all()]
 
     async def _get_recent_cuts(self, user_id: str) -> list[SwipedTrack]:
         result = await self.db.scalars(

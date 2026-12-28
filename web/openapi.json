@@ -1643,6 +1643,25 @@
         ],
         "title": "CutArtistResponse"
       },
+      "CutDecadeResponse": {
+        "properties": {
+          "decade": {
+            "type": "integer",
+            "title": "Decade"
+          },
+          "num_cuts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Num Cuts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decade",
+          "num_cuts"
+        ],
+        "title": "CutDecadeResponse"
+      },
       "CutTrackResponse": {
         "properties": {
           "id": {
@@ -1685,38 +1704,6 @@
           "cover_url"
         ],
         "title": "CutTrackResponse"
-      },
-      "DecadeMetricsResponse": {
-        "properties": {
-          "decade": {
-            "type": "integer",
-            "title": "Decade"
-          },
-          "num_swipes": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Num Swipes"
-          },
-          "num_cuts": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Num Cuts"
-          },
-          "cut_rate": {
-            "type": "number",
-            "maximum": 1.0,
-            "minimum": 0.0,
-            "title": "Cut Rate"
-          }
-        },
-        "type": "object",
-        "required": [
-          "decade",
-          "num_swipes",
-          "num_cuts",
-          "cut_rate"
-        ],
-        "title": "DecadeMetricsResponse"
       },
       "ExternalIdsResponse": {
         "properties": {
@@ -2470,7 +2457,7 @@
           },
           "decades": {
             "items": {
-              "$ref": "#/components/schemas/DecadeMetricsResponse"
+              "$ref": "#/components/schemas/CutDecadeResponse"
             },
             "type": "array",
             "title": "Decades"

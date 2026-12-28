@@ -12,7 +12,6 @@ from pydantic import (
 )
 
 from src.database.service import (
-    DecadeAggregates,
     GlobalSwipeAggregates,
     LeaderboardEntry,
     PlaylistAggregates,
@@ -135,20 +134,9 @@ class CutArtistResponse(_Schema):
     num_cuts: NonNegativeInt
 
 
-class DecadeMetricsResponse(_Schema):
+class CutDecadeResponse(_Schema):
     decade: int
-    num_swipes: NonNegativeInt
     num_cuts: NonNegativeInt
-    cut_rate: Rate
-
-    @classmethod
-    def from_aggregates(cls, agg: DecadeAggregates) -> "DecadeMetricsResponse":
-        return cls(
-            decade=agg.decade,
-            num_swipes=agg.num_swipes,
-            num_cuts=agg.num_cuts,
-            cut_rate=_cut_rate(agg.num_cuts, agg.num_swipes),
-        )
 
 
 class CutTrackResponse(_Schema):
@@ -185,7 +173,7 @@ class UserSwipeMetricsResponse(_Schema):
     cut_rate: Rate
     time_saved_ms: NonNegativeInt
     top_cut_artists: list[CutArtistResponse]
-    decades: list[DecadeMetricsResponse]
+    decades: list[CutDecadeResponse]
     recent_cuts: list[CutTrackResponse]
     playlists: list[PlaylistMetricsResponse]
 
@@ -203,7 +191,7 @@ class UserSwipeMetricsResponse(_Schema):
                 for artist in agg.top_cut_artists
             ],
             decades=[
-                DecadeMetricsResponse.from_aggregates(decade) for decade in agg.decades
+                CutDecadeResponse.model_validate(decade) for decade in agg.decades
             ],
             recent_cuts=[
                 CutTrackResponse.model_validate(track) for track in agg.recent_cuts
