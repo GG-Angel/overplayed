@@ -29,7 +29,7 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
           {tracks.map((track) => (
             <motion.li
               key={track.uri}
-              className="flex items-center gap-3 px-4 py-2 overflow-hidden snap-start"
+              className="flex items-center gap-3 px-4 py-2 overflow-hidden snap-start transition-colors hover:bg-faded/40"
               exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
