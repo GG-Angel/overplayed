@@ -183,7 +183,7 @@ test("a song taken off the review list is no longer cut", async ({ page }) => {
   await clickButton(page, "Remove");
   await clickButton(page, "Finish");
 
-  await clickButton(page, "Remove Track from list");
+  await clickButton(page, "Undo Track");
 
   await expect(page.getByText("Nothing to Remove!")).toBeVisible();
   await page.reload();
