@@ -2,13 +2,13 @@ import { type RefObject, useEffect } from "react";
 import type WaveSurfer from "wavesurfer.js";
 import Colorize from "wavesurfer.js/plugins/colorize";
 import { useSettingsStore } from "@/features/settings/store/settingsStore";
-import { WAVEFORM_PALETTES } from "@/features/settings/waveformPalettes";
+import { WAVEFORM_COLORS } from "@/features/settings/waveformColors";
 
 const BARS = { barWidth: 3, barGap: 2, barRadius: 3, barMinHeight: 3 };
 const CONTINUOUS = { barWidth: 0, barGap: 0, barRadius: 0, barMinHeight: 0 };
 
 const useWaveformStyle = (ws: RefObject<WaveSurfer | null>) => {
-  const { colors } = WAVEFORM_PALETTES[useSettingsStore((state) => state.waveformPalette)];
+  const { colors } = WAVEFORM_COLORS[useSettingsStore((state) => state.waveformColors)];
   const isDetailed = useSettingsStore((state) => state.isWaveformDetailed);
 
   useEffect(() => {

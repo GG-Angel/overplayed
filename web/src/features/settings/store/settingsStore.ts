@@ -1,14 +1,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { storageKeys } from "@/lib/storage";
-import type { WaveformPalette } from "../waveformPalettes";
+import type { WaveformColors } from "../waveformColors";
 
 type SettingsState = {
-  waveformPalette: WaveformPalette;
+  waveformColors: WaveformColors;
   isWaveformDetailed: boolean;
   isOpen: boolean;
 
-  setWaveformPalette: (waveformPalette: WaveformPalette) => void;
+  setWaveformColors: (waveformColors: WaveformColors) => void;
   setIsWaveformDetailed: (isWaveformDetailed: boolean) => void;
   open: () => void;
   close: () => void;
@@ -17,19 +17,19 @@ type SettingsState = {
 export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
-      waveformPalette: "green",
+      waveformColors: "green",
       isWaveformDetailed: false,
       isOpen: false,
 
-      setWaveformPalette: (waveformPalette) => set({ waveformPalette }),
+      setWaveformColors: (waveformColors) => set({ waveformColors }),
       setIsWaveformDetailed: (isWaveformDetailed) => set({ isWaveformDetailed }),
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
     }),
     {
       name: storageKeys.settings,
-      partialize: ({ waveformPalette, isWaveformDetailed }) => ({
-        waveformPalette,
+      partialize: ({ waveformColors, isWaveformDetailed }) => ({
+        waveformColors,
         isWaveformDetailed,
       }),
     }

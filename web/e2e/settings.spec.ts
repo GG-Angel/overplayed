@@ -21,13 +21,13 @@ test.beforeEach(async ({ page }) => {
 test("the waveform settings survive a reload", async ({ page }) => {
   await openSettings(page);
   await expect(waveformColors(page)).toHaveValue("green");
-  await waveformColors(page).selectOption("Serato");
+  await waveformColors(page).selectOption("3Band");
   await detailedWaveform(page).check();
 
   await page.reload();
   await openSettings(page);
 
-  await expect(waveformColors(page)).toHaveValue("serato");
+  await expect(waveformColors(page)).toHaveValue("threeBand");
   await expect(detailedWaveform(page)).toBeChecked();
 });
 

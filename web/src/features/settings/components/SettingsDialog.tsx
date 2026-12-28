@@ -6,7 +6,7 @@ import Select from "@/components/ui/Select";
 import Switch from "@/components/ui/Switch";
 import WaveformSkeleton from "@/features/audio/components/WaveformSkeleton";
 import { useSettingsStore } from "../store/settingsStore";
-import { WAVEFORM_PALETTES, type WaveformPalette } from "../waveformPalettes";
+import { WAVEFORM_COLORS, type WaveformColors } from "../waveformColors";
 import SettingsRow from "./SettingsRow";
 
 const WaveformPreview = lazy(() => import("@/features/audio/components/WaveformPreview"));
@@ -15,8 +15,8 @@ const SettingsDialog = () => {
   const {
     isOpen,
     close,
-    waveformPalette,
-    setWaveformPalette,
+    waveformColors,
+    setWaveformColors,
     isWaveformDetailed,
     setIsWaveformDetailed,
   } = useSettingsStore();
@@ -34,18 +34,18 @@ const SettingsDialog = () => {
           </div>
         </div>
         <SettingsRow
-          id="waveform-palette"
+          id="waveform-colors"
           label="Colors"
-          description="Green, or a DJ software style."
+          description={WAVEFORM_COLORS[waveformColors].description}
         >
           <Select
-            id="waveform-palette"
-            className="w-36"
-            value={waveformPalette}
-            onChange={(event) => setWaveformPalette(event.target.value as WaveformPalette)}
+            id="waveform-colors"
+            className="w-28"
+            value={waveformColors}
+            onChange={(event) => setWaveformColors(event.target.value as WaveformColors)}
           >
-            {Object.entries(WAVEFORM_PALETTES).map(([palette, { label }]) => (
-              <option key={palette} value={palette}>
+            {Object.entries(WAVEFORM_COLORS).map(([colors, { label }]) => (
+              <option key={colors} value={colors}>
                 {label}
               </option>
             ))}
