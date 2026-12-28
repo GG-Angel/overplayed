@@ -21,7 +21,7 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
     <Card padding="none" className="relative">
       <ul
         className={cn(
-          "w-full max-h-80 md:max-h-115 phone-landscape:max-h-60 overflow-y-auto py-2",
+          "w-full max-h-80 md:max-h-115 phone-landscape:max-h-60 overflow-y-auto snap-y scroll-pt-2 py-2",
           isFaded && "pb-14"
         )}
       >
@@ -29,7 +29,7 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
           {tracks.map((track) => (
             <motion.li
               key={track.uri}
-              className="flex items-center gap-3 px-4 py-2 overflow-hidden"
+              className="flex items-center gap-3 px-4 py-2 overflow-hidden snap-start"
               exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
