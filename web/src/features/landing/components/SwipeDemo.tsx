@@ -27,7 +27,7 @@ const SwipeDemo = () => {
     <>
       <div
         className="flex flex-col items-center gap-6"
-        onPointerEnter={stopAutoSwipe}
+        onPointerDown={stopAutoSwipe}
         onFocusCapture={stopAutoSwipe}
       >
         <SwipeCardStack

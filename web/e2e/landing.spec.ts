@@ -30,6 +30,18 @@ test.describe("the swipe demo", () => {
   });
 });
 
+test("the swipe demo keeps going while the pointer is over it", async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Keep" }).hover();
+
+  await expect(page.getByTestId("cut-pile").locator("> *")).toHaveCount(STARTING_CUTS + 2, {
+    timeout: 10_000,
+  });
+});
+
 test("a logged in user can start on their largest playlist", async ({ page }) => {
   await logInUntilSignOut(page);
   await installFakePlaylist(page);
