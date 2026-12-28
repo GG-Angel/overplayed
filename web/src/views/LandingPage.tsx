@@ -36,7 +36,7 @@ const LandingPage = () => (
   <>
     <Page className="gap-24 sm:gap-28 pt-8 md:pt-14 pb-24 sm:pb-32">
       <section className="grid md:grid-cols-[1fr_auto] items-center justify-items-center gap-x-12 gap-y-12">
-        <div className="flex flex-col items-start gap-6 w-full max-w-2xl justify-self-start">
+        <div className="flex flex-col items-center md:items-start gap-6 w-full max-w-2xl md:justify-self-start text-center md:text-left text-balance">
           <h1 className="text-4xl xs:text-5xl xl:text-7xl">
             Your playlist is bloated.{" "}
             <span className="text-muted">

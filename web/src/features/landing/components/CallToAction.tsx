@@ -29,7 +29,7 @@ const VisitorCallToAction = ({ onLogIn }: VisitorCallToActionProps) => {
   return (
     <>
       <Tagline />
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap justify-center md:justify-start gap-3">
         {hasRequestedAccess && (
           <Button icon={SpotifyIcon} size="lg" onClick={onLogIn}>
             Log in with Spotify
@@ -77,7 +77,7 @@ const UserCallToAction = () => {
         <span className="text-foreground">{name}</span> has {tracks.total.toLocaleString()} tracks.
         You could probably cut {Math.round(tracks.total * metrics.cut_rate).toLocaleString()}.
       </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap justify-center md:justify-start gap-3">
         <Button size="lg" onClick={() => router.push(`/playlists/${id}/swipe`)}>
           Start swiping it
         </Button>
