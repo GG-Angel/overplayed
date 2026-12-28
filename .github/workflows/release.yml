@@ -100,14 +100,10 @@ jobs:
           audience: ${{ secrets.TS_AUDIENCE }}
           tags: tag:ci
 
-      - name: Find the server's IP address
-        id: server
-        run: echo "ip=$(tailscale ip -4 vps)" >> "$GITHUB_OUTPUT"
-
       - name: Deploy release
         uses: benbristow/dokploy-deploy-action@0739f8d0954eefe6d73de3ca38ea6ffa75afb0ee # 0.3.0
         with:
-          dokploy_url: http://${{ steps.server.outputs.ip }}:3000
+          dokploy_url: http://vps:3000
           api_token: ${{ secrets.DOKPLOY_API_KEY }}
           application_id: ${{ vars.DOKPLOY_COMPOSE_ID }}
           service_type: compose
