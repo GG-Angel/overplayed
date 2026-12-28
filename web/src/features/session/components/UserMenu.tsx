@@ -7,6 +7,7 @@ import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
 import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
 import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
 import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
+import Skeleton from "@/components/ui/Skeleton";
 import { Spinner } from "@/components/ui/Spinner";
 import { useSettingsStore } from "@/features/settings/store/settingsStore";
 import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
@@ -27,13 +28,7 @@ const UserMenu = () => {
     logout();
   }, [logout, router]);
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center size-8">
-        <Spinner size="sm" />
-      </div>
-    );
-  }
+  if (isLoading) return <Skeleton className="size-8 rounded-full" />;
 
   if (!user) {
     return (
