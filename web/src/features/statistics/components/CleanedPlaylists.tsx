@@ -4,7 +4,7 @@ import Button from "@/components/ui/buttons/Button";
 import { formatCount, formatPercentage } from "@/lib/utils";
 import StatsSection from "./StatsSection";
 
-const PREVIEW_COUNT = 6;
+const PREVIEW_COUNT = 5;
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });

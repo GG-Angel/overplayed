@@ -51,7 +51,7 @@ test("Show more reveals the remaining playlists", async ({ page }) => {
   }));
   await openStatistics(page, { ...USER_STATS, recent_cuts: [], playlists });
   const names = page.getByText("Unknown playlist");
-  await expect(names).toHaveCount(6);
+  await expect(names).toHaveCount(5);
 
   await page.getByRole("button", { name: "Show more" }).click();
 
