@@ -179,18 +179,16 @@ const ReviewSwipesPage = () => {
   const songCount = formatCount(dislikes.length);
 
   return (
-    <Page width="4xl" gap="lg" className="lg:flex-1 lg:justify-center pt-2 pb-8 lg:pb-14">
-      <div className="flex flex-col gap-2 text-center">
+    <Page width="4xl" gap="lg" className="lg:flex-1 lg:min-h-0 pt-2 lg:pt-8 pb-8">
+      <div className="flex flex-col gap-2 text-center md:text-left">
         <h1>
           Remove {songCount} {pluralize("song", dislikes.length)}?
         </h1>
-        {likes.length > 0 && (
-          <p className="text-muted">
-            You keep {formatCount(likes.length)} {pluralize("song", likes.length)}.
-          </p>
-        )}
+        <p className="text-muted">
+          You keep {formatCount(likes.length)} {pluralize("song", likes.length)}.
+        </p>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_20rem] items-start gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0 items-start gap-8">
         <CutList tracks={dislikes} onKeep={keepTrack} />
         <div className="flex flex-col gap-5">
           <ReviewOption
@@ -206,8 +204,8 @@ const ReviewSwipesPage = () => {
               title="Remove from liked songs?"
               enabled={options.remove_from_likes}
               onToggle={toggleRemoveFromLikes}
-              whenEnabled="Remove songs from the playlist and from your liked songs."
-              whenDisabled="Remove songs from the playlist only."
+              whenEnabled="This playlist and your liked songs."
+              whenDisabled="This playlist only."
               warnWhen="enabled"
             />
           )}
