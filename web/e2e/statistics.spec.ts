@@ -93,6 +93,14 @@ test("the decade chart shows the 5 most swiped decades in order", async ({ page 
   ]);
 });
 
+test("the decade chart is hidden when nothing was cut", async ({ page }) => {
+  const decades = [{ decade: 2010, num_swipes: 20, num_cuts: 0, cut_rate: 0 }];
+  await openStatistics(page, { ...USER_STATS, decades });
+
+  await expect(heading(page, "Artists you're over")).toBeVisible();
+  await expect(heading(page, "aged worst")).toBeHidden();
+});
+
 test("statistics without swipes invites swiping a playlist", async ({ page }) => {
   await openStatistics(page, { ...USER_STATS, num_swipes: 0 });
 

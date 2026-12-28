@@ -67,7 +67,9 @@ const StatsPage = () => {
       <SwipeCounts metrics={metrics} />
       <div className="flex flex-col md:flex-row gap-4 empty:hidden">
         {metrics.top_cut_artists.length > 0 && <CutArtists artists={metrics.top_cut_artists} />}
-        {metrics.decades.length > 0 && <DecadeChart decades={metrics.decades} />}
+        {metrics.decades.some(({ num_cuts }) => num_cuts > 0) && (
+          <DecadeChart decades={metrics.decades} />
+        )}
       </div>
       {metrics.recent_cuts.length > 0 && <Graveyard cuts={metrics.recent_cuts} />}
       <CleanedPlaylists playlistMetrics={metrics.playlists} playlists={playlists ?? []} />
