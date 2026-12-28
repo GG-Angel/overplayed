@@ -6,6 +6,7 @@ import { useStore } from "zustand";
 import type { PlaylistResponse, TrackResponse } from "@/api/generated/model";
 import { useGetPlaylist, useStreamPlaylistTracks } from "@/api/generated/playlists";
 import ErrorState from "@/components/states/ErrorState";
+import { useSettingsStore } from "@/features/settings/store/settingsStore";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
 import SwipeSkeleton from "../components/SwipeSkeleton";
 import { createSwipeStore, hasUnsavedCuts, type Swipe } from "../store/swipeStore";
@@ -58,7 +59,9 @@ const SwipeProviderInner = ({
       []
     )
   );
-  const [store] = useState(() => createSwipeStore(savedSwipes));
+  const [store] = useState(() =>
+    createSwipeStore(savedSwipes, useSettingsStore.getState().reviewDefaults)
+  );
   const shuffledIndices = useStore(store, (state) => state.shuffledIndices);
   const unsavedCuts = useStore(store, hasUnsavedCuts);
   const setHasUnsavedCuts = useUnsavedCutsStore((state) => state.setHasUnsavedCuts);

@@ -110,7 +110,7 @@ const ReviewSwipesPage = () => {
         subtitle={
           <div className="flex justify-center items-center gap-2 mt-2">
             <Spinner size="sm" />
-            <p className="text-muted">Processing changes...</p>
+            <p className="text-muted">Please wait.</p>
           </div>
         }
       />
@@ -125,8 +125,8 @@ const ReviewSwipesPage = () => {
         tone="negative"
         subtitle={
           <>
-            <p>One of the submission steps failed.</p>
-            <p className="text-sm text-muted">We recommend trying again.</p>
+            <p>A submission step failed.</p>
+            <p className="text-sm text-muted">Try again.</p>
           </>
         }
         actions={[
@@ -147,7 +147,7 @@ const ReviewSwipesPage = () => {
       <MessageState
         kaomoji={KAOMOJIS.uncertain}
         title="No Tracks Swiped"
-        subtitle={<p>You haven't swiped on any tracks...</p>}
+        subtitle={<p>You did not swipe any tracks.</p>}
         actions={[
           { label: "Return Home", icon: Home, variant: "secondary", onClick: navigateHome },
           { label: "Swipe Tracks", icon: Play, variant: "primary", onClick: navigateToSwipe },
@@ -164,7 +164,7 @@ const ReviewSwipesPage = () => {
         tone="positive"
         subtitle={
           <>
-            <p>You kept every track, so your playlist stays as is.</p>
+            <p>You kept all tracks. Your playlist did not change.</p>
             <p className="text-sm text-muted">(your playlist must be really good)</p>
           </>
         }
@@ -186,7 +186,7 @@ const ReviewSwipesPage = () => {
         </h1>
         {likes.length > 0 && (
           <p className="text-muted">
-            You're keeping the other {formatCount(likes.length)} you swiped.
+            You keep {formatCount(likes.length)} {pluralize("song", likes.length)}.
           </p>
         )}
       </div>
@@ -197,8 +197,8 @@ const ReviewSwipesPage = () => {
             title="Back up removed songs?"
             enabled={options.backup_enabled}
             onToggle={toggleBackup}
-            whenEnabled="Saves them to a new playlist."
-            whenDisabled="They'll be gone for good."
+            whenEnabled="Save removed songs to a new playlist."
+            whenDisabled="You cannot recover the removed songs."
             warnWhen="disabled"
           />
           {playlist.id !== LIKED_SONGS_PLAYLIST_ID && (
@@ -206,8 +206,8 @@ const ReviewSwipesPage = () => {
               title="Remove from liked songs?"
               enabled={options.remove_from_likes}
               onToggle={toggleRemoveFromLikes}
-              whenEnabled="Also removed from your liked songs."
-              whenDisabled="Only removed from this playlist."
+              whenEnabled="Remove songs from the playlist and from your liked songs."
+              whenDisabled="Remove songs from the playlist only."
               warnWhen="enabled"
             />
           )}

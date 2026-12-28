@@ -140,7 +140,7 @@ const USER: CurrentUserResponse = {
   images: [],
 };
 
-const TRACK: TrackResponse = {
+export const TRACK: TrackResponse = {
   id: "track",
   uri: "spotify:track:track",
   explicit: false,

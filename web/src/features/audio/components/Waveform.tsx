@@ -1,6 +1,7 @@
 import { type Ref, useEffect, useEffectEvent, useImperativeHandle, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
 import Hover from "wavesurfer.js/plugins/hover";
+import { useSettingsStore } from "@/features/settings/store/settingsStore";
 import { cn } from "@/lib/utils";
 import useWaveformStyle from "../hooks/useWaveformStyle";
 import { WAVEFORM_OPTIONS } from "../waveformOptions";
@@ -77,7 +78,9 @@ const Waveform = ({
       return;
     }
     ws.current.loadBlob(audio);
-    ws.current.play().catch(() => undefined);
+    if (useSettingsStore.getState().isAutoplayEnabled) {
+      ws.current.play().catch(() => undefined);
+    }
   }, [audio]);
 
   useImperativeHandle(waveformRef, () => {
