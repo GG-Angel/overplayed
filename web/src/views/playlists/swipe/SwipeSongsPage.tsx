@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/Spinner";
 import AudioPlayer from "@/features/audio/components/PreviewPlayer";
 import usePreloadTrackAudio from "@/features/audio/hooks/usePreloadTrackAudio";
 import usePreviewAudio from "@/features/audio/hooks/usePreviewAudio";
+import { useSettingsStore } from "@/features/settings/store/settingsStore";
 import ShortcutsHelp from "@/features/swipe/components/ShortcutsHelp";
 import SwipeButtons from "@/features/swipe/components/SwipeButtons";
 import type { SwipeCardController, SwipeDirection } from "@/features/swipe/components/SwipeCard";
@@ -34,6 +35,8 @@ const SwipeSongsPage = () => {
   const currentSwipeCardRef = useRef<SwipeCardController | null>(null);
   const [shuffleCount, setShuffleCount] = useState(0);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+  const isSettingsOpen = useSettingsStore((state) => state.isOpen);
+  const shortcutsEnabled = !isShortcutsModalOpen && !isSettingsOpen;
   const router = useRouter();
 
   const currentTrack = tracks.at(currentIndex);
@@ -75,7 +78,7 @@ const SwipeSongsPage = () => {
       undo: undoSwipe,
       shuffle: handleShuffle,
     },
-    !isShortcutsModalOpen
+    shortcutsEnabled
   );
 
   // persist swipes in case the user refreshes or leaves the page
@@ -155,7 +158,7 @@ const SwipeSongsPage = () => {
         isLoading={previewAudio.isLoading}
         isError={previewAudio.isError}
         className="w-full max-w-3xl phone-landscape:col-start-3 phone-landscape:row-start-1 phone-landscape:self-end phone-landscape:justify-center"
-        shortcutsEnabled={!isShortcutsModalOpen}
+        shortcutsEnabled={shortcutsEnabled}
       />
     </Page>
   );
