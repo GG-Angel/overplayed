@@ -23,7 +23,7 @@ const DecadeChart = ({ decades }: DecadeChartProps) => {
               <div
                 className={cn(
                   "w-6 rounded-t",
-                  decade === worst.decade ? "bg-destructive" : "bg-muted",
+                  decade === worst.decade ? "bg-destructive" : "bg-muted"
                 )}
                 style={{ height: `${(cut_rate / worst.cut_rate) * 80}%` }}
               />
