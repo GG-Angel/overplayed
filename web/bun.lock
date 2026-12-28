@@ -24,7 +24,7 @@
         "react-hook-form": "^7.94.0",
         "tailwind-merge": "^3.7.3",
         "tailwindcss": "^4.3.5",
-        "wavesurfer.js": "^7.12.12",
+        "wavesurfer.js": "^8.1.7",
         "zod": "^4.6.7",
         "zustand": "^5.1.1",
       },
@@ -1426,7 +1426,7 @@
 
     "w3c-xmlserializer": ["w3c-xmlserializer@6.0.0", "", { "dependencies": { "xml-name-validator": "^5.0.0" } }, "sha512-4Nsy8K5Tr6SPDH9jhKJOHf7ChDrc1zufZTVSF7x72hwuEXBqxqk9G6cK+K2NRUtB3iELRJqjXb4JPDMBjMTl2Q=="],
 
-    "wavesurfer.js": ["wavesurfer.js@7.12.12", "", {}, "sha512-fyKNuREQTliCl4b9w7pUzpFXQIkX5tcdYu1o6vBdH+NlUXvTxshvfbG2hj8OxDevzQNZlDTHzZGyAT3FhuutWw=="],
+    "wavesurfer.js": ["wavesurfer.js@8.1.7", "", {}, "sha512-MFALSYlC5GmsJNxshkHZwHU1v7qnzRuxzLFNwvCc1FCT33naHGxHTL7QjlDuY5a0jdsqwqqyIsw9+9BIwPMuLA=="],
 
     "webidl-conversions": ["webidl-conversions@8.0.1", "", {}, "sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ=="],
 
