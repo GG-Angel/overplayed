@@ -20,7 +20,7 @@ const StatsSkeleton = () => (
   <Page width="4xl" gap="sm" className="pt-2 pb-8">
     <h1 className="text-center">Your Statistics</h1>
     <Skeleton className="h-48 md:h-34" />
-    <Skeleton className="h-72 xs:h-53 sm:h-26" />
+    <Skeleton className="h-72 xs:h-53 md:h-26" />
     <div className="flex flex-col md:flex-row gap-4">
       <Skeleton className="md:flex-1 h-67" />
       <Skeleton className="md:flex-1 h-67" />
