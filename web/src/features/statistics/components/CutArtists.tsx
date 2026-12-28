@@ -22,7 +22,7 @@ const CutArtists = ({ artists }: CutArtistsProps) => {
         {shownArtists.map(({ name, num_cuts }) => (
           <li
             key={name}
-            className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)_2rem] items-center gap-3 text-sm"
+            className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)_2.75rem] items-center gap-3 text-sm"
           >
             <p className="truncate" title={name}>
               {name}

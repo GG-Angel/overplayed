@@ -28,16 +28,13 @@ export function formatPercentage(n: number): string {
   return `${(n * 100).toFixed(1)}%`;
 }
 
+const compactNumber = new Intl.NumberFormat("en", {
+  notation: "compact",
+  maximumSignificantDigits: 3,
+});
+
 export function formatCount(n: number): string {
-  if (n < 1000) {
-    return n.toString();
-  }
-
-  if (n < 1_000_000) {
-    return `${(n / 1000).toFixed(2)}k`;
-  }
-
-  return `${(n / 1_000_000).toFixed(1)}m`;
+  return compactNumber.format(n);
 }
 
 export function formatDateTime(iso: string): string {
@@ -52,9 +49,12 @@ export function formatDateTime(iso: string): string {
 
 export function formatDuration(ms: number): string {
   const totalMinutes = Math.floor(ms / 60_000);
-  const hours = Math.floor(totalMinutes / 60);
+  const totalHours = Math.floor(totalMinutes / 60);
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
   const minutes = totalMinutes % 60;
 
+  if (days > 0) return `${days}d ${hours}h`;
   if (hours > 0) return `${hours}h ${minutes}m`;
   if (totalMinutes > 0) return `${totalMinutes}m`;
   return "<1m";
