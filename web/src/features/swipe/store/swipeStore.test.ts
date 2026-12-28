@@ -55,7 +55,7 @@ test("shuffles only the tracks not swiped yet", () => {
   expect(shuffledIndices.toSorted()).toEqual([0, 1, 2, 3, 4, 5]);
 });
 
-test("has unsaved cuts until they are submitted", () => {
+test("has unsaved cuts until they are cleared", () => {
   const store = createSwipeStore([]);
   store.getState().recordSwipe(buildSwipe("a", "like"));
   expect(hasUnsavedCuts(store.getState())).toBe(false);
@@ -63,6 +63,6 @@ test("has unsaved cuts until they are submitted", () => {
   store.getState().recordSwipe(buildSwipe("b", "dislike"));
   expect(hasUnsavedCuts(store.getState())).toBe(true);
 
-  store.getState().markSubmitted();
+  store.getState().clearSwipes();
   expect(hasUnsavedCuts(store.getState())).toBe(false);
 });

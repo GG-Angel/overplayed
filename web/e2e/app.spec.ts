@@ -15,7 +15,6 @@ const PAGE_TITLES = [
   { path: "/playlists", title: "Playlists · Overplayed" },
   { path: "/playlists/playlist/swipe", title: "Swipe · Overplayed" },
   { path: "/playlists/playlist/swipe/review", title: "Swipe · Overplayed" },
-  { path: "/playlists/playlist/swipe/submit", title: "Swipe · Overplayed" },
 ];
 
 test("a deep link opens its page", async ({ page }) => {
