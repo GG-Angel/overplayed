@@ -20,7 +20,7 @@ const CleanedPlaylists = ({ playlistMetrics, playlists }: CleanedPlaylistsProps)
   const playlistNames = new Map(playlists.map(({ id, name }) => [id, name]));
 
   return (
-    <StatsSection title="Playlists you've cleaned" subtitle="Share of swiped tracks you cut">
+    <StatsSection title="Playlists you've cleaned">
       <div className="flex gap-4 text-xs text-muted">
         <p className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm bg-primary" />

@@ -17,7 +17,7 @@ const Graveyard = ({ cuts }: GraveyardProps) => {
   const shownCuts = showAll ? cuts : cuts.slice(0, PREVIEW_COUNT);
 
   return (
-    <StatsSection title="The graveyard" subtitle="Your latest cuts.">
+    <StatsSection title="The graveyard" subtitle="Your latest cuts">
       <ul className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-4">
         {shownCuts.map(({ id, uri, name, artist, cover_url }) => (
           <li key={id} className="min-w-0">
