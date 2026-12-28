@@ -34,6 +34,12 @@ test("statistics shows every section", async ({ page }) => {
   await expect(page.getByText("16 of 40 cut")).toBeVisible();
 });
 
+test("the counts end on the exact totals", async ({ page }) => {
+  await openStatistics(page);
+
+  await expect(page.locator("data")).toHaveText(["40", "16", "24"]);
+});
+
 test("Show more reveals the remaining cuts", async ({ page }) => {
   await openStatistics(page);
   const lastCut = page.getByRole("link", { name: "Cut song 14" });

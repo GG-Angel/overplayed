@@ -1,8 +1,9 @@
-import { cn } from "@/lib/utils";
+import { cn, formatCount } from "@/lib/utils";
+import CountUp from "../CountUp";
 import Card, { type CardProps } from "./Card";
 
 type CounterCardProps = CardProps & {
-  amount: number | string;
+  amount: number;
   label: string;
   className?: string;
 };
@@ -17,7 +18,7 @@ const CounterCard = ({ amount, label, className, ...props }: CounterCardProps) =
   >
     <p className="text-sm font-medium text-current/60">{label}</p>
     <data className="text-2xl xs:text-4xl tracking-tight font-semibold" value={amount}>
-      {amount}
+      <CountUp value={amount} format={(count) => formatCount(Math.round(count))} />
     </data>
   </Card>
 );
