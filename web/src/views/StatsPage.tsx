@@ -6,8 +6,8 @@ import { useListPlaylists } from "@/api/generated/playlists";
 import { useGetGlobalSwipeStats, useGetUserSwipeStats } from "@/api/generated/stats";
 import Page from "@/components/layout/Page";
 import ErrorState from "@/components/states/ErrorState";
-import LoadingState from "@/components/states/LoadingState";
 import MessageState from "@/components/states/MessageState";
+import Skeleton from "@/components/ui/Skeleton";
 import CleanedPlaylists from "@/features/statistics/components/CleanedPlaylists";
 import CutArtists from "@/features/statistics/components/CutArtists";
 import DecadeChart from "@/features/statistics/components/DecadeChart";
@@ -16,6 +16,19 @@ import SwipeCounts from "@/features/statistics/components/SwipeCounts";
 import VerdictCard from "@/features/statistics/components/VerdictCard";
 import { KAOMOJIS } from "@/lib/constants";
 
+const StatsSkeleton = () => (
+  <Page width="4xl" gap="sm" className="pt-2 pb-8">
+    <h1 className="text-center">Your Statistics</h1>
+    <Skeleton className="h-54 md:h-34" />
+    <Skeleton className="h-53 sm:h-26" />
+    <div className="flex flex-col md:flex-row gap-4">
+      <Skeleton className="md:flex-1 h-67" />
+      <Skeleton className="md:flex-1 h-67" />
+    </div>
+    <Skeleton className="h-83" />
+  </Page>
+);
+
 const StatsPage = () => {
   const router = useRouter();
   const userStats = useGetUserSwipeStats();
@@ -23,7 +36,7 @@ const StatsPage = () => {
   const { data: playlists, isLoading: isLoadingPlaylists } = useListPlaylists();
 
   if (userStats.isLoading || globalStats.isLoading || isLoadingPlaylists) {
-    return <LoadingState message="Loading statistics..." />;
+    return <StatsSkeleton />;
   }
   if (!userStats.isSuccess || !globalStats.isSuccess) {
     return <ErrorState message="Failed to Load Stats" />;

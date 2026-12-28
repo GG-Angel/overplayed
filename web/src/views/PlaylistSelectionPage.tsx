@@ -19,7 +19,6 @@ import type { PlaylistDisplayProps } from "@/components/playlist/cover";
 import PlaylistCard from "@/components/playlist/PlaylistCard";
 import PlaylistCover from "@/components/playlist/PlaylistCover";
 import PlaylistRow from "@/components/playlist/PlaylistRow";
-import LoadingState from "@/components/states/LoadingState";
 import MessageState from "@/components/states/MessageState";
 import Dropdown from "@/components/ui/dropdown/Dropdown";
 import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
@@ -27,12 +26,15 @@ import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
 import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
 import DropdownMenuSection from "@/components/ui/dropdown/DropdownMenuSection";
 import Input from "@/components/ui/Input";
+import Skeleton from "@/components/ui/Skeleton";
 import { KAOMOJIS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 type PlaylistSortKey = "alphabetical" | "tracks";
 type PlaylistSortOrder = "ascending" | "descending";
 type PlaylistLayout = "text" | "card" | "cover";
+
+const SKELETON_KEYS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
 const SORT_CONFIG: Record<PlaylistSortKey, { label: string }> = {
   tracks: { label: "Track count" },
@@ -77,7 +79,13 @@ type PlaylistResultsProps = {
 
 const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistResultsProps) => {
   if (isLoading) {
-    return <LoadingState message="Loading playlists..." />;
+    return (
+      <div className={LAYOUT_CONFIG.card.containerClassName}>
+        {SKELETON_KEYS.map((key) => (
+          <Skeleton key={key} className="h-32" />
+        ))}
+      </div>
+    );
   }
 
   if (playlists.length === 0) {
