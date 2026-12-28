@@ -1,5 +1,6 @@
 import { type Ref, useEffect, useEffectEvent, useImperativeHandle, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
+import Hover from "wavesurfer.js/plugins/hover";
 
 export type WaveformHandler = {
   playPause: () => Promise<void> | undefined;
@@ -41,11 +42,19 @@ const Waveform = ({
       waveColor: "gray",
       progressColor: "#1ed760",
       height: "auto",
-      barWidth: 1,
+      barWidth: 3,
       barGap: 2,
-      barRadius: 1,
+      barRadius: 3,
+      barMinHeight: 3,
       normalize: true,
       dragToSeek: true,
+      plugins: [
+        Hover.create({
+          lineColor: "white",
+          labelColor: "white",
+          labelBackground: "black",
+        }),
+      ],
     });
 
     ws.current.on("ready", () => handleReady());
