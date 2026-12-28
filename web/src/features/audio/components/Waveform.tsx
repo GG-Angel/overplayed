@@ -1,6 +1,9 @@
 import { type Ref, useEffect, useEffectEvent, useImperativeHandle, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
 import Hover from "wavesurfer.js/plugins/hover";
+import { cn } from "@/lib/utils";
+import useWaveformStyle from "../hooks/useWaveformStyle";
+import { WAVEFORM_OPTIONS } from "../waveformOptions";
 
 export type WaveformHandler = {
   playPause: () => Promise<void> | undefined;
@@ -38,15 +41,8 @@ const Waveform = ({
     if (!containerRef.current) return;
 
     ws.current = WaveSurfer.create({
+      ...WAVEFORM_OPTIONS,
       container: containerRef.current,
-      waveColor: "gray",
-      progressColor: "#1ed760",
-      height: "auto",
-      barWidth: 3,
-      barGap: 2,
-      barRadius: 3,
-      barMinHeight: 3,
-      normalize: true,
       dragToSeek: true,
       plugins: [
         Hover.create({
@@ -64,6 +60,8 @@ const Waveform = ({
 
     return () => ws.current?.destroy();
   }, []);
+
+  const styleClassName = useWaveformStyle(ws);
 
   // update volume
   useEffect(() => {
@@ -97,7 +95,7 @@ const Waveform = ({
     };
   }, []);
 
-  return <div ref={containerRef} className={className} />;
+  return <div ref={containerRef} className={cn(styleClassName, className)} />;
 };
 
 export default Waveform;

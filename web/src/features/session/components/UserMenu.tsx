@@ -1,4 +1,4 @@
-import { ChartLine, ExternalLink, LogOut, User } from "lucide-react";
+import { ChartLine, ExternalLink, LogOut, Settings, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import Button from "@/components/ui/buttons/Button";
@@ -8,6 +8,7 @@ import DropdownMenuButton from "@/components/ui/dropdown/DropdownMenuButton";
 import DropdownMenuDivider from "@/components/ui/dropdown/DropdownMenuDivider";
 import DropdownMenuItem from "@/components/ui/dropdown/DropdownMenuItem";
 import { Spinner } from "@/components/ui/Spinner";
+import { useSettingsStore } from "@/features/settings/store/settingsStore";
 import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import { openExternalUrl } from "@/lib/utils";
 import useAuth from "../auth/useAuth";
@@ -19,6 +20,7 @@ const UserMenu = () => {
   const { user, isLoading, login, logout, isLoggingOut } = useAuth();
   const router = useRouter();
   const leave = useUnsavedCutsStore((state) => state.leave);
+  const openSettings = useSettingsStore((state) => state.open);
 
   const handleLogout = useCallback(() => {
     router.push("/");
@@ -66,6 +68,15 @@ const UserMenu = () => {
         <DropdownMenuButton onClick={() => leave(() => router.push("/statistics"))}>
           <ChartLine className="size-4.5" />
           Statistics
+        </DropdownMenuButton>
+        <DropdownMenuButton
+          onClick={() => {
+            setIsDropdownOpen(false);
+            openSettings();
+          }}
+        >
+          <Settings className="size-4.5" />
+          Settings
         </DropdownMenuButton>
         <DropdownMenuDivider />
         <DropdownMenuButton onClick={handleLogout} className="text-destructive">
