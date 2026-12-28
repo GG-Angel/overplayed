@@ -40,7 +40,7 @@ const PlaylistCard = ({ playlist, onClick }: PlaylistDisplayProps) => {
         <ArrowUpRight className="origin-top-right self-end transition group-hover:scale-125 group-hover:text-primary" />
         <div>
           <p className="truncate font-semibold">{playlist.name}</p>
-          <p className="truncate text-muted">{formatTrackCount(playlist)}</p>
+          <p className="truncate text-sm text-muted">{formatTrackCount(playlist)}</p>
         </div>
       </div>
     </Card>

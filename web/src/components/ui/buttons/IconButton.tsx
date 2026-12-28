@@ -4,12 +4,13 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-full border-2 cursor-pointer active:opacity-75 disabled:opacity-25 disabled:pointer-events-none transition-all",
+  "inline-flex items-center justify-center rounded-full border-2 cursor-pointer transition active:scale-95 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
-      size: { xs: "p-2.5", sm: "p-4 active:scale-95", md: "p-4.5 active:scale-95" },
+      size: { xs: "p-2.5", sm: "p-4", md: "p-4.5" },
       variant: {
         neutral: "text-foreground border-faded hover:border-muted hover:bg-muted/10",
+        ghost: "text-muted border-transparent hover:text-foreground hover:bg-muted/10",
         green: "text-primary border-primary/50 hover:border-primary hover:bg-primary/15",
         red: "text-destructive border-destructive/50 hover:border-destructive hover:bg-destructive/15",
         yellow: "text-amber-400 border-amber-400/50 hover:border-amber-400 hover:bg-amber-400/15",

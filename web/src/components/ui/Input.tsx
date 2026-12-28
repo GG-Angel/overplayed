@@ -1,11 +1,11 @@
 import type { LucideIcon } from "lucide-react";
-import { type ComponentProps, useId } from "react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 import { cn } from "@/lib/utils";
 import Card from "./cards/Card";
 
 export type InputProps = ComponentProps<"input"> & {
   label?: string;
-  hint?: string;
+  hint?: ReactNode;
   error?: string;
   disabled?: boolean;
   icon?: LucideIcon;
@@ -37,15 +37,15 @@ const Input = ({
         radius="xs"
         padding="none"
         className={cn(
-          "flex items-center gap-2 py-2 px-3 cursor-text focus-within:border-muted transition-opacity",
+          "flex items-center gap-2 h-10 px-3 cursor-text transition focus-within:border-ring",
           disabled && "opacity-50"
         )}
       >
-        {Icon && <Icon className="text-muted shrink-0" />}
+        {Icon && <Icon className="size-5 text-muted shrink-0" />}
         <input id={inputId} className="w-full outline-none" disabled={disabled} {...props} />
       </Card>
-      {hint && <p className="text-xs text-muted">{hint}</p>}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {hint && <p className="text-sm text-muted">{hint}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );
 };

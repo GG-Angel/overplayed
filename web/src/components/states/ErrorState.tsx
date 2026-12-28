@@ -1,6 +1,6 @@
 "use client";
 
-import { Undo2 } from "lucide-react";
+import { Home } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { KAOMOJIS } from "@/lib/constants";
 import MessageState from "./MessageState";
@@ -20,7 +20,7 @@ const ErrorState = ({ message = "Unexpected error!" }: ErrorStateProps) => {
       actions={[
         {
           label: "Return Home",
-          icon: Undo2,
+          icon: Home,
           variant: "tertiary",
           onClick: () => router.replace("/"),
         },

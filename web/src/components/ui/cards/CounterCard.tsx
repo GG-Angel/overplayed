@@ -11,7 +11,7 @@ type CounterCardProps = CardProps & {
 };
 
 export const CounterCardSkeleton = ({ className, ...props }: CounterCardSkeletonProps) => {
-  return <Skeleton className={cn("h-23.75", className)} {...props} />;
+  return <Skeleton className={cn("h-24", className)} {...props} />;
 };
 
 const CounterCard = ({ amount, label, className, ...props }: CounterCardProps) => (

@@ -31,13 +31,13 @@ const ToggleCard = ({
       aria-pressed={enabled}
       onClick={onToggle}
       className={cn(
-        "w-full flex justify-between items-center gap-4 pr-6 py-3 text-left cursor-pointer select-none",
+        "w-full flex justify-between items-center gap-4 py-3 text-left cursor-pointer select-none transition-colors hover:border-faded",
         className
       )}
       {...props}
     >
       <span>
-        <span className="block">{title}</span>
+        <span className="block font-medium">{title}</span>
         <span className={cn("block text-sm", isWarning ? "text-destructive" : "text-muted")}>
           {enabled ? whenEnabled : whenDisabled}
         </span>

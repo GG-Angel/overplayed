@@ -127,7 +127,7 @@ const ReviewSwipesPage = () => {
         )}
       </div>
       <div className="flex flex-col *:flex-1 sm:*:flex-none xs:flex-row-reverse sm:justify-start gap-3">
-        <Button icon={Trash2} variant="primary" onClick={navigateToSubmit}>
+        <Button icon={Trash2} variant="destructive" onClick={navigateToSubmit}>
           Delete Tracks
         </Button>
         <Button icon={Undo2} variant="secondary" onClick={navigateToSwipe}>

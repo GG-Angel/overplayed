@@ -61,12 +61,12 @@ const UserMenu = () => {
         <DropdownAccessStatusItem />
         <DropdownMenuDivider />
         <DropdownMenuButton onClick={() => openExternalUrl(user.external_urls.spotify)}>
-          <User className="size-4.5" />
+          <User />
           Profile
-          <ExternalLink className="size-4 ml-auto opacity-50" />
+          <ExternalLink className="ml-auto opacity-50" />
         </DropdownMenuButton>
         <DropdownMenuButton onClick={() => leave(() => router.push("/statistics"))}>
-          <ChartLine className="size-4.5" />
+          <ChartLine />
           Statistics
         </DropdownMenuButton>
         <DropdownMenuButton
@@ -75,12 +75,12 @@ const UserMenu = () => {
             openSettings();
           }}
         >
-          <Settings className="size-4.5" />
+          <Settings />
           Settings
         </DropdownMenuButton>
         <DropdownMenuDivider />
         <DropdownMenuButton onClick={handleLogout} className="text-destructive">
-          <LogOutButtonIcon className="size-4.5" />
+          <LogOutButtonIcon />
           Log out
         </DropdownMenuButton>
       </DropdownMenu>
