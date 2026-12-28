@@ -172,17 +172,18 @@ class DatabaseService:
         return list(result)
 
     async def _get_playlist_stats(self, user_id: str) -> list[PlaylistAggregates]:
+        num_cuts = func.sum(SwipeSession.tracks_cut)
         last_swiped_at = func.max(SwipeSession.created_at)
         result = await self.db.execute(
             select(
                 SwipeSession.playlist_id,
                 func.sum(SwipeSession.tracks_swiped),
-                func.sum(SwipeSession.tracks_cut),
+                num_cuts,
                 last_swiped_at,
             )
             .where(SwipeSession.user_id == user_id)
             .group_by(SwipeSession.playlist_id)
-            .order_by(last_swiped_at.desc())
+            .order_by(num_cuts.desc(), last_swiped_at.desc())
         )
         return [
             PlaylistAggregates(

@@ -154,11 +154,14 @@ async def test_recent_cuts_are_the_latest_60_of_the_user(db):
     ]
 
 
-async def test_playlists_add_up_their_sessions_latest_first(db):
+async def test_playlists_add_up_their_sessions_most_cuts_then_latest_first(db):
     now = datetime.now(UTC)
     yesterday = now - timedelta(days=1)
     await record(
         db, "alice", playlist_id="first", swiped=10, cut=1, created_at=yesterday
+    )
+    await record(
+        db, "alice", playlist_id="third", swiped=5, cut=2, created_at=yesterday
     )
     await record(db, "alice", playlist_id="second", swiped=20, cut=2, created_at=now)
     await record(
@@ -174,8 +177,9 @@ async def test_playlists_add_up_their_sessions_latest_first(db):
     stats = await db.get_user_swipe_stats("alice")
 
     assert stats.playlists == [
-        PlaylistAggregates("second", 20, 2, now),
         PlaylistAggregates("first", 40, 4, yesterday),
+        PlaylistAggregates("second", 20, 2, now),
+        PlaylistAggregates("third", 5, 2, yesterday),
     ]
 
 
