@@ -1,16 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { UseMutationResult } from "@tanstack/react-query";
-import { CircleQuestionMark, Send } from "lucide-react";
 import { useRef, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import z from "zod";
-import type {
-  RequestAccessMutationError,
-  RequestAccessMutationVariables,
-} from "@/api/generated/queue";
+import type { useRequestAccess } from "@/api/generated/queue";
 import Button from "@/components/ui/buttons/Button";
 import ExternalLink from "@/components/ui/ExternalLink";
 import Input from "@/components/ui/Input";
+import { Spinner } from "@/components/ui/Spinner";
 import { saveToStorage, storageKeys } from "@/lib/storage";
 import Turnstile, { type TurnstileHandle } from "../auth/Turnstile";
 
@@ -20,22 +16,19 @@ const formSchema = z.object({
 
 export type AccessRequestFormValues = z.infer<typeof formSchema>;
 
-export type RequestAccessMutation = UseMutationResult<
-  void,
-  RequestAccessMutationError,
-  RequestAccessMutationVariables,
-  unknown
->;
-
 type AccessRequestFormProps = {
   initialValues: AccessRequestFormValues;
-  requestAccess: RequestAccessMutation;
+  submitLabel: string;
+  notice: string | undefined;
+  requestAccess: ReturnType<typeof useRequestAccess>;
   onRequested: (email: string) => void;
   onCheckStatus: (email: string) => void;
 };
 
 const AccessRequestForm = ({
   initialValues,
+  submitLabel,
+  notice,
   requestAccess,
   onRequested,
   onCheckStatus,
@@ -43,14 +36,12 @@ const AccessRequestForm = ({
   const {
     register,
     handleSubmit,
-    control,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: initialValues,
     mode: "onTouched",
   });
-  const email = useWatch({ control, name: "email" });
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileRef = useRef<TurnstileHandle>(null);
 
@@ -81,51 +72,48 @@ const AccessRequestForm = ({
     <form className="flex flex-col gap-4" onSubmit={sendRequest}>
       <Input
         type="email"
-        label="Spotify account email"
-        placeholder="user@example.com"
+        label="Your Spotify email"
+        placeholder="you@example.com"
         hint={
           <>
-            You can find your email{" "}
+            It has to match your account, or Spotify won't let you in.{" "}
             <ExternalLink href="https://www.spotify.com/account/profile/" className="text-accent">
-              here.
+              Find it here
             </ExternalLink>
           </>
         }
-        error={errors.email?.message}
+        error={errors.email?.message ?? notice}
         disabled={requestAccess.isPending}
         {...register("email")}
       />
 
-      <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-        <Button
-          icon={CircleQuestionMark}
-          className="sm:flex-1"
-          variant="secondary"
-          size="lg"
-          type="button"
-          disabled={requestAccess.isPending || !email}
-          onClick={checkStatus}
-        >
-          Check Status
-        </Button>
-        <Button
-          icon={Send}
-          className="sm:flex-1"
-          type="submit"
-          size="lg"
-          disabled={requestAccess.isPending || !turnstileToken || !email}
-        >
-          Send Request
-        </Button>
-      </div>
-
       <Turnstile
-        className="mt-2"
         ref={turnstileRef}
         onVerify={setTurnstileToken}
         onExpire={clearTurnstileToken}
         onError={clearTurnstileToken}
       />
+
+      <Button
+        icon={requestAccess.isPending ? Spinner : undefined}
+        type="submit"
+        size="lg"
+        disabled={requestAccess.isPending || !turnstileToken}
+      >
+        {requestAccess.isPending ? "Sending..." : submitLabel}
+      </Button>
+
+      <p className="text-sm text-muted">
+        Already asked?{" "}
+        <button
+          type="button"
+          onClick={checkStatus}
+          disabled={requestAccess.isPending}
+          className="text-foreground underline underline-offset-4 cursor-pointer"
+        >
+          Check your place
+        </button>
+      </p>
     </form>
   );
 };

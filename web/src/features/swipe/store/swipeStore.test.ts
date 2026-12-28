@@ -3,7 +3,7 @@ import type { TrackResponse } from "@/api/generated/model";
 import { createSwipeStore, hasUnsavedCuts, type Swipe, splitSwipes } from "./swipeStore";
 
 const buildSwipe = (id: string, decision: Swipe["decision"]): Swipe => ({
-  item: { id } as TrackResponse,
+  item: { id, uri: id } as TrackResponse,
   decision,
 });
 
@@ -25,6 +25,14 @@ test("records and undoes swipes", () => {
   store.getState().undoSwipe();
 
   expect(store.getState().swipes).toEqual([first]);
+});
+
+test("keeps a track that was cut", () => {
+  const store = createSwipeStore([buildSwipe("a", "dislike"), buildSwipe("b", "dislike")]);
+
+  store.getState().keepTrack("a");
+
+  expect(store.getState().swipes).toEqual([buildSwipe("a", "like"), buildSwipe("b", "dislike")]);
 });
 
 test("splits swipes by decision", () => {

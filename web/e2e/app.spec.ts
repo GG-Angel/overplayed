@@ -4,12 +4,13 @@ import { expect, installFakePlaylist, logInUntilSignOut, recordSignIns, test } f
 const SITE_URL = "https://overplayed.gaelangel.com/";
 const DESCRIPTION =
   "Tinder for your Spotify playlists. Swipe right to keep, left to cut. Clean up years of saved songs in minutes.";
+const LANDING_TITLE = "Clean Up Your Spotify Playlists · Overplayed";
 const PREBUILT_PAGES = [
   { path: "/", heading: "Your playlist is bloated." },
-  { path: "/access", heading: "Request Access" },
+  { path: "/access", heading: "Request access." },
 ];
 const PAGE_TITLES = [
-  { path: "/", title: "Overplayed" },
+  { path: "/", title: LANDING_TITLE },
   { path: "/access", title: "Request Access · Overplayed" },
   { path: "/statistics", title: "Statistics · Overplayed" },
   { path: "/playlists", title: "Playlists · Overplayed" },
@@ -39,7 +40,7 @@ for (const path of ["/nope/nothing", "/playlists/playlist/nope"]) {
   });
 }
 
-for (const { path, heading } of PREBUILT_PAGES) {
+for (const { path } of PREBUILT_PAGES) {
   test(`${path} loads without hydration errors`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -59,7 +60,7 @@ for (const { path, heading } of PREBUILT_PAGES) {
       [storageKeys.hasRequestedAccess, storageKeys.accessForm] as const
     );
     await page.reload();
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(logInButton).toBeVisible();
 
     expect(errors).toEqual([]);
@@ -81,7 +82,7 @@ test.describe("without JavaScript", () => {
 test("the page carries its metadata", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveTitle("Overplayed");
+  await expect(page).toHaveTitle(LANDING_TITLE);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", SITE_URL);
 
   const metaTags = [

@@ -4,24 +4,24 @@ import Tooltip from "@/components/ui/Tooltip";
 import { cn } from "@/lib/utils";
 
 type SwipeButtonsProps = {
-  onUndo?: () => void;
-  onDislike?: () => void;
-  onLike?: () => void;
-  onFinish?: () => void;
-  canSwipe?: boolean;
-  canUndo?: boolean;
-  canFinish?: boolean;
+  onUndo: () => void;
+  onDislike: () => void;
+  onLike: () => void;
+  onFinish: () => void;
+  canSwipe: boolean;
+  canUndo: boolean;
+  canFinish: boolean;
   splitInLandscape?: boolean;
 };
 
 const SwipeButtons = ({
-  onUndo = () => {},
-  onDislike = () => {},
-  onLike = () => {},
-  onFinish = () => {},
-  canSwipe = true,
-  canUndo = true,
-  canFinish = true,
+  onUndo,
+  onDislike,
+  onLike,
+  onFinish,
+  canSwipe,
+  canUndo,
+  canFinish,
   splitInLandscape = false,
 }: SwipeButtonsProps) => {
   return (

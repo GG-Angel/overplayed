@@ -1,9 +1,7 @@
+import Checkbox from "@/components/ui/Checkbox";
 import { cn } from "@/lib/utils";
-import Checkbox from "../Checkbox";
-import type { CardButtonProps } from "./Card";
-import Card from "./Card";
 
-export type ToggleCardProps = Omit<CardButtonProps, "children" | "as" | "onClick"> & {
+type ReviewOptionProps = {
   title: string;
   enabled: boolean;
   onToggle: () => void;
@@ -12,29 +10,22 @@ export type ToggleCardProps = Omit<CardButtonProps, "children" | "as" | "onClick
   warnWhen: "enabled" | "disabled";
 };
 
-const ToggleCard = ({
+const ReviewOption = ({
   title,
   enabled,
   onToggle,
   whenEnabled,
   whenDisabled,
   warnWhen,
-  className,
-  ...props
-}: ToggleCardProps) => {
+}: ReviewOptionProps) => {
   const isWarning = enabled === (warnWhen === "enabled");
 
   return (
-    <Card
-      as="button"
+    <button
       type="button"
       aria-pressed={enabled}
       onClick={onToggle}
-      className={cn(
-        "w-full flex justify-between items-center gap-4 py-3 text-left cursor-pointer select-none transition-colors hover:border-faded",
-        className
-      )}
-      {...props}
+      className="w-full flex justify-between items-center gap-4 text-left cursor-pointer select-none"
     >
       <span>
         <span className="block font-medium">{title}</span>
@@ -43,8 +34,8 @@ const ToggleCard = ({
         </span>
       </span>
       <Checkbox enabled={enabled} />
-    </Card>
+    </button>
   );
 };
 
-export default ToggleCard;
+export default ReviewOption;

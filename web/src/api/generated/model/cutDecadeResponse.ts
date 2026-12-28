@@ -5,15 +5,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface DecadeMetricsResponse {
+export interface CutDecadeResponse {
   decade: number;
   /** @minimum 0 */
-  num_swipes: number;
-  /** @minimum 0 */
   num_cuts: number;
-  /**
-     * @minimum 0
-     * @maximum 1
-     */
-  cut_rate: number;
 }

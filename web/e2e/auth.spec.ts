@@ -39,7 +39,7 @@ for (const { name, respond } of signInFailures) {
 
     await page.getByRole("button", { name: "Log in", exact: true }).click();
 
-    await expect(page.getByRole("heading", { name: "You don't have access yet" })).toBeVisible();
+    await expect(page.getByText("That Spotify account doesn't have a spot yet.")).toBeVisible();
   });
 }
 

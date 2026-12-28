@@ -5,10 +5,19 @@ import { useGetPlaylist } from "@/api/generated/playlists";
 import { extractPlaylistCoverUrl } from "@/components/playlist/cover";
 import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import Image from "./Image";
+import Skeleton from "./Skeleton";
 
 const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
-  const { data: playlist } = useGetPlaylist(playlistId);
+  const { data: playlist, isLoading } = useGetPlaylist(playlistId);
 
+  if (isLoading) {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-muted">
+        <span>/</span>
+        <Skeleton className="w-24 h-5" />
+      </span>
+    );
+  }
   if (!playlist) return null;
 
   const coverUrl = extractPlaylistCoverUrl(playlist);

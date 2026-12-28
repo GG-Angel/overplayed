@@ -34,6 +34,12 @@ test("statistics shows every section", async ({ page }) => {
   await expect(page.getByText("16 of 40 cut")).toBeVisible();
 });
 
+test("the counts end on the exact totals", async ({ page }) => {
+  await openStatistics(page);
+
+  await expect(page.locator("data")).toHaveText(["40", "16", "24"]);
+});
+
 test("Show more reveals the remaining cuts", async ({ page }) => {
   await openStatistics(page);
   const lastCut = page.getByRole("link", { name: "Cut song 14" });
@@ -42,6 +48,20 @@ test("Show more reveals the remaining cuts", async ({ page }) => {
   await page.getByRole("button", { name: "Show more" }).click();
 
   await expect(lastCut).toHaveAttribute("href", "https://open.spotify.com/track/cut14");
+});
+
+test("Show more reveals the remaining playlists", async ({ page }) => {
+  const playlists = Array.from({ length: 8 }, (_, i) => ({
+    ...USER_STATS.playlists[0],
+    playlist_id: `playlist${i}`,
+  }));
+  await openStatistics(page, { ...USER_STATS, recent_cuts: [], playlists });
+  const names = page.getByText("Unknown playlist");
+  await expect(names).toHaveCount(5);
+
+  await page.getByRole("button", { name: "Show more" }).click();
+
+  await expect(names).toHaveCount(8);
 });
 
 test("sections without track data are hidden", async ({ page }) => {
@@ -60,22 +80,16 @@ test("sections without track data are hidden", async ({ page }) => {
   await expect(page.getByText("of music you no longer have to skip")).toBeHidden();
 });
 
-test("the decade chart shows the 5 most swiped decades in order", async ({ page }) => {
-  const decades = [1, 60, 20, 50, 30, 40].map((num_swipes, i) => ({
-    decade: 1970 + i * 10,
-    num_swipes,
-    num_cuts: 1,
-    cut_rate: 1 / num_swipes,
-  }));
+test("the decade chart shows the 4 most cut decades in order", async ({ page }) => {
+  const decades = [10, 40, 5, 20, 25].map((num_cuts, i) => ({ decade: 1980 + i * 10, num_cuts }));
   await openStatistics(page, { ...USER_STATS, decades });
 
   await expect(heading(page, "The 1990s aged worst")).toBeVisible();
-  await expect(page.getByText(/^\d{4}s$/)).toHaveText([
-    "1980s",
-    "1990s",
-    "2000s",
-    "2010s",
-    "2020s",
+  await expect(page.getByRole("listitem").filter({ hasText: /^\d+%\d{4}s$/ })).toHaveText([
+    "10%1980s",
+    "40%1990s",
+    "20%2010s",
+    "25%2020s",
   ]);
 });
 

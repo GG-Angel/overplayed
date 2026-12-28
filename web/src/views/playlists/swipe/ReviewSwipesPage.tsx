@@ -11,21 +11,20 @@ import {
   useSubmitSwipes,
 } from "@/api/generated/playlists";
 import Page from "@/components/layout/Page";
-import TrackCard from "@/components/playlist/TrackCard";
 import MessageState from "@/components/states/MessageState";
 import Button from "@/components/ui/buttons/Button";
-import CounterCard from "@/components/ui/cards/CounterCard";
-import ToggleCard from "@/components/ui/cards/ToggleCard";
-import Divider from "@/components/ui/Divider";
 import { Spinner } from "@/components/ui/Spinner";
+import CutList from "@/features/swipe/components/CutList";
+import ReviewOption from "@/features/swipe/components/ReviewOption";
 import TracksRemoved from "@/features/swipe/components/TracksRemoved";
 import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
 import { type Swipe, splitSwipes } from "@/features/swipe/store/swipeStore";
 import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import useConfetti from "@/hooks/useConfetti";
+import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import { KAOMOJIS, LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
-import { removeFromStorage, storageKeys } from "@/lib/storage";
-import { cn, formatCount, pluralize } from "@/lib/utils";
+import { storageKeys } from "@/lib/storage";
+import { formatCount, pluralize } from "@/lib/utils";
 
 const toSwipedTrackForm = ({ item, decision }: Swipe): SwipedTrackForm => ({
   uri: item.uri,
@@ -44,6 +43,7 @@ const ReviewSwipesPage = () => {
   const { playlist } = useSwipeContext();
   const swipes = useSwipeStore((state) => state.swipes);
   const options = useSwipeStore((state) => state.options);
+  const keepTrack = useSwipeStore((state) => state.keepTrack);
   const toggleBackup = useSwipeStore((state) => state.toggleBackup);
   const toggleRemoveFromLikes = useSwipeStore((state) => state.toggleRemoveFromLikes);
   const clearSwipes = useSwipeStore((state) => state.clearSwipes);
@@ -54,7 +54,6 @@ const ReviewSwipesPage = () => {
       onSuccess: () => {
         setRemovedTracks(dislikes);
         clearSwipes();
-        removeFromStorage(sessionStorage, storageKeys.swipes(playlist.id, playlist.snapshot_id));
         // avoid immediate refetch to maintain pre-submission playlist info
         return queryClient.invalidateQueries({
           queryKey: getListPlaylistsQueryKey(),
@@ -82,6 +81,12 @@ const ReviewSwipesPage = () => {
         swipes: swipes.map(toSwipedTrackForm),
       },
     });
+
+  useDebouncedStorage(
+    sessionStorage,
+    storageKeys.swipes(playlist.id, playlist.snapshot_id),
+    swipes
+  );
 
   useConfetti({ enabled: swipes.length > 0 && dislikes.length === 0 });
 
@@ -171,75 +176,50 @@ const ReviewSwipesPage = () => {
     );
   }
 
+  const songCount = formatCount(dislikes.length);
+
   return (
-    <Page width="4xl" className="py-2 pb-32">
-      <h1 className="text-center">Review Swipes</h1>
-      <div className="flex flex-col sm:flex-row gap-3">
-        <CounterCard
-          amount={formatCount(dislikes.length)}
-          label={pluralize("Dislike", dislikes.length)}
-          tone="negative"
-        />
-        <CounterCard
-          amount={formatCount(likes.length)}
-          label={pluralize("Like", likes.length)}
-          tone="positive"
-        />
-      </div>
-      <div className="flex flex-col gap-3">
-        <h3>The following tracks will be removed:</h3>
-        <div className="relative">
-          <div
-            className={cn(
-              "max-h-56 sm:max-h-124 overflow-y-auto snap-y",
-              dislikes.length > 5 && "pb-18"
-            )}
-          >
-            <div className="flex flex-col space-y-3">
-              {dislikes.map((track) => (
-                <TrackCard
-                  key={track.uri}
-                  track={track}
-                  orientation="horizontal"
-                  className="snap-start"
-                />
-              ))}
-            </div>
-          </div>
-          {dislikes.length > 5 && (
-            <div className="absolute bottom-0 left-0 w-full h-18 bg-linear-to-t from-background to-transparent pointer-events-none" />
-          )}
-        </div>
-      </div>
-      <Divider />
-      <div className="flex flex-col gap-3">
-        <h3>Options</h3>
-        <ToggleCard
-          title="Back up removed tracks?"
-          enabled={options.backup_enabled}
-          onToggle={toggleBackup}
-          whenEnabled="Saves removed tracks to a new playlist."
-          whenDisabled="Removed tracks will be lost permanently."
-          warnWhen="disabled"
-        />
-        {playlist.id !== LIKED_SONGS_PLAYLIST_ID && (
-          <ToggleCard
-            title="Remove from liked songs?"
-            enabled={options.remove_from_likes}
-            onToggle={toggleRemoveFromLikes}
-            whenEnabled="Tracks will also be removed from liked songs."
-            whenDisabled="Tracks will only be removed from the current playlist."
-            warnWhen="enabled"
-          />
+    <Page width="4xl" gap="lg" className="lg:flex-1 lg:justify-center pt-2 pb-8 lg:pb-14">
+      <div className="flex flex-col gap-2 text-center">
+        <h1>
+          Remove {songCount} {pluralize("song", dislikes.length)}?
+        </h1>
+        {likes.length > 0 && (
+          <p className="text-muted">
+            You're keeping the other {formatCount(likes.length)} you swiped.
+          </p>
         )}
       </div>
-      <div className="flex flex-col *:flex-1 sm:*:flex-none xs:flex-row-reverse sm:justify-start gap-3">
-        <Button icon={Trash2} variant="destructive" onClick={submit}>
-          Delete Tracks
-        </Button>
-        <Button icon={Undo2} variant="secondary" onClick={navigateToSwipe}>
-          Keep Swiping
-        </Button>
+      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_20rem] items-start gap-8">
+        <CutList tracks={dislikes} onKeep={keepTrack} />
+        <div className="flex flex-col gap-5">
+          <ReviewOption
+            title="Back up removed songs?"
+            enabled={options.backup_enabled}
+            onToggle={toggleBackup}
+            whenEnabled="Saves them to a new playlist."
+            whenDisabled="They'll be gone for good."
+            warnWhen="disabled"
+          />
+          {playlist.id !== LIKED_SONGS_PLAYLIST_ID && (
+            <ReviewOption
+              title="Remove from liked songs?"
+              enabled={options.remove_from_likes}
+              onToggle={toggleRemoveFromLikes}
+              whenEnabled="Also removed from your liked songs."
+              whenDisabled="Only removed from this playlist."
+              warnWhen="enabled"
+            />
+          )}
+          <div className="flex flex-col gap-3 mt-2">
+            <Button icon={Trash2} variant="destructive" size="lg" onClick={submit}>
+              Remove {songCount} {pluralize("Song", dislikes.length)}
+            </Button>
+            <Button icon={Undo2} variant="secondary" size="lg" onClick={navigateToSwipe}>
+              Keep Swiping
+            </Button>
+          </div>
+        </div>
       </div>
     </Page>
   );

@@ -7,8 +7,8 @@ import type { PlaylistResponse, TrackResponse } from "@/api/generated/model";
 import { useGetPlaylist } from "@/api/generated/playlists";
 import { usePlaylistTracks } from "@/api/queries";
 import ErrorState from "@/components/states/ErrorState";
-import LoadingState from "@/components/states/LoadingState";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
+import SwipeSkeleton from "../components/SwipeSkeleton";
 import { createSwipeStore, hasUnsavedCuts, type Swipe } from "../store/swipeStore";
 import { useUnsavedCutsStore } from "../store/unsavedCutsStore";
 import { SwipeContext } from "./SwipeContext";
@@ -31,8 +31,7 @@ const SwipeProvider = ({ children }: SwipeProviderProps) => {
   if (playlist.isError) return <ErrorState message="Failed to Load Playlist" />;
   if (tracks.isError) return <ErrorState message="Failed to Load Tracks" />;
 
-  if (!playlist.isSuccess) return <LoadingState message="Loading playlist..." />;
-  if (!tracks.isSuccess) return <LoadingState message="Loading tracks..." />;
+  if (!playlist.isSuccess || !tracks.isSuccess) return <SwipeSkeleton />;
 
   if (tracks.data.length === 0) return <ErrorState message="This Playlist is Empty" />;
 

@@ -1,6 +1,6 @@
 import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
+import Skeleton from "@/components/ui/Skeleton";
 import { env } from "@/lib/env";
-import { cn } from "@/lib/utils";
 
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const TURNSTILE_ACTION = "turnstile-spin-v2";
@@ -56,11 +56,10 @@ type TurnstileProps = {
   onVerify: (token: string) => void;
   onExpire?: () => void;
   onError?: () => void;
-  className?: string;
   ref?: Ref<TurnstileHandle>;
 };
 
-const Turnstile = ({ onVerify, onExpire, onError, className, ref }: TurnstileProps) => {
+const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | undefined>(undefined);
   const callbacks = useRef({ onVerify, onExpire, onError });
@@ -100,12 +99,15 @@ const Turnstile = ({ onVerify, onExpire, onError, className, ref }: TurnstilePro
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      className={cn("cf-turnstile", className)}
-      data-sitekey={env.CLOUDFLARE_SITE_KEY}
-      data-action={TURNSTILE_ACTION}
-    />
+    <div className="relative w-75 h-16.25">
+      <Skeleton className="absolute inset-0" />
+      <div
+        ref={containerRef}
+        className="cf-turnstile relative"
+        data-sitekey={env.CLOUDFLARE_SITE_KEY}
+        data-action={TURNSTILE_ACTION}
+      />
+    </div>
   );
 };
 

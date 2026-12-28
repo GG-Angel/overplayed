@@ -247,7 +247,7 @@ async def test_submitted_swipes_appear_in_the_stats(client, spotify):
         "cut_rate": 0.33,
         "time_saved_ms": 1000,
         "top_cut_artists": [{"name": "Artist", "num_cuts": 1}],
-        "decades": [{"decade": 2010, "num_swipes": 3, "num_cuts": 1, "cut_rate": 0.33}],
+        "decades": [{"decade": 2010, "num_cuts": 1}],
         "recent_cuts": [
             {
                 "uri": build_track_uri(1),

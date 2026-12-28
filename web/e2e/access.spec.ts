@@ -5,12 +5,13 @@ import { expect, expectClickToLogIn, test } from "./fixtures";
 const EMAIL = "listener@example.com";
 const REFETCH_INTERVAL_MS = 10_000;
 
-const emailInput = (page: Page) => page.getByLabel("Spotify account email");
-const sendButton = (page: Page) => page.getByRole("button", { name: "Send Request" });
-const checkButton = (page: Page) => page.getByRole("button", { name: "Check Status" });
+const emailInput = (page: Page) => page.getByLabel("Your Spotify email");
+const sendButton = (page: Page) => page.getByRole("button", { name: "Claim my spot" });
+const checkButton = (page: Page) => page.getByRole("button", { name: "Check your place" });
 const heading = (page: Page, title: string) => page.getByRole("heading", { name: title });
 
-const openPageWithEmail = (page: Page) => page.goto(`/access?email=${encodeURIComponent(EMAIL)}`);
+const openPageWithEmail = (page: Page, otherParams = "") =>
+  page.goto(`/access?email=${encodeURIComponent(EMAIL)}${otherParams}`);
 
 const requestAccess = async (page: Page) => {
   await emailInput(page).fill(EMAIL);
@@ -38,19 +39,19 @@ test("a new user follows their request from the form to logging in", async ({ pa
   await page.goto("/access");
   await requestAccess(page);
 
-  await expect(heading(page, "Check Your Inbox")).toBeVisible();
+  await expect(heading(page, "Check your inbox.")).toBeVisible();
   expect(queueApi.receivedRequests).toEqual([{ email: EMAIL, "cf-turnstile-response": "token-1" }]);
 
   queueApi.setAccess(buildQueuedAccess({ position: 2, startTime: "2099-01-01T12:00:00Z" }));
   await skipToNextRefresh(page);
 
-  await expect(page.getByText(`${EMAIL} is #2 in line.`)).toBeVisible();
-  await expect(page.getByText(/Access opens at .*2099/)).toBeVisible();
+  await expect(heading(page, "You're #2 in line.")).toBeVisible();
+  await expect(page.getByText(/Your turn should start around \w+, Jan 1/)).toBeVisible();
 
   queueApi.setAccess(buildQueuedAccess({ position: 1, startTime: null }));
   await skipToNextRefresh(page);
 
-  await expect(page.getByText("Access opens any moment now.")).toBeVisible();
+  await expect(page.getByText(/Your turn should start any moment now/)).toBeVisible();
 
   queueApi.setAccess({
     status: "active",
@@ -59,7 +60,7 @@ test("a new user follows their request from the form to logging in", async ({ pa
   });
   await skipToNextRefresh(page);
 
-  await expect(heading(page, "Account Activated")).toBeVisible();
+  await expect(heading(page, "You're in.")).toBeVisible();
 
   await expectClickToLogIn(page, page.getByRole("button", { name: "Log in with Spotify" }));
 });
@@ -67,12 +68,12 @@ test("a new user follows their request from the form to logging in", async ({ pa
 test("the page remembers a request after a reload", async ({ page }) => {
   await page.goto("/access");
   await requestAccess(page);
-  await expect(heading(page, "Check Your Inbox")).toBeVisible();
+  await expect(heading(page, "Check your inbox.")).toBeVisible();
 
   await page.reload();
 
-  await expect(emailInput(page)).toHaveValue(EMAIL);
-  await expect(heading(page, "Verification Pending")).toBeVisible();
+  await expect(heading(page, "Check your inbox.")).toBeVisible();
+  await expect(page.getByText(EMAIL)).toBeVisible();
 });
 
 test("the landing page offers login to a visitor who has requested access", async ({ page }) => {
@@ -92,8 +93,7 @@ test("a verification link leads to the user's place in line", async ({ page, que
 
   await openPageWithEmail(page);
 
-  await expect(emailInput(page)).toHaveValue(EMAIL);
-  await expect(page.getByText(`${EMAIL} is #3 in line.`)).toBeVisible();
+  await expect(heading(page, "You're #3 in line.")).toBeVisible();
 });
 
 test("checking an email that never requested access says so", async ({ page, queueApi }) => {
@@ -101,7 +101,8 @@ test("checking an email that never requested access says so", async ({ page, que
   await emailInput(page).fill(EMAIL);
   await checkButton(page).click();
 
-  await expect(heading(page, "No Request Found")).toBeVisible();
+  await expect(page.getByText(`We don't have a request from ${EMAIL} yet.`)).toBeVisible();
+  await expect(emailInput(page)).toHaveValue(EMAIL);
   expect(queueApi.receivedRequests).toEqual([]);
 });
 
@@ -114,7 +115,7 @@ test("an invalid email is not sent", async ({ page, queueApi }) => {
   await checkButton(page).click();
 
   await expect(page.getByText("Enter a valid email")).toBeVisible();
-  await expect(heading(page, "No Request Found")).toBeHidden();
+  await expect(page.getByText(/We don't have a request/)).toBeHidden();
   expect(queueApi.receivedRequests).toEqual([]);
 });
 
@@ -141,7 +142,7 @@ test("a failed request can be sent again with a new Turnstile token", async ({
   queueApi.requestFailure = null;
   await sendButton(page).click();
 
-  await expect(heading(page, "Check Your Inbox")).toBeVisible();
+  await expect(heading(page, "Check your inbox.")).toBeVisible();
   expect(queueApi.receivedRequests.map((request) => request["cf-turnstile-response"])).toEqual([
     "token-1",
     "token-2",
@@ -151,27 +152,49 @@ test("a failed request can be sent again with a new Turnstile token", async ({
 test("a user whose access ended can get back in line", async ({ page, queueApi }) => {
   queueApi.setAccess({ status: "access_ended", email: EMAIL });
   await openPageWithEmail(page);
-  await expect(heading(page, "Access Ended")).toBeVisible();
+  await expect(heading(page, "Time's up.")).toBeVisible();
 
-  await sendButton(page).click();
+  await expect(emailInput(page)).toHaveValue(EMAIL);
+  await page.getByRole("button", { name: "Get back in line" }).click();
 
-  await expect(heading(page, "Check Your Inbox")).toBeVisible();
+  await expect(heading(page, "Check your inbox.")).toBeVisible();
+});
+
+test("a waiting user can switch to a different email", async ({ page, queueApi }) => {
+  queueApi.setAccess(buildQueuedAccess({ position: 3, startTime: null }));
+  await openPageWithEmail(page);
+
+  await page.getByRole("button", { name: "Use a different email" }).click();
+
+  await expect(emailInput(page)).toHaveValue("");
 });
 
 const redirectErrors = [
-  { code: "no_access", title: "You don't have access yet" },
-  { code: "invalid_token", title: "This verification link has expired" },
-  { code: "rate_limited", title: "Too many attempts" },
-  { code: "verification_failed", title: "Something went wrong on our end" },
+  { code: "no_access", notice: "That Spotify account doesn't have a spot yet." },
+  { code: "invalid_token", notice: "That link has expired." },
+  { code: "rate_limited", notice: "You've opened that link too many times." },
+  { code: "verification_failed", notice: "Something broke on our end." },
 ];
 
-for (const { code, title } of redirectErrors) {
-  test(`the ${code} redirect explains what went wrong`, async ({ page }) => {
+for (const { code, notice } of redirectErrors) {
+  test(`the ${code} redirect explains what went wrong until the next request`, async ({ page }) => {
     await page.goto(`/access?error=${code}`);
-    await expect(heading(page, title)).toBeVisible();
+    await expect(page.getByText(notice)).toBeVisible();
 
-    await page.getByRole("button", { name: /Understood|Got it/ }).click();
+    await requestAccess(page);
 
-    await expect(heading(page, title)).toBeHidden();
+    await expect(heading(page, "Check your inbox.")).toBeVisible();
+    await expect(page.getByText(notice)).toBeHidden();
   });
 }
+
+test("a failed link is explained to a user who still has to confirm", async ({
+  page,
+  queueApi,
+}) => {
+  queueApi.setAccess({ status: "confirmation_pending", email: EMAIL });
+  await openPageWithEmail(page, "&error=rate_limited");
+
+  await expect(heading(page, "Check your inbox.")).toBeVisible();
+  await expect(page.getByText("You've opened that link too many times.")).toBeVisible();
+});

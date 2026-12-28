@@ -8,7 +8,7 @@ from src.database.schemas import SwipeSession, User
 from src.database.service import (
     ArtistCuts,
     DatabaseService,
-    DecadeAggregates,
+    DecadeCuts,
     GlobalSwipeAggregates,
     PlaylistAggregates,
     UserSwipeAggregates,
@@ -109,11 +109,13 @@ async def test_top_cut_artists_are_the_ten_the_user_cut_most(db):
     ]
 
 
-async def test_decades_count_the_swipes_with_a_release_year(db):
+async def test_decades_count_the_cuts_with_a_release_year(db):
     await record_tracks(
         db,
         "alice",
         build_swiped_track(release_year=2019),
+        build_swiped_track(release_year=2010),
+        build_swiped_track(release_year=1989),
         build_swiped_track(release_year=2010, was_cut=False),
         build_swiped_track(release_year=1999, was_cut=False),
         build_swiped_track(release_year=None),
@@ -123,8 +125,8 @@ async def test_decades_count_the_swipes_with_a_release_year(db):
     stats = await db.get_user_swipe_stats("alice")
 
     assert stats.decades == [
-        DecadeAggregates(decade=1990, num_swipes=1, num_cuts=0),
-        DecadeAggregates(decade=2010, num_swipes=2, num_cuts=1),
+        DecadeCuts(decade=1980, num_cuts=1),
+        DecadeCuts(decade=2010, num_cuts=2),
     ]
 
 
@@ -194,14 +196,14 @@ async def test_leaderboard_ranks_users_by_cuts(db):
     assert (second.user.id, second.total_swipes, second.total_cuts) == ("alice", 50, 5)
 
 
-async def test_leaderboard_ignores_swipes_older_than_30_days(db):
+async def test_leaderboard_counts_swipes_of_any_age(db):
     now = datetime.now(UTC)
-    await record(db, "alice", swiped=1, cut=1, created_at=now - timedelta(days=29))
-    await record(db, "bob", swiped=1, cut=1, created_at=now - timedelta(days=31))
+    await record(db, "alice", swiped=1, cut=1, created_at=now)
+    await record(db, "alice", swiped=1, cut=1, created_at=now - timedelta(days=365))
 
     [entry] = await db.get_swipe_leaderboard()
 
-    assert entry.user.id == "alice"
+    assert entry.total_cuts == 2
 
 
 async def test_leaderboard_can_be_read_in_pages(db):

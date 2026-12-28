@@ -1,11 +1,13 @@
 import { AnimatePresence } from "framer-motion";
 import type { RefObject } from "react";
 import type { TrackResponse } from "@/api/generated/model";
+import { cn } from "@/lib/utils";
 import SwipeCard, { type SwipeCardController, type SwipeDirection } from "./SwipeCard";
 
 const STACK_ROTATE_DEGREES = 3;
 
 type SwipeCardStackProps = {
+  className?: string;
   tracks: TrackResponse[];
   topCardRef?: RefObject<SwipeCardController | null>;
   canSwipe?: boolean;
@@ -14,6 +16,7 @@ type SwipeCardStackProps = {
 };
 
 const SwipeCardStack = ({
+  className,
   tracks,
   topCardRef,
   onSwipeStart,
@@ -22,7 +25,7 @@ const SwipeCardStack = ({
 }: SwipeCardStackProps) => {
   return (
     <AnimatePresence>
-      <div className="grid place-items-end touch-none">
+      <div className={cn("grid place-items-end touch-none", className)}>
         {tracks.map((track, i) => {
           const isTopCard = i === 0;
           return (

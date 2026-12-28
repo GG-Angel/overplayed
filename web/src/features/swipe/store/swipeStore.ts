@@ -16,6 +16,7 @@ type SwipeSession = {
 type SwipeActions = {
   recordSwipe: (swipe: Swipe) => void;
   undoSwipe: () => void;
+  keepTrack: (uri: string) => void;
   shuffle: (trackCount: number) => void;
   toggleBackup: () => void;
   toggleRemoveFromLikes: () => void;
@@ -46,6 +47,13 @@ export const createSwipeStore = (initialSwipes: Swipe[]) =>
     recordSwipe: (swipe) => set((state) => ({ swipes: [...state.swipes, swipe] })),
 
     undoSwipe: () => set((state) => ({ swipes: state.swipes.slice(0, -1) })),
+
+    keepTrack: (uri) =>
+      set((state) => ({
+        swipes: state.swipes.map((swipe) =>
+          swipe.item.uri === uri ? { ...swipe, decision: "like" } : swipe
+        ),
+      })),
 
     shuffle: (trackCount) =>
       set((state) => ({ shuffledIndices: shuffleUnswiped(state, trackCount) })),

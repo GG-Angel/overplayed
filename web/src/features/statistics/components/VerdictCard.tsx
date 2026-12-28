@@ -7,18 +7,18 @@ const getVerdict = (difference: number) => {
   if (difference > VERDICT_MARGIN) {
     return {
       title: "You're a ruthless swiper",
-      description: "You cut more of your songs than most people.",
+      description: "You cut more songs than most people.",
     };
   }
   if (difference < -VERDICT_MARGIN) {
     return {
       title: "You're a forgiving swiper",
-      description: "You cut fewer of your songs than most people.",
+      description: "You cut fewer songs than most people.",
     };
   }
   return {
     title: "You're a balanced swiper",
-    description: "You cut about as many of your songs as everyone else.",
+    description: "You cut about as many songs as everyone else.",
   };
 };
 
@@ -30,7 +30,7 @@ type VerdictCardProps = {
 const VerdictCard = ({ userCutRate, globalCutRate }: VerdictCardProps) => {
   const { title, description } = getVerdict(userCutRate - globalCutRate);
   const bars = [
-    { label: "Your cut rate", cutRate: userCutRate, barClassName: "bg-destructive" },
+    { label: "Your cut rate", cutRate: userCutRate, barClassName: "bg-primary" },
     { label: "Everyone's cut rate", cutRate: globalCutRate, barClassName: "bg-muted" },
   ];
 
