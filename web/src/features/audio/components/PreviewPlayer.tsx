@@ -30,7 +30,7 @@ const AudioPlayer = ({
   className,
   shortcutsEnabled = true,
 }: PreviewPlayerProps) => {
-  const [isReady, setIsReady] = useState(false);
+  const [drawnAudio, setDrawnAudio] = useState<Blob | null>();
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(() =>
     window.matchMedia("(pointer: coarse) and ((width < 48rem) or (height < 30rem))").matches
@@ -39,12 +39,11 @@ const AudioPlayer = ({
   );
   const [muteCount, setMuteCount] = useState(0);
   const waveformRef = useRef<WaveformHandler>(null);
-  const showWaveform = isReady && !isLoading && !isError && audio;
+  const isDrawn = !!audio && audio === drawnAudio;
 
-  let skeletonMessage = "play to listen!";
-  if (isLoading) skeletonMessage = "loading...";
-  else if (isError) skeletonMessage = "failed to load preview :(";
-  else if (!audio) skeletonMessage = "no preview :(";
+  let message: string | undefined;
+  if (isError) message = "failed to load preview :(";
+  else if (!isLoading && !audio) message = "no preview :(";
 
   // persist volume settings
   useDebouncedStorage(localStorage, storageKeys.volume, volume);
@@ -105,16 +104,10 @@ const AudioPlayer = ({
           volume={volume}
           onPlay={handlePlay}
           onPause={handlePause}
-          onReady={() => setIsReady(true)}
-          className={cn("absolute inset-0 min-w-1", !showWaveform && "invisible")}
+          onReady={() => setDrawnAudio(audio)}
+          className={cn("absolute inset-0 min-w-1", !isDrawn && "invisible")}
         />
-        {!showWaveform && (
-          <WaveformSkeleton
-            className="absolute inset-0 z-10"
-            message={skeletonMessage}
-            pulse={isLoading}
-          />
-        )}
+        {!isDrawn && <WaveformSkeleton message={message} />}
       </div>
       <VolumeControl
         volume={volume}

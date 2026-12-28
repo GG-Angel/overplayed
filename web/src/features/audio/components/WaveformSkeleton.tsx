@@ -1,16 +1,14 @@
+import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/utils";
 
-type WaveformSkeletonProps = { pulse?: boolean; className?: string; message?: string };
-
-const WaveformSkeleton = ({ className, message, pulse = false }: WaveformSkeletonProps) => (
+const WaveformSkeleton = ({ message }: { message?: string }) => (
   <div
     className={cn(
-      "rounded-md bg-card-border flex justify-center items-center text-muted",
-      pulse && "animate-pulse",
-      className
+      "absolute inset-0 z-10 flex items-center justify-center rounded-md bg-card-border text-muted",
+      !message && "animate-pulse"
     )}
   >
-    {message}
+    {message ?? <Spinner size="sm" />}
   </div>
 );
 
