@@ -24,7 +24,7 @@ const failSubmission = async (page: Page) => {
     route.fulfill({ status: 500, json: {} })
   );
   await clickButton(page, "Finish");
-  await clickButton(page, "Delete Tracks");
+  await clickButton(page, "Remove 1 Song");
   await expect(page.getByText("Submission Failed")).toBeVisible();
 };
 
@@ -43,7 +43,7 @@ const cutTrackAndSubmit = async (page: Page) => {
   await page.goto(SWIPE_URL);
   await clickButton(page, "Remove");
   await clickButton(page, "Finish");
-  await clickButton(page, "Delete Tracks");
+  await clickButton(page, "Remove 1 Song");
 };
 
 test.beforeEach(async ({ page }) => {
@@ -111,7 +111,7 @@ test("removed tracks pile up behind the success message", async ({ page }) => {
   );
 
   await clickButton(page, "Finish");
-  await clickButton(page, "Delete Tracks");
+  await clickButton(page, "Remove 1 Song");
 
   await expect(page.getByText("Tracks Removed!")).toBeVisible();
   await expect(page.getByText("Track", { exact: true })).toBeVisible();
@@ -127,7 +127,7 @@ test("submitting sends every swipe with its track details", async ({ page }) => 
   const submission = page.waitForRequest("**/api/playlists/playlist/swipes");
 
   await clickButton(page, "Finish");
-  await clickButton(page, "Delete Tracks");
+  await clickButton(page, "Remove 1 Song");
 
   expect((await submission).postDataJSON().swipes).toEqual([
     {
@@ -167,7 +167,7 @@ test("Back closes the open dialog for good", async ({ page }) => {
 
 test("the swipe and options survive going from review to swipe and back", async ({ page }) => {
   await openSavedSwipes(page);
-  const backup = page.getByRole("button", { name: "Back up removed tracks?" });
+  const backup = page.getByRole("button", { name: "Back up removed songs?" });
 
   await clickButton(page, "Finish");
   await backup.click();
@@ -175,18 +175,18 @@ test("the swipe and options survive going from review to swipe and back", async 
   await clickButton(page, "Finish");
 
   await expect(backup).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("button", { name: "Delete Tracks" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove 1 Song" })).toBeVisible();
 });
 
 test("refreshing the review page keeps the swipe", async ({ page }) => {
   await page.goto(SWIPE_URL);
   await clickButton(page, "Remove");
   await clickButton(page, "Finish");
-  await expect(page.getByRole("heading", { name: "Review Swipes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Remove 1 song?" })).toBeVisible();
 
   await page.reload();
 
-  await expect(page.getByRole("button", { name: "Delete Tracks" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove 1 Song" })).toBeVisible();
 });
 
 test("refreshing after a submission does not submit again", async ({ page }) => {
@@ -210,7 +210,7 @@ test("refreshing during a submission returns to review without submitting again"
 
   await page.reload();
 
-  await expect(page.getByRole("button", { name: "Delete Tracks" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove 1 Song" })).toBeVisible();
   expect(submissionIds).toHaveLength(1);
 });
 
