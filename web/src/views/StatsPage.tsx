@@ -1,55 +1,63 @@
 "use client";
 
-import { useGetUserSwipeStats } from "@/api/generated/stats";
+import { Play } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useListPlaylists } from "@/api/generated/playlists";
+import { useGetGlobalSwipeStats, useGetUserSwipeStats } from "@/api/generated/stats";
 import Page from "@/components/layout/Page";
 import ErrorState from "@/components/states/ErrorState";
 import LoadingState from "@/components/states/LoadingState";
-import Card from "@/components/ui/cards/Card";
-import CounterCard from "@/components/ui/cards/CounterCard";
-import Image from "@/components/ui/Image";
-import { useProtectedContext } from "@/features/session/auth/ProtectedContext";
-import { extractImageUrl, formatCount, formatPercentage } from "@/lib/utils";
+import MessageState from "@/components/states/MessageState";
+import CleanedPlaylists from "@/features/statistics/components/CleanedPlaylists";
+import CutArtists from "@/features/statistics/components/CutArtists";
+import DecadeChart from "@/features/statistics/components/DecadeChart";
+import Graveyard from "@/features/statistics/components/Graveyard";
+import SwipeCounts from "@/features/statistics/components/SwipeCounts";
+import VerdictCard from "@/features/statistics/components/VerdictCard";
+import { KAOMOJIS } from "@/lib/constants";
 
 const StatsPage = () => {
-  const { user } = useProtectedContext();
-  const { data: metrics, isSuccess, isLoading } = useGetUserSwipeStats();
+  const router = useRouter();
+  const userStats = useGetUserSwipeStats();
+  const globalStats = useGetGlobalSwipeStats();
+  const { data: playlists, isLoading: isLoadingPlaylists } = useListPlaylists();
 
-  if (isLoading) return <LoadingState message="Loading statistics..." />;
-  if (!isSuccess) return <ErrorState message="Failed to Load Stats" />;
+  if (userStats.isLoading || globalStats.isLoading || isLoadingPlaylists) {
+    return <LoadingState message="Loading statistics..." />;
+  }
+  if (!userStats.isSuccess || !globalStats.isSuccess) {
+    return <ErrorState message="Failed to Load Stats" />;
+  }
+
+  const metrics = userStats.data;
+
+  if (metrics.num_swipes === 0) {
+    return (
+      <>
+        <h1 className="text-center py-2">Your Statistics</h1>
+        <MessageState
+          kaomoji={KAOMOJIS.uncertain}
+          title="Nothing to show yet"
+          subtitle={<p className="text-muted">Swipe a playlist to see your statistics.</p>}
+          actions={[
+            { label: "Choose a Playlist", icon: Play, onClick: () => router.push("/playlists") },
+          ]}
+        />
+      </>
+    );
+  }
 
   return (
-    <Page width="4xl" className="py-2">
+    <Page width="4xl" gap="sm" className="pt-2 pb-8">
       <h1 className="text-center">Your Statistics</h1>
-      <Card tone="muted" className="flex flex-col xs:flex-row xs:items-center gap-3">
-        <Image
-          src={extractImageUrl(user.images, "lg")}
-          className="aspect-square object-cover rounded-full size-16"
-          alt="Profile picture"
-        />
-        <div className="truncate *:truncate">
-          <h2>{user.display_name ?? "Unknown"}</h2>
-          <p className="text-muted text-sm">{user.email}</p>
-        </div>
-      </Card>
-      <div className="flex flex-col gap-3">
-        <CounterCard label="Total Swipes" amount={formatCount(metrics.num_swipes)} />
-        <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
-          <CounterCard
-            label="Total Dislikes"
-            tone="negative"
-            amount={formatCount(metrics.num_cuts)}
-          />
-          <CounterCard label="Total Likes" tone="positive" amount={formatCount(metrics.num_kept)} />
-        </div>
-        <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
-          <CounterCard label="Cut Rate" tone="muted" amount={formatPercentage(metrics.cut_rate)} />
-          <CounterCard
-            label="Playlists Cleaned"
-            tone="muted"
-            amount={formatCount(metrics.num_modified)}
-          />
-        </div>
+      <VerdictCard userCutRate={metrics.cut_rate} globalCutRate={globalStats.data.cut_rate} />
+      <SwipeCounts metrics={metrics} />
+      <div className="flex flex-col md:flex-row gap-4 empty:hidden">
+        {metrics.top_cut_artists.length > 0 && <CutArtists artists={metrics.top_cut_artists} />}
+        {metrics.decades.length > 0 && <DecadeChart decades={metrics.decades} />}
       </div>
+      {metrics.recent_cuts.length > 0 && <Graveyard cuts={metrics.recent_cuts} />}
+      <CleanedPlaylists playlistMetrics={metrics.playlists} playlists={playlists ?? []} />
     </Page>
   );
 };

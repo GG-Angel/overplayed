@@ -2,10 +2,12 @@ import { test as base, expect, type Locator, type Page, type Route } from "@play
 import type {
   AccessRequest,
   CurrentUserResponse,
+  GlobalSwipeMetricsResponse,
   PlaylistResponse,
   Problem,
   QueueOverviewResponse,
   TrackResponse,
+  UserSwipeMetricsResponse,
 } from "../src/api/generated/model";
 import type { GetAccessStatusQueryResult } from "../src/api/generated/queue";
 import { storageKeys } from "../src/lib/storage";
@@ -198,6 +200,49 @@ export const installFakePlaylist = async (page: Page) => {
   await page.route("**/api/playlists/playlist/tracks", (route) =>
     route.fulfill({ body: JSON.stringify(TRACK) })
   );
+};
+
+const GLOBAL_STATS: GlobalSwipeMetricsResponse = {
+  total_swipes: 1000,
+  total_cuts: 250,
+  cut_rate: 0.25,
+  total_sessions: 20,
+  total_users: 5,
+};
+
+export const USER_STATS: UserSwipeMetricsResponse = {
+  num_swipes: 40,
+  num_modified: 1,
+  num_cuts: 16,
+  num_kept: 24,
+  cut_rate: 0.4,
+  time_saved_ms: 3_600_000,
+  top_cut_artists: [{ name: "Overplayed Artist", num_cuts: 4 }],
+  decades: [
+    { decade: 2000, num_swipes: 20, num_cuts: 4, cut_rate: 0.2 },
+    { decade: 2010, num_swipes: 20, num_cuts: 12, cut_rate: 0.6 },
+  ],
+  recent_cuts: Array.from({ length: 14 }, (_, i) => ({
+    id: i + 1,
+    uri: `spotify:track:cut${i + 1}`,
+    name: `Cut song ${i + 1}`,
+    artist: "Overplayed Artist",
+    cover_url: null,
+  })),
+  playlists: [
+    {
+      playlist_id: PLAYLIST.id,
+      num_swipes: 40,
+      num_cuts: 16,
+      cut_rate: 0.4,
+      last_swiped_at: "2026-12-01T12:00:00Z",
+    },
+  ],
+};
+
+export const installFakeStats = async (page: Page, userStats: UserSwipeMetricsResponse) => {
+  await page.route("**/api/stats", (route) => route.fulfill({ json: GLOBAL_STATS }));
+  await page.route("**/api/stats/me", (route) => route.fulfill({ json: userStats }));
 };
 
 export const saveDislike = (page: Page) =>
