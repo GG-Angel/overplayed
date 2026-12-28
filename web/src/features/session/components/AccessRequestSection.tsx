@@ -10,6 +10,7 @@ import {
   useGetQueueOverview,
   useRequestAccess,
 } from "@/api/generated/queue";
+import Skeleton from "@/components/ui/Skeleton";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
 import AccessIntro from "./AccessIntro";
 import AccessRequestForm, { type AccessRequestFormValues } from "./AccessRequestForm";
@@ -93,7 +94,13 @@ const AccessRequestSection = () => {
 
   const renderRequest = () => {
     if (isLoading) {
-      return <h1 className="text-muted">Checking your place...</h1>;
+      return (
+        <>
+          <h1 className="text-muted">Checking your place...</h1>
+          <Skeleton className="h-14" />
+          <Skeleton radius="xs" className="w-36 h-5" />
+        </>
+      );
     }
 
     if (isOngoing(access)) {

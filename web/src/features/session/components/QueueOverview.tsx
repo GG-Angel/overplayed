@@ -73,8 +73,20 @@ const SlotCard = ({ owner, tilt }: { owner: SlotOwner; tilt: string }) => {
   );
 };
 
+const QueueOverviewSkeleton = () => (
+  <div className="flex flex-col items-center gap-8 w-full max-w-105">
+    <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
+      {SLOT_TILTS.map((tilt) => (
+        <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-32 sm:h-36", tilt)} />
+      ))}
+    </div>
+    <Skeleton className="w-75 h-9" />
+    <Skeleton className="w-64 h-12" />
+  </div>
+);
+
 const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
-  if (!overview) return <Skeleton tone="muted" className="w-full max-w-105 h-88" />;
+  if (!overview) return <QueueOverviewSkeleton />;
 
   const userPlace = access?.status === "in_queue" ? access.position_in_queue : undefined;
   const lineLength = Math.max(overview.num_waiting, userPlace ?? 0);

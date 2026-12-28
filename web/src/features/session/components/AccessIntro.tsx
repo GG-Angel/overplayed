@@ -26,7 +26,14 @@ const Title = ({ overview, access }: AccessIntroProps) => {
       </>
     );
   }
-  if (!overview) return "Request access.";
+  if (!overview) {
+    return (
+      <>
+        <span className="sr-only">Request access.</span>
+        <span className="block max-w-sm h-18 sm:h-20 md:h-24 rounded-xl bg-card animate-pulse" />
+      </>
+    );
+  }
   if (overview.open_slots === 0) {
     return (
       <>

@@ -88,7 +88,6 @@ const AccessRequestForm = ({
       />
 
       <Turnstile
-        className="min-h-16"
         ref={turnstileRef}
         onVerify={setTurnstileToken}
         onExpire={clearTurnstileToken}
