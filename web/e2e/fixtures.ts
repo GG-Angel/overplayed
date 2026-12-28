@@ -153,7 +153,14 @@ const TRACK: TrackResponse = {
     images: [],
     external_urls: { spotify: "https://open.spotify.com/album/album" },
   },
-  artists: [],
+  artists: [
+    {
+      id: "artist",
+      uri: "spotify:artist:artist",
+      name: "Artist",
+      external_urls: { spotify: "https://open.spotify.com/artist/artist" },
+    },
+  ],
   duration_ms: 1000,
   name: "Track",
   is_local: false,

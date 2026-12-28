@@ -101,6 +101,29 @@ test("removed tracks pile up behind the success message", async ({ page }) => {
   await expect(page).toHaveURL("/");
 });
 
+test("submitting sends every swipe with its track details", async ({ page }) => {
+  await openSavedSwipes(page);
+  await page.route("**/api/playlists/playlist/swipes", (route) =>
+    route.fulfill({ json: { backup_playlist: null } })
+  );
+  const submission = page.waitForRequest("**/api/playlists/playlist/swipes");
+
+  await clickButton(page, "Finish");
+  await clickButton(page, "Delete Tracks");
+
+  expect((await submission).postDataJSON().swipes).toEqual([
+    {
+      uri: "spotify:track:track",
+      name: "Track",
+      artist: "Artist",
+      cover_url: null,
+      duration_ms: 1000,
+      release_year: 2026,
+      was_cut: true,
+    },
+  ]);
+});
+
 test("Back leaves without asking and returning restores the swipe", async ({ page }) => {
   await openSavedSwipes(page);
 

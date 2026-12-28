@@ -26,6 +26,7 @@ export * from './playlistTracksResponse';
 export * from './problem';
 export * from './queuedUserStatusResponse';
 export * from './queueOverviewResponse';
+export * from './swipedTrackForm';
 export * from './swipesForm';
 export * from './swipesFormOptions';
 export * from './swipesResponse';
