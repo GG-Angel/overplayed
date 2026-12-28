@@ -22,7 +22,7 @@ const SwipeDemo = dynamic(() => import("@/features/landing/components/SwipeDemo"
 const GlobalStats = () => {
   const { data: metrics } = useGetGlobalSwipeStats();
 
-  if (!metrics) return <Skeleton tone="muted" className="h-18 sm:h-20 xl:h-24" />;
+  if (!metrics) return <Skeleton className="h-18 sm:h-20 xl:h-24" />;
 
   return (
     <p className="text-3xl sm:text-4xl xl:text-5xl font-semibold tracking-tighter">

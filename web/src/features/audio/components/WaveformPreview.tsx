@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import WaveSurfer from "wavesurfer.js";
+import Skeleton from "@/components/ui/Skeleton";
 import { cn } from "@/lib/utils";
 import useWaveformStyle from "../hooks/useWaveformStyle";
 import { WAVEFORM_OPTIONS } from "../waveformOptions";
-import WaveformSkeleton from "./WaveformSkeleton";
 
 const SAMPLE_URL =
   "https://cdn.jsdelivr.net/gh/katspaugh/wavesurfer.js@8.1.7/examples/audio/mono.mp3";
@@ -35,7 +35,7 @@ const WaveformPreview = () => {
   return (
     <>
       <div ref={containerRef} className={cn("h-full", styleClassName, !isReady && "invisible")} />
-      {!isReady && <WaveformSkeleton />}
+      {!isReady && <Skeleton className="absolute inset-0" />}
     </>
   );
 };

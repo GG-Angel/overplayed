@@ -100,7 +100,7 @@ const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
 
   return (
     <div className="relative w-75 h-16.25">
-      <Skeleton radius="xs" className="absolute inset-0" />
+      <Skeleton className="absolute inset-0" />
       <div
         ref={containerRef}
         className="cf-turnstile relative"

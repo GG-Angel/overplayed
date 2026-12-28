@@ -1,10 +1,8 @@
+import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import Card, { type CardProps } from "./cards/Card";
 
-export type SkeletonProps = CardProps;
-
-const Skeleton = ({ className, ...props }: SkeletonProps) => (
-  <Card className={cn("animate-pulse", className)} {...props} />
+const Skeleton = ({ className, ...props }: ComponentProps<"span">) => (
+  <span className={cn("block rounded-lg bg-faded animate-pulse", className)} {...props} />
 );
 
 export default Skeleton;

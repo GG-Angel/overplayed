@@ -15,10 +15,10 @@ const AccessRequestSection = dynamic(
         <section className="flex flex-col gap-6 w-full max-w-lg">
           <AccessIntro overview={undefined} access={undefined} />
           <div className="flex flex-col gap-4">
-            <Skeleton className="h-20" />
-            <Skeleton radius="xs" className="w-75 h-16.25" />
-            <Skeleton radius="xs" className="h-10" />
-            <Skeleton radius="xs" className="w-52 h-5" />
+            <Skeleton className="h-24" />
+            <Skeleton className="w-75 h-16.25" />
+            <Skeleton className="h-10" />
+            <Skeleton className="w-52 h-5" />
           </div>
         </section>
         <QueueOverview overview={undefined} access={undefined} />

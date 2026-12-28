@@ -2,6 +2,7 @@ import { Pause, Play } from "lucide-react";
 import { lazy, useCallback, useRef, useState } from "react";
 import IconButton from "@/components/ui/buttons/IconButton";
 import Card from "@/components/ui/cards/Card";
+import Skeleton from "@/components/ui/Skeleton";
 import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { PREVIEW_SHORTCUTS } from "@/lib/shortcuts";
@@ -9,7 +10,6 @@ import { loadFromStorage, storageKeys } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import VolumeControl from "./VolumeControl";
 import type { WaveformHandler } from "./Waveform";
-import WaveformSkeleton from "./WaveformSkeleton";
 
 const Waveform = lazy(() => import("./Waveform"));
 
@@ -107,7 +107,14 @@ const AudioPlayer = ({
           onReady={() => setDrawnAudio(audio)}
           className={cn("absolute inset-0 min-w-1", !isDrawn && "invisible")}
         />
-        {!isDrawn && <WaveformSkeleton message={message} />}
+        {!isDrawn &&
+          (message ? (
+            <p className="absolute inset-0 grid place-items-center rounded-lg bg-card-border text-muted">
+              {message}
+            </p>
+          ) : (
+            <Skeleton className="absolute inset-0" />
+          ))}
       </div>
       <VolumeControl
         volume={volume}

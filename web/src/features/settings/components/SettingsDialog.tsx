@@ -3,8 +3,8 @@ import { lazy, Suspense } from "react";
 import Modal from "@/components/ui/Modal";
 import ModalSection from "@/components/ui/ModalSection";
 import Select from "@/components/ui/Select";
+import Skeleton from "@/components/ui/Skeleton";
 import Switch from "@/components/ui/Switch";
-import WaveformSkeleton from "@/features/audio/components/WaveformSkeleton";
 import { useSettingsStore } from "../store/settingsStore";
 import { WAVEFORM_COLORS, type WaveformColors } from "../waveformColors";
 import SettingsRow from "./SettingsRow";
@@ -28,7 +28,7 @@ const SettingsDialog = () => {
       <ModalSection title="Waveform" description="How each song looks in the player.">
         <div aria-hidden="true" className="bg-background p-4">
           <div className="relative h-12">
-            <Suspense fallback={<WaveformSkeleton />}>
+            <Suspense fallback={<Skeleton className="absolute inset-0" />}>
               <WaveformPreview />
             </Suspense>
           </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { QueueOverviewResponse } from "@/api/generated/model";
 import type { GetAccessStatusQueryResult } from "@/api/generated/queue";
+import Skeleton from "@/components/ui/Skeleton";
 
 type AccessIntroProps = {
   overview: QueueOverviewResponse | undefined;
@@ -30,7 +31,7 @@ const Title = ({ overview, access }: AccessIntroProps) => {
     return (
       <>
         <span className="sr-only">Request access.</span>
-        <span className="block max-w-sm h-18 sm:h-20 md:h-24 rounded-xl bg-card animate-pulse" />
+        <Skeleton className="max-w-sm h-18 sm:h-20 md:h-24" />
       </>
     );
   }
