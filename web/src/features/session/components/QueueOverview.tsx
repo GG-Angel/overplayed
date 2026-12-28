@@ -50,7 +50,7 @@ const describeQueue = (
   }
 
   const line = num_waiting === 0 ? "No line right now." : `${formatPeople(num_waiting)} in line.`;
-  if (access?.status === "active") return line;
+  if (access?.status === "active" || access?.status === "confirmation_pending") return line;
   if (next_available_time) {
     return `${line} Join now to start around ${formatDateTime(next_available_time)}.`;
   }

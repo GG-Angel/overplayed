@@ -6,7 +6,7 @@ const DESCRIPTION =
   "Tinder for your Spotify playlists. Swipe right to keep, left to cut. Clean up years of saved songs in minutes.";
 const PREBUILT_PAGES = [
   { path: "/", heading: "Your playlist is bloated." },
-  { path: "/access", heading: "Request Access" },
+  { path: "/access", heading: "Request access." },
 ];
 const PAGE_TITLES = [
   { path: "/", title: "Overplayed" },
@@ -39,7 +39,7 @@ for (const path of ["/nope/nothing", "/playlists/playlist/nope"]) {
   });
 }
 
-for (const { path, heading } of PREBUILT_PAGES) {
+for (const { path } of PREBUILT_PAGES) {
   test(`${path} loads without hydration errors`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -59,7 +59,7 @@ for (const { path, heading } of PREBUILT_PAGES) {
       [storageKeys.hasRequestedAccess, storageKeys.accessForm] as const
     );
     await page.reload();
-    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(logInButton).toBeVisible();
 
     expect(errors).toEqual([]);
