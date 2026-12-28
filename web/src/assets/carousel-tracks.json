@@ -1088,64 +1088,6 @@
     "external_ids": { "isrc": "NLCY30801834" }
   },
   {
-    "id": "11Iv8RCFmeImLOpaHYxKb4",
-    "uri": "spotify:track:11Iv8RCFmeImLOpaHYxKb4",
-    "explicit": false,
-    "album": {
-      "id": "774YoW7RL5qzrPdZFi8xJE",
-      "uri": "spotify:album:774YoW7RL5qzrPdZFi8xJE",
-      "album_type": "single",
-      "images": [
-        {
-          "width": 640,
-          "height": 640,
-          "url": "https://i.scdn.co/image/ab67616d0000b273695991d6f4a544a05df4c1c0"
-        },
-        {
-          "width": 300,
-          "height": 300,
-          "url": "https://i.scdn.co/image/ab67616d00001e02695991d6f4a544a05df4c1c0"
-        },
-        {
-          "width": 64,
-          "height": 64,
-          "url": "https://i.scdn.co/image/ab67616d00004851695991d6f4a544a05df4c1c0"
-        }
-      ],
-      "name": "Stereo Love",
-      "release_date": "2009-01-01",
-      "artists": [
-        {
-          "id": "6XwwFnewNgWp81MYMK8zLq",
-          "uri": "spotify:artist:6XwwFnewNgWp81MYMK8zLq",
-          "name": "Edward Maya",
-          "external_urls": { "spotify": "https://open.spotify.com/artist/6XwwFnewNgWp81MYMK8zLq" }
-        }
-      ],
-      "total_tracks": 12,
-      "external_urls": { "spotify": "https://open.spotify.com/album/774YoW7RL5qzrPdZFi8xJE" }
-    },
-    "artists": [
-      {
-        "id": "6XwwFnewNgWp81MYMK8zLq",
-        "uri": "spotify:artist:6XwwFnewNgWp81MYMK8zLq",
-        "name": "Edward Maya",
-        "external_urls": { "spotify": "https://open.spotify.com/artist/6XwwFnewNgWp81MYMK8zLq" }
-      },
-      {
-        "id": "34dZRjYum6vVBGslgYaBtB",
-        "uri": "spotify:artist:34dZRjYum6vVBGslgYaBtB",
-        "name": "Vika Jigulina",
-        "external_urls": { "spotify": "https://open.spotify.com/artist/34dZRjYum6vVBGslgYaBtB" }
-      }
-    ],
-    "duration_ms": 184015,
-    "name": "Stereo Love",
-    "is_local": false,
-    "external_urls": { "spotify": "https://open.spotify.com/track/11Iv8RCFmeImLOpaHYxKb4" },
-    "external_ids": { "isrc": null }
-  },
-  {
     "id": "7MmG8p0F9N3C4AXdK6o6Eb",
     "uri": "spotify:track:7MmG8p0F9N3C4AXdK6o6Eb",
     "explicit": false,
@@ -1693,70 +1635,6 @@
     "name": "Club classics",
     "is_local": false,
     "external_urls": { "spotify": "https://open.spotify.com/track/0CySZwyRJ0vyUqtSjM9i2k" },
-    "external_ids": { "isrc": null }
-  },
-  {
-    "id": "2DYEpPQYwuaKORz2slWUfH",
-    "uri": "spotify:track:2DYEpPQYwuaKORz2slWUfH",
-    "explicit": false,
-    "album": {
-      "id": "2WruUIeVL07lON0EIRNKT6",
-      "uri": "spotify:album:2WruUIeVL07lON0EIRNKT6",
-      "album_type": "single",
-      "images": [
-        {
-          "width": 640,
-          "height": 640,
-          "url": "https://i.scdn.co/image/ab67616d0000b273bd744471cac5f11b4aa5d17c"
-        },
-        {
-          "width": 300,
-          "height": 300,
-          "url": "https://i.scdn.co/image/ab67616d00001e02bd744471cac5f11b4aa5d17c"
-        },
-        {
-          "width": 64,
-          "height": 64,
-          "url": "https://i.scdn.co/image/ab67616d00004851bd744471cac5f11b4aa5d17c"
-        }
-      ],
-      "name": "Rewind featuring bladee",
-      "release_date": "2024-10-10",
-      "artists": [
-        {
-          "id": "25uiPmTg16RbhZWAqwLBy5",
-          "uri": "spotify:artist:25uiPmTg16RbhZWAqwLBy5",
-          "name": "Charli xcx",
-          "external_urls": { "spotify": "https://open.spotify.com/artist/25uiPmTg16RbhZWAqwLBy5" }
-        }
-      ],
-      "total_tracks": 1,
-      "external_urls": { "spotify": "https://open.spotify.com/album/2WruUIeVL07lON0EIRNKT6" }
-    },
-    "artists": [
-      {
-        "id": "25uiPmTg16RbhZWAqwLBy5",
-        "uri": "spotify:artist:25uiPmTg16RbhZWAqwLBy5",
-        "name": "Charli xcx",
-        "external_urls": { "spotify": "https://open.spotify.com/artist/25uiPmTg16RbhZWAqwLBy5" }
-      },
-      {
-        "id": "2xvtxDNInKDV4AvGmjw6d1",
-        "uri": "spotify:artist:2xvtxDNInKDV4AvGmjw6d1",
-        "name": "Bladee",
-        "external_urls": { "spotify": "https://open.spotify.com/artist/2xvtxDNInKDV4AvGmjw6d1" }
-      },
-      {
-        "id": "335TWGWGFan4vaacJzSiU8",
-        "uri": "spotify:artist:335TWGWGFan4vaacJzSiU8",
-        "name": "A. G. Cook",
-        "external_urls": { "spotify": "https://open.spotify.com/artist/335TWGWGFan4vaacJzSiU8" }
-      }
-    ],
-    "duration_ms": 162921,
-    "name": "Rewind featuring bladee",
-    "is_local": false,
-    "external_urls": { "spotify": "https://open.spotify.com/track/2DYEpPQYwuaKORz2slWUfH" },
     "external_ids": { "isrc": null }
   },
   {
@@ -2463,58 +2341,6 @@
     "name": "movies for guys",
     "is_local": false,
     "external_urls": { "spotify": "https://open.spotify.com/track/30YaPM8Aba7TVcyaiZFbWC" },
-    "external_ids": { "isrc": null }
-  },
-  {
-    "id": "3Om0j8yTp9MMMvrf4Xe94N",
-    "uri": "spotify:track:3Om0j8yTp9MMMvrf4Xe94N",
-    "explicit": false,
-    "album": {
-      "id": "01Si4JV49tWw0ZI3o9L7VQ",
-      "uri": "spotify:album:01Si4JV49tWw0ZI3o9L7VQ",
-      "album_type": "single",
-      "images": [
-        {
-          "width": 640,
-          "height": 640,
-          "url": "https://i.scdn.co/image/ab67616d0000b273a8a908e872460de06f5df1e2"
-        },
-        {
-          "width": 300,
-          "height": 300,
-          "url": "https://i.scdn.co/image/ab67616d00001e02a8a908e872460de06f5df1e2"
-        },
-        {
-          "width": 64,
-          "height": 64,
-          "url": "https://i.scdn.co/image/ab67616d00004851a8a908e872460de06f5df1e2"
-        }
-      ],
-      "name": "So What If I'm A Freak",
-      "release_date": "2024-04-03",
-      "artists": [
-        {
-          "id": "6TsAG8Ve1icEC8ydeHm3C8",
-          "uri": "spotify:artist:6TsAG8Ve1icEC8ydeHm3C8",
-          "name": "Snow Strippers",
-          "external_urls": { "spotify": "https://open.spotify.com/artist/6TsAG8Ve1icEC8ydeHm3C8" }
-        }
-      ],
-      "total_tracks": 1,
-      "external_urls": { "spotify": "https://open.spotify.com/album/01Si4JV49tWw0ZI3o9L7VQ" }
-    },
-    "artists": [
-      {
-        "id": "6TsAG8Ve1icEC8ydeHm3C8",
-        "uri": "spotify:artist:6TsAG8Ve1icEC8ydeHm3C8",
-        "name": "Snow Strippers",
-        "external_urls": { "spotify": "https://open.spotify.com/artist/6TsAG8Ve1icEC8ydeHm3C8" }
-      }
-    ],
-    "duration_ms": 146865,
-    "name": "So What If I'm A Freak",
-    "is_local": false,
-    "external_urls": { "spotify": "https://open.spotify.com/track/3Om0j8yTp9MMMvrf4Xe94N" },
     "external_ids": { "isrc": null }
   },
   {
