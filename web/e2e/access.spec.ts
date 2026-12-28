@@ -45,7 +45,7 @@ test("a new user follows their request from the form to logging in", async ({ pa
   await skipToNextRefresh(page);
 
   await expect(page.getByText(`${EMAIL} is #2 in line.`)).toBeVisible();
-  await expect(page.getByText(/Access opens at .*2099/)).toBeVisible();
+  await expect(page.getByText(/Access opens at \w+, Jan 1/)).toBeVisible();
 
   queueApi.setAccess(buildQueuedAccess({ position: 1, startTime: null }));
   await skipToNextRefresh(page);
