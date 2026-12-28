@@ -1,7 +1,10 @@
 from uuid import UUID, uuid4
 
-from src.database.schemas import SwipeSession, User
+from sqlalchemy import func, select
+
+from src.database.schemas import SwipedTrack, SwipeSession, User
 from src.database.service import DatabaseService
+from tests.helpers import build_swiped_track
 
 
 async def test_records_sessions_that_share_a_snapshot(db_sessionmaker):
@@ -18,6 +21,8 @@ async def test_records_a_submission_once(db_sessionmaker):
     await _record(db_sessionmaker, user_id="alice", submission_id=submission_id)
 
     assert await _count_sessions(db_sessionmaker) == 1
+    async with db_sessionmaker() as db_session:
+        assert await db_session.scalar(select(func.count(SwipedTrack.id))) == 1
 
 
 async def _record(db_sessionmaker, *, user_id: str, submission_id: UUID) -> None:
@@ -33,6 +38,7 @@ async def _record(db_sessionmaker, *, user_id: str, submission_id: UUID) -> None
                 total_tracks=10,
                 tracks_swiped=5,
                 tracks_cut=1,
+                swiped_tracks=[build_swiped_track()],
             )
         )
 

@@ -1,7 +1,7 @@
 from fastapi import BackgroundTasks
 
 from src.core.problems import InvalidSwipesError
-from src.database.schemas import SwipeSession, User
+from src.database.schemas import SwipedTrack, SwipeSession, User
 from src.database.service import DatabaseService
 from src.services.spotify.models import LIKED_SONGS_ID, Playlist
 from src.services.spotify.service import SpotifyService
@@ -19,21 +19,22 @@ class SwipeService:
         form: SwipesForm,
         background_tasks: BackgroundTasks,
     ) -> Playlist | None:
-        if len(form.uris) > form.tracks_swiped:
+        cut_uris = [swipe.uri for swipe in form.swipes if swipe.was_cut]
+        if not cut_uris:
             raise InvalidSwipesError()
 
         source = await self.spotify.get_playlist(playlist_id)
         backup = None
         if form.options.backup_enabled:
             backup = await self.spotify.back_up_tracks(
-                source, form.uris, form.submission_id
+                source, cut_uris, form.submission_id
             )
 
-        await self.spotify.remove_playlist_tracks(source.id, form.uris)
+        await self.spotify.remove_playlist_tracks(source.id, cut_uris)
         if form.options.remove_from_likes and playlist_id != LIKED_SONGS_ID:
-            await self.spotify.remove_playlist_tracks(LIKED_SONGS_ID, form.uris)
+            await self.spotify.remove_playlist_tracks(LIKED_SONGS_ID, cut_uris)
 
-        if form.tracks_swiped <= source.tracks.total:
+        if len(form.swipes) <= source.tracks.total:
             background_tasks.add_task(self._record_swipes, source, form)
         return backup
 
@@ -54,7 +55,11 @@ class SwipeService:
                 playlist_id=source.id,
                 snapshot_id=source.snapshot_id,
                 total_tracks=source.tracks.total,
-                tracks_swiped=form.tracks_swiped,
-                tracks_cut=len(form.uris),
+                tracks_swiped=len(form.swipes),
+                tracks_cut=sum(swipe.was_cut for swipe in form.swipes),
+                swiped_tracks=[
+                    SwipedTrack(**swipe.model_dump(mode="json"))
+                    for swipe in form.swipes
+                ],
             )
         )

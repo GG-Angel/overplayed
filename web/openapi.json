@@ -588,7 +588,7 @@
                 },
                 "example": {
                   "type": "invalid-swipes",
-                  "title": "More tracks were cut than swiped.",
+                  "title": "No tracks were cut.",
                   "status": 400,
                   "detail": "Additional error context."
                 }
@@ -2025,6 +2025,68 @@
         ],
         "title": "QueuedUserStatusResponse"
       },
+      "SwipedTrackForm": {
+        "properties": {
+          "uri": {
+            "type": "string",
+            "pattern": "^spotify:track:[0-9A-Za-z]{22}$",
+            "title": "Uri"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "artist": {
+            "type": "string",
+            "title": "Artist"
+          },
+          "cover_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2083,
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Url"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Duration Ms"
+          },
+          "release_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release Year"
+          },
+          "was_cut": {
+            "type": "boolean",
+            "title": "Was Cut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uri",
+          "name",
+          "artist",
+          "cover_url",
+          "duration_ms",
+          "release_year",
+          "was_cut"
+        ],
+        "title": "SwipedTrackForm"
+      },
       "SwipesForm": {
         "properties": {
           "submission_id": {
@@ -2035,27 +2097,20 @@
           "options": {
             "$ref": "#/components/schemas/SwipesFormOptions"
           },
-          "uris": {
+          "swipes": {
             "items": {
-              "type": "string",
-              "pattern": "^spotify:track:[0-9A-Za-z]{22}$"
+              "$ref": "#/components/schemas/SwipedTrackForm"
             },
             "type": "array",
             "minItems": 1,
-            "title": "Uris"
-          },
-          "tracks_swiped": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "Tracks Swiped"
+            "title": "Swipes"
           }
         },
         "type": "object",
         "required": [
           "submission_id",
           "options",
-          "uris",
-          "tracks_swiped"
+          "swipes"
         ],
         "title": "SwipesForm"
       },

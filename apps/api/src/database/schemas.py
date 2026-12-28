@@ -15,7 +15,7 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database.base import Base
 
@@ -82,6 +82,23 @@ class SwipeSession(Base):
         server_default=func.now(),
         nullable=False,
     )
+    swiped_tracks: Mapped[list["SwipedTrack"]] = relationship()
+
+
+class SwipedTrack(Base):
+    __tablename__ = "swiped_tracks"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey(SwipeSession.id, ondelete="CASCADE"), index=True, nullable=False
+    )
+    uri: Mapped[str] = mapped_column(String(255), nullable=False)
+    name: Mapped[str] = mapped_column(Text, nullable=False)
+    artist: Mapped[str] = mapped_column(Text, nullable=False)
+    cover_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    duration_ms: Mapped[int] = mapped_column(nullable=False)
+    release_year: Mapped[int | None] = mapped_column(nullable=True)
+    was_cut: Mapped[bool] = mapped_column(nullable=False)
 
 
 class AccessRequestRow(Base):

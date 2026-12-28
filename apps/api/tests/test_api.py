@@ -30,6 +30,7 @@ EMAIL = "a@x.com"
 ISRC = "USABC1234567"
 BACKUP_ID = "b" * 22
 UNKNOWN_ID = "x" * 22
+COVER_URL = "https://cdn.x.com/cover.jpg"
 
 
 @pytest.fixture
@@ -103,6 +104,18 @@ async def request_access(client, *, email=EMAIL, turnstile_token="valid"):
     )
 
 
+def build_swipe(number):
+    return {
+        "uri": build_track_uri(number),
+        "name": f"Track {number}",
+        "artist": "Artist",
+        "cover_url": COVER_URL,
+        "duration_ms": 1000,
+        "release_year": 2015,
+        "was_cut": number == 1,
+    }
+
+
 async def submit_swipes(client, *, submission_id=None):
     """Swipe through three tracks, cutting one and backing it up."""
     return await client.post(
@@ -110,8 +123,7 @@ async def submit_swipes(client, *, submission_id=None):
         json={
             "submission_id": submission_id or str(uuid4()),
             "options": {"backup_enabled": True, "remove_from_likes": False},
-            "uris": [build_track_uri(1)],
-            "tracks_swiped": 3,
+            "swipes": [build_swipe(number) for number in (1, 2, 3)],
         },
     )
 

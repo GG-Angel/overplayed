@@ -19,7 +19,7 @@ from spotipy import SpotifyException
 
 
 class InvalidSwipesError(BadRequestProblem):
-    title = "More tracks were cut than swiped."
+    title = "No tracks were cut."
 
 
 class UnknownSpotifyUserError(BadRequestProblem):
