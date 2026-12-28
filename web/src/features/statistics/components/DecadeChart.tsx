@@ -19,7 +19,7 @@ const DecadeChart = ({ decades }: DecadeChartProps) => {
   return (
     <StatsSection
       title={`The ${worst.decade}s aged worst`}
-      subtitle="The biggest share of your cuts came from here."
+      subtitle="You cut this decade the most."
       className="md:flex-1"
     >
       <ul className="grid flex-1 grid-flow-col auto-cols-fr text-xs">
