@@ -87,7 +87,6 @@ const Waveform = ({
     const unsubs = [
       ws.current.on("ready", () => {
         ws.current?.setVolume(volumeRef.current);
-        ws.current?.play().catch(ignoreExpectedErrors);
         callbacks.current.onReady?.();
       }),
       ws.current.on("finish", () => {
@@ -120,6 +119,7 @@ const Waveform = ({
       return;
     }
     ws.current.loadBlob(audio).catch(ignoreExpectedErrors);
+    ws.current.play().catch(ignoreExpectedErrors);
   }, [audio]);
 
   useImperativeHandle(waveformRef, () => {
