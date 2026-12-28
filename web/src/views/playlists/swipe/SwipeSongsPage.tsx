@@ -3,12 +3,12 @@
 import { Check, Shuffle, Undo } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
-import { useTrackPreview } from "@/api/queries";
 import Page from "@/components/layout/Page";
 import PillButton from "@/components/ui/buttons/PillButton";
 import { Spinner } from "@/components/ui/Spinner";
 import AudioPlayer from "@/features/audio/components/PreviewPlayer";
 import usePreloadTrackAudio from "@/features/audio/hooks/usePreloadTrackAudio";
+import usePreviewAudio from "@/features/audio/hooks/usePreviewAudio";
 import ShortcutsHelp from "@/features/swipe/components/ShortcutsHelp";
 import SwipeButtons from "@/features/swipe/components/SwipeButtons";
 import type { SwipeCardController, SwipeDirection } from "@/features/swipe/components/SwipeCard";
@@ -37,7 +37,7 @@ const SwipeSongsPage = () => {
   const router = useRouter();
 
   const currentTrack = tracks.at(currentIndex);
-  const currentPreview = useTrackPreview(currentTrack?.external_ids.isrc);
+  const previewAudio = usePreviewAudio(currentTrack?.external_ids.isrc);
   const hasReachedEnd = currentIndex >= tracks.length;
   const canUndoOrFinish = !isSwiping && currentIndex > 0;
   const canSwipe = !isSwiping && !hasReachedEnd;
@@ -151,9 +151,9 @@ const SwipeSongsPage = () => {
         </div>
       </div>
       <AudioPlayer
-        preview={currentPreview.data}
-        isLoading={currentPreview.isLoading}
-        isError={currentPreview.isError}
+        audio={previewAudio.data}
+        isLoading={previewAudio.isLoading}
+        isError={previewAudio.isError}
         className="w-full max-w-3xl phone-landscape:col-start-3 phone-landscape:row-start-1 phone-landscape:self-end phone-landscape:justify-center"
         shortcutsEnabled={!isShortcutsModalOpen}
       />

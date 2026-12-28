@@ -36,7 +36,7 @@ const releaseMedia = (media: HTMLAudioElement) => {
 };
 
 type WaveformProps = {
-  url: string | null | undefined;
+  audio: Blob | null | undefined;
   waveformRef: Ref<WaveformHandler>;
   volume?: number;
   className?: string;
@@ -46,7 +46,7 @@ type WaveformProps = {
 };
 
 const Waveform = ({
-  url,
+  audio,
   waveformRef,
   volume = 1,
   className,
@@ -111,16 +111,16 @@ const Waveform = ({
     ws.current?.setVolume(volume);
   }, [volume]);
 
-  // load audio when the URL changes
+  // load audio when the track changes
   useEffect(() => {
     if (!ws.current) return;
 
-    if (!url) {
+    if (!audio) {
       ws.current.pause();
       return;
     }
-    ws.current.load(url).catch(ignoreExpectedErrors);
-  }, [url]);
+    ws.current.loadBlob(audio).catch(ignoreExpectedErrors);
+  }, [audio]);
 
   useImperativeHandle(waveformRef, () => {
     const skipPlayback = (direction: "forward" | "backward") => {
