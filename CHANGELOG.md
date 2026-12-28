@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/GG-Angel/overplayed/compare/v1.4.0...v1.5.0) (2026-12-28)
+
+
+### Features
+
+* **ui:** redesign the landing and access pages, polish review and statistics ([#188](https://github.com/GG-Angel/overplayed/issues/188)) ([ff2403a](https://github.com/GG-Angel/overplayed/commit/ff2403ab93c71d6476646f545c3e60c3220069c8))
+
+
+### Bug Fixes
+
+* **api:** sort playlists cut in descending order ([c1df4df](https://github.com/GG-Angel/overplayed/commit/c1df4df0ef479bd34d01bbb188b4fb79fda92212))
+* **api:** upgrade mako to resolve a path traversal advisory ([#190](https://github.com/GG-Angel/overplayed/issues/190)) ([3726bc4](https://github.com/GG-Angel/overplayed/commit/3726bc4def2bc6573aba0285014c9e8563351ffc))
+* **web:** submit swipes from the review page and tidy the decade chart ([#187](https://github.com/GG-Angel/overplayed/issues/187)) ([dd72855](https://github.com/GG-Angel/overplayed/commit/dd728551e23e212cf2c7d7cb3e774b4c382a3e4c))
+
 ## [1.4.0](https://github.com/GG-Angel/overplayed/compare/v1.3.0...v1.4.0) (2026-12-28)
 
 
