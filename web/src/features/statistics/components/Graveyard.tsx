@@ -21,13 +21,16 @@ const Graveyard = ({ cuts }: GraveyardProps) => {
       <ul className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-4">
         {shownCuts.map(({ id, uri, name, artist, cover_url }) => (
           <li key={id} className="min-w-0">
-            <ExternalLink href={`https://open.spotify.com/track/${uri.split(":").at(-1)}`}>
+            <ExternalLink
+              href={`https://open.spotify.com/track/${uri.split(":").at(-1)}`}
+              className="group hover:no-underline"
+            >
               <Image
                 src={fallbackImageUrl(cover_url)}
                 alt=""
                 className="aspect-square rounded-lg"
               />
-              <p className="mt-2 truncate text-sm font-medium">{name}</p>
+              <p className="mt-2 truncate text-sm font-medium group-hover:underline">{name}</p>
               <p className="truncate text-xs text-muted">{artist}</p>
             </ExternalLink>
           </li>
