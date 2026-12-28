@@ -1,0 +1,107 @@
+import { Key } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useListPlaylists } from "@/api/generated/playlists";
+import { useGetGlobalSwipeStats } from "@/api/generated/stats";
+import Button from "@/components/ui/buttons/Button";
+import { Spinner } from "@/components/ui/Spinner";
+import SpotifyIcon from "@/components/ui/SpotifyIcon";
+import useAuth from "@/features/session/auth/useAuth";
+import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
+import { loadFromStorage, storageKeys } from "@/lib/storage";
+
+const Tagline = () => (
+  <p className="text-lg text-muted">Tinder for your playlists. Right to keep, left to cut.</p>
+);
+
+type VisitorCallToActionProps = {
+  onLogIn: () => void;
+};
+
+const VisitorCallToAction = ({ onLogIn }: VisitorCallToActionProps) => {
+  const router = useRouter();
+  const [hasRequestedAccess, setHasRequestedAccess] = useState(false);
+
+  useEffect(() => {
+    setHasRequestedAccess(loadFromStorage(localStorage, storageKeys.hasRequestedAccess, false));
+  }, []);
+
+  return (
+    <>
+      <Tagline />
+      <div className="flex flex-wrap gap-3">
+        {hasRequestedAccess && (
+          <Button icon={SpotifyIcon} size="lg" onClick={onLogIn}>
+            Log in with Spotify
+          </Button>
+        )}
+        <Button
+          icon={Key}
+          size="lg"
+          variant={hasRequestedAccess ? "secondary" : "primary"}
+          onClick={() => router.push("/access")}
+        >
+          Request Access
+        </Button>
+      </div>
+    </>
+  );
+};
+
+const UserCallToAction = () => {
+  const router = useRouter();
+  const { data: metrics } = useGetGlobalSwipeStats();
+  const { data: playlists } = useListPlaylists();
+
+  const largestPlaylist = playlists
+    ?.filter(({ id }) => id !== LIKED_SONGS_PLAYLIST_ID)
+    .sort((a, b) => b.tracks.total - a.tracks.total)
+    .at(0);
+
+  if (!largestPlaylist || !metrics) {
+    return (
+      <>
+        <Tagline />
+        <Button icon={SpotifyIcon} size="lg" onClick={() => router.push("/playlists")}>
+          View your playlists
+        </Button>
+      </>
+    );
+  }
+
+  const { id, name, tracks } = largestPlaylist;
+
+  return (
+    <>
+      <p className="text-lg text-muted wrap-anywhere">
+        <span className="text-foreground">{name}</span> has {tracks.total.toLocaleString()} tracks.
+        You could probably cut {Math.round(tracks.total * metrics.cut_rate).toLocaleString()}.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <Button size="lg" onClick={() => router.push(`/playlists/${id}/swipe`)}>
+          Start swiping it
+        </Button>
+        <Button size="lg" variant="tertiary" onClick={() => router.push("/playlists")}>
+          All playlists
+        </Button>
+      </div>
+    </>
+  );
+};
+
+const CallToAction = () => {
+  const { user, isLoading, login } = useAuth();
+
+  if (isLoading) {
+    return (
+      <>
+        <Tagline />
+        <Spinner className="flex items-center h-10" size="sm" />
+      </>
+    );
+  }
+
+  return user ? <UserCallToAction /> : <VisitorCallToAction onLogIn={login} />;
+};
+
+export default CallToAction;
