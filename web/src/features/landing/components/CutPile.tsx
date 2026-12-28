@@ -55,7 +55,7 @@ const CutPile = ({ tracks }: CutPileProps) => {
                 <TrackCard
                   track={track}
                   padding="sm"
-                  className="gap-2 text-sm shadow-[0_6px_24px_rgb(0_0_0/0.7)]"
+                  className="gap-2 text-sm shadow-2xl shadow-black"
                 />
               </motion.div>
             );
