@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import {
+  experimental_streamedQuery,
   matchQuery,
   skipToken,
   useMutation,
@@ -32,7 +33,8 @@ import type {
   PlaylistResponse,
   Problem,
   SwipesForm,
-  SwipesResponse
+  SwipesResponse,
+  TrackResponse
 } from './model';
 
 import {
@@ -69,6 +71,31 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
     });
   }
   return result;
+};
+
+type $StreamedQueryChunk<T> = T extends AsyncIterable<infer U>
+  ? U
+  : T extends { stream: AsyncIterable<infer U> }
+    ? U
+    : never;
+
+type $StreamedQueryData<T extends (...args: never) => unknown> = $StreamedQueryChunk<Awaited<ReturnType<T>>>[];
+
+const $toQueryStream = async <T,>(request: Promise<T>): Promise<AsyncIterable<$StreamedQueryChunk<T>>> => {
+  const response: unknown = await request;
+  if (typeof response === 'object' && response !== null) {
+    if (Symbol.asyncIterator in response) {
+      return response as AsyncIterable<$StreamedQueryChunk<T>>;
+    }
+    if ('stream' in response) {
+      return response.stream as AsyncIterable<$StreamedQueryChunk<T>>;
+    }
+    const { status, data } = response as { status?: number; data?: unknown };
+    if (status !== undefined && (status < 200 || status > 299)) {
+      throw Object.assign(new globalThis.Error(), { status, info: data });
+    }
+  }
+  return (async function* (): AsyncGenerator<$StreamedQueryChunk<T>> {})();
 };
 
 
@@ -284,7 +311,7 @@ export const getStreamPlaylistTracksUrl = (playlistId: string | undefined | null
  * @summary Stream Playlist Tracks
  */
 export const streamPlaylistTracks = (playlistId: string | undefined | null, options?: CallOptions) =>
-  execute<Response>({
+  execute<Response & AsyncIterable<TrackResponse>>({
     url: getStreamPlaylistTracksUrl(playlistId),
     method: 'GET',
     responseType: 'stream',
@@ -292,6 +319,83 @@ export const streamPlaylistTracks = (playlistId: string | undefined | null, opti
     returnData: true,
     ...(options !== undefined ? { options } : {}),
   });
+
+
+
+
+
+export const getStreamPlaylistTracksQueryKey = (playlistId: string | undefined | null,) => {
+    const queryKey = [
+    'api','playlists',playlistId,'tracks'
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, $StreamedQueryData<typeof streamPlaylistTracks>, globalThis.Error & { info?: Problem | HTTPValidationError; status?: number }>;
+    }
+
+
+export const getStreamPlaylistTracksQueryOptions = <TData = $StreamedQueryData<typeof streamPlaylistTracks>, TError = globalThis.Error & { info?: Problem | HTTPValidationError; status?: number }>(playlistId: string | undefined | null, options?: { query?:Partial<UseQueryOptions<$StreamedQueryData<typeof streamPlaylistTracks>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStreamPlaylistTracksQueryKey(playlistId);
+
+
+
+    const queryFn: QueryFunction<$StreamedQueryData<typeof streamPlaylistTracks>> = async ($context) => (await experimental_streamedQuery({ streamFn: ({ signal }) => $toQueryStream(streamPlaylistTracks(playlistId, { signal, ...fetchOptions })) })($context)) ?? [];
+
+
+
+
+
+   return  { queryKey, queryFn: playlistId === null || playlistId === undefined ? skipToken : queryFn,  ...queryOptions} as UseQueryOptions<$StreamedQueryData<typeof streamPlaylistTracks>, TError, TData> & { queryKey: DataTag<QueryKey, $StreamedQueryData<typeof streamPlaylistTracks>, TError> }
+}
+
+export type StreamPlaylistTracksQueryResult = NonNullable<$StreamedQueryData<typeof streamPlaylistTracks>>
+export type StreamPlaylistTracksQueryError = globalThis.Error & { info?: Problem | HTTPValidationError; status?: number }
+
+
+/** @summary Stream Playlist Tracks */
+export function useStreamPlaylistTracks<TData = $StreamedQueryData<typeof streamPlaylistTracks>, TError = globalThis.Error & { info?: Problem | HTTPValidationError; status?: number }>(
+ playlistId: string | undefined | null, options: { query:Partial<UseQueryOptions<$StreamedQueryData<typeof streamPlaylistTracks>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          $StreamedQueryData<typeof streamPlaylistTracks>,
+          TError,
+          $StreamedQueryData<typeof streamPlaylistTracks>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, $StreamedQueryData<typeof streamPlaylistTracks>, TError> }
+/** @summary Stream Playlist Tracks */
+export function useStreamPlaylistTracks<TData = $StreamedQueryData<typeof streamPlaylistTracks>, TError = globalThis.Error & { info?: Problem | HTTPValidationError; status?: number }>(
+ playlistId: string | undefined | null, options?: { query?:Partial<UseQueryOptions<$StreamedQueryData<typeof streamPlaylistTracks>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          $StreamedQueryData<typeof streamPlaylistTracks>,
+          TError,
+          $StreamedQueryData<typeof streamPlaylistTracks>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, $StreamedQueryData<typeof streamPlaylistTracks>, TError> }
+/** @summary Stream Playlist Tracks */
+export function useStreamPlaylistTracks<TData = $StreamedQueryData<typeof streamPlaylistTracks>, TError = globalThis.Error & { info?: Problem | HTTPValidationError; status?: number }>(
+ playlistId: string | undefined | null, options?: { query?:Partial<UseQueryOptions<$StreamedQueryData<typeof streamPlaylistTracks>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, $StreamedQueryData<typeof streamPlaylistTracks>, TError> }
+/** @summary Stream Playlist Tracks */
+export function useStreamPlaylistTracks<TData = $StreamedQueryData<typeof streamPlaylistTracks>, TError = globalThis.Error & { info?: Problem | HTTPValidationError; status?: number }>(
+ playlistId: string | undefined | null, options?: { query?:Partial<UseQueryOptions<$StreamedQueryData<typeof streamPlaylistTracks>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, $StreamedQueryData<typeof streamPlaylistTracks>, TError> } {
+
+  const queryOptions = getStreamPlaylistTracksQueryOptions(playlistId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, $StreamedQueryData<typeof streamPlaylistTracks>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
 
 
 
