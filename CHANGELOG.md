@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/GG-Angel/overplayed/compare/v1.5.1...v1.6.0) (2026-12-28)
+
+
+### Features
+
+* **web:** add autoplay and review defaults, and stop the review page from shifting ([#193](https://github.com/GG-Angel/overplayed/issues/193)) ([e94b00c](https://github.com/GG-Angel/overplayed/commit/e94b00c5e9955c33f39e8185d7988d42439d80dd))
+
 ## [1.5.1](https://github.com/GG-Angel/overplayed/compare/v1.5.0...v1.5.1) (2026-12-28)
 
 
