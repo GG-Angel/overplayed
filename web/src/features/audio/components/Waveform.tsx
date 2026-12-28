@@ -2,8 +2,6 @@ import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
 import WaveSurfer from "wavesurfer.js";
 
 export type WaveformHandler = {
-  play: () => void;
-  pause: () => void;
   playPause: () => Promise<void> | undefined;
   isPlaying: () => boolean;
   skipForward: () => void;
@@ -11,17 +9,6 @@ export type WaveformHandler = {
 };
 
 const FALLBACK_HEIGHT = 40;
-
-/**
- * Playback rejects with `AbortError` when the media is torn down on unmount,
- * and with `NotAllowedError` when the browser blocks autoplay before the user
- * has interacted with the page. Neither is a failure worth reporting.
- */
-const ignoreExpectedErrors = (error: unknown) => {
-  if (error instanceof DOMException && ["AbortError", "NotAllowedError"].includes(error.name))
-    return;
-  console.error("Waveform playback failed:", error);
-};
 
 /**
  * Tears down the media element the way `Player.destroy()` should: dropping the
@@ -91,7 +78,7 @@ const Waveform = ({
       }),
       ws.current.on("finish", () => {
         ws.current?.seekTo(0);
-        ws.current?.play().catch(ignoreExpectedErrors);
+        ws.current?.play();
       }),
       ws.current.on("play", () => callbacks.current.onPlay?.()),
       ws.current.on("pause", () => callbacks.current.onPause?.()),
@@ -118,8 +105,8 @@ const Waveform = ({
       ws.current.pause();
       return;
     }
-    ws.current.loadBlob(audio).catch(ignoreExpectedErrors);
-    ws.current.play().catch(ignoreExpectedErrors);
+    ws.current.loadBlob(audio);
+    ws.current.play().catch(() => undefined);
   }, [audio]);
 
   useImperativeHandle(waveformRef, () => {
@@ -139,8 +126,6 @@ const Waveform = ({
     };
 
     return {
-      play: () => ws.current?.play().catch(ignoreExpectedErrors),
-      pause: () => ws.current?.pause(),
       playPause: () => ws.current?.playPause(),
       isPlaying: () => ws.current?.isPlaying() ?? false,
       skipForward: () => skipPlayback("forward"),
