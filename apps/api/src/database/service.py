@@ -136,7 +136,7 @@ class DatabaseService:
             .where(SwipeSession.user_id == user_id, SwipedTrack.was_cut)
             .group_by(SwipedTrack.artist)
             .order_by(num_cuts.desc(), SwipedTrack.artist)
-            .limit(6)
+            .limit(10)
         )
         return [ArtistCuts(name=name, num_cuts=cuts) for name, cuts in result.all()]
 

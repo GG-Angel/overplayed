@@ -89,11 +89,11 @@ async def test_time_saved_adds_up_the_cut_tracks_of_the_user(db):
     assert stats.time_saved_ms == 3000
 
 
-async def test_top_cut_artists_are_the_six_the_user_cut_most(db):
+async def test_top_cut_artists_are_the_ten_the_user_cut_most(db):
     await record_tracks(
         db,
         "alice",
-        *(build_swiped_track(artist=artist) for artist in "GFEDCBAFF"),
+        *(build_swiped_track(artist=artist) for artist in "KJIHGFEDCBAFF"),
         build_swiped_track(artist="E"),
         build_swiped_track(artist="A", was_cut=False),
         build_swiped_track(artist="A", was_cut=False),
@@ -105,10 +105,7 @@ async def test_top_cut_artists_are_the_six_the_user_cut_most(db):
     assert stats.top_cut_artists == [
         ArtistCuts("F", 3),
         ArtistCuts("E", 2),
-        ArtistCuts("A", 1),
-        ArtistCuts("B", 1),
-        ArtistCuts("C", 1),
-        ArtistCuts("D", 1),
+        *(ArtistCuts(artist, 1) for artist in "ABCDGHIJ"),
     ]
 
 
