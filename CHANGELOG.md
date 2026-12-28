@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.4.0](https://github.com/GG-Angel/overplayed/compare/v1.3.0...v1.4.0) (2026-12-28)
+
+
+### Features
+
+* redesign the statistics page ([#185](https://github.com/GG-Angel/overplayed/issues/185)) ([b1d67ce](https://github.com/GG-Angel/overplayed/commit/b1d67ce19ffe96c7e42ebc763c60232df145898a))
+* **web:** add waveform settings ([#181](https://github.com/GG-Angel/overplayed/issues/181)) ([9d7c71d](https://github.com/GG-Angel/overplayed/commit/9d7c71d3d3e7186c49197e2fe87f6968db175e9c))
+
+
+### Bug Fixes
+
+* **web:** download each track preview once ([#180](https://github.com/GG-Angel/overplayed/issues/180)) ([7e7d268](https://github.com/GG-Angel/overplayed/commit/7e7d2686d1dd4bad1a355e456ca636dfe25a117f))
+
 ## [1.3.0](https://github.com/GG-Angel/overplayed/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 
