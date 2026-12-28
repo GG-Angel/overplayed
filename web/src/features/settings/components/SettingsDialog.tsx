@@ -15,17 +15,30 @@ const SettingsDialog = () => {
   const {
     isOpen,
     close,
+    isAutoplayEnabled,
+    setIsAutoplayEnabled,
     waveformColors,
     setWaveformColors,
     isWaveformDetailed,
     setIsWaveformDetailed,
+    reviewDefaults,
+    setReviewDefaults,
   } = useSettingsStore();
 
   if (!isOpen) return null;
 
   return (
     <Modal icon={Settings} title="Settings" onClose={close} className="h-144 max-w-2xl">
-      <ModalSection title="Waveform" description="How each song looks in the player.">
+      <ModalSection title="Playback" description="The playback options for song previews.">
+        <SettingsRow id="autoplay" label="Autoplay" description="Start each preview automatically.">
+          <Switch
+            id="autoplay"
+            checked={isAutoplayEnabled}
+            onChange={(event) => setIsAutoplayEnabled(event.target.checked)}
+          />
+        </SettingsRow>
+      </ModalSection>
+      <ModalSection title="Waveform" description="The appearance of each song in the player.">
         <div aria-hidden="true" className="bg-background p-4">
           <div className="relative h-12">
             <Suspense fallback={<Skeleton className="absolute inset-0" />}>
@@ -54,12 +67,40 @@ const SettingsDialog = () => {
         <SettingsRow
           id="waveform-detailed"
           label="Detailed"
-          description="Show the full shape of the sound, so bass and beats stand out."
+          description="Show the full shape of the sound."
         >
           <Switch
             id="waveform-detailed"
             checked={isWaveformDetailed}
             onChange={(event) => setIsWaveformDetailed(event.target.checked)}
+          />
+        </SettingsRow>
+      </ModalSection>
+      <ModalSection title="Review" description="The default options for each review.">
+        <SettingsRow
+          id="backup-default"
+          label="Back up removed songs"
+          description="Save removed songs to a new playlist."
+        >
+          <Switch
+            id="backup-default"
+            checked={reviewDefaults.backup_enabled}
+            onChange={(event) =>
+              setReviewDefaults({ ...reviewDefaults, backup_enabled: event.target.checked })
+            }
+          />
+        </SettingsRow>
+        <SettingsRow
+          id="remove-from-likes-default"
+          label="Remove from liked songs"
+          description="Remove songs from the playlist and from your liked songs."
+        >
+          <Switch
+            id="remove-from-likes-default"
+            checked={reviewDefaults.remove_from_likes}
+            onChange={(event) =>
+              setReviewDefaults({ ...reviewDefaults, remove_from_likes: event.target.checked })
+            }
           />
         </SettingsRow>
       </ModalSection>

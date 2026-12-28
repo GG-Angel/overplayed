@@ -25,11 +25,6 @@ type SwipeActions = {
 
 export type SwipeState = SwipeSession & SwipeActions;
 
-const DEFAULT_OPTIONS: SwipesFormOptions = {
-  backup_enabled: true,
-  remove_from_likes: false,
-};
-
 const shuffleUnswiped = ({ swipes, shuffledIndices }: SwipeSession, trackCount: number) => {
   const indices = Array.from({ length: trackCount }, (_, i) => shuffledIndices[i] ?? i);
   const swiped = indices.slice(0, swipes.length);
@@ -38,10 +33,10 @@ const shuffleUnswiped = ({ swipes, shuffledIndices }: SwipeSession, trackCount: 
   return [...swiped, ...shuffleArray(unswiped)];
 };
 
-export const createSwipeStore = (initialSwipes: Swipe[]) =>
+export const createSwipeStore = (initialSwipes: Swipe[], initialOptions: SwipesFormOptions) =>
   createStore<SwipeState>()((set) => ({
     swipes: initialSwipes,
-    options: DEFAULT_OPTIONS,
+    options: initialOptions,
     shuffledIndices: [],
 
     recordSwipe: (swipe) => set((state) => ({ swipes: [...state.swipes, swipe] })),
