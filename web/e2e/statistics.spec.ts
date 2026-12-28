@@ -60,6 +60,25 @@ test("sections without track data are hidden", async ({ page }) => {
   await expect(page.getByText("of music you no longer have to skip")).toBeHidden();
 });
 
+test("the decade chart shows the 5 most swiped decades in order", async ({ page }) => {
+  const decades = [1, 60, 20, 50, 30, 40].map((num_swipes, i) => ({
+    decade: 1970 + i * 10,
+    num_swipes,
+    num_cuts: 1,
+    cut_rate: 1 / num_swipes,
+  }));
+  await openStatistics(page, { ...USER_STATS, decades });
+
+  await expect(heading(page, "The 1990s aged worst")).toBeVisible();
+  await expect(page.getByText(/^\d{4}s$/)).toHaveText([
+    "1980s",
+    "1990s",
+    "2000s",
+    "2010s",
+    "2020s",
+  ]);
+});
+
 test("statistics without swipes invites swiping a playlist", async ({ page }) => {
   await openStatistics(page, { ...USER_STATS, num_swipes: 0 });
 

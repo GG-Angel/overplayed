@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { expect, installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
 
 const SWIPE_URL = "/playlists/playlist/swipe";
@@ -26,6 +26,24 @@ const failSubmission = async (page: Page) => {
   await clickButton(page, "Finish");
   await clickButton(page, "Delete Tracks");
   await expect(page.getByText("Submission Failed")).toBeVisible();
+};
+
+const recordSubmissions = async (page: Page, respond: (route: Route) => Promise<void>) => {
+  const submissionIds: string[] = [];
+  await page.route("**/api/playlists/playlist/swipes", (route) => {
+    submissionIds.push(route.request().postDataJSON().submission_id);
+    return respond(route);
+  });
+  return submissionIds;
+};
+
+const acceptSubmission = (route: Route) => route.fulfill({ json: { backup_playlist: null } });
+
+const cutTrackAndSubmit = async (page: Page) => {
+  await page.goto(SWIPE_URL);
+  await clickButton(page, "Remove");
+  await clickButton(page, "Finish");
+  await clickButton(page, "Delete Tracks");
 };
 
 test.beforeEach(async ({ page }) => {
@@ -71,7 +89,7 @@ test("Statistics asks before leaving with unsubmitted cuts", async ({ page }) =>
   await expect(leaveDialog(page)).toBeHidden();
 });
 
-test("Return Home after a failed submission asks and replaces the submit page", async ({
+test("Return Home after a failed submission asks and replaces the review page", async ({
   page,
 }) => {
   await openSavedSwipes(page);
@@ -83,7 +101,7 @@ test("Return Home after a failed submission asks and replaces the submit page", 
   await expect(page).toHaveURL("/");
   await page.goBack();
 
-  await expect(page).toHaveURL(`${SWIPE_URL}/review`);
+  await expect(page).toHaveURL(SWIPE_URL);
 });
 
 test("removed tracks pile up behind the success message", async ({ page }) => {
@@ -169,6 +187,70 @@ test("refreshing the review page keeps the swipe", async ({ page }) => {
   await page.reload();
 
   await expect(page.getByRole("button", { name: "Delete Tracks" })).toBeVisible();
+});
+
+test("refreshing after a submission does not submit again", async ({ page }) => {
+  const submissionIds = await recordSubmissions(page, acceptSubmission);
+  await cutTrackAndSubmit(page);
+  await expect(page.getByText("Tracks Removed!")).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByText("No Tracks Swiped")).toBeVisible();
+  expect(submissionIds).toHaveLength(1);
+});
+
+test("refreshing during a submission returns to review without submitting again", async ({
+  page,
+}) => {
+  const submissionIds = await recordSubmissions(page, async () => {});
+  await cutTrackAndSubmit(page);
+  await expect(page.getByText("Submitting to Spotify")).toBeVisible();
+  await expect.poll(() => submissionIds).toHaveLength(1);
+
+  await page.reload();
+
+  await expect(page.getByRole("button", { name: "Delete Tracks" })).toBeVisible();
+  expect(submissionIds).toHaveLength(1);
+});
+
+test("Back and Forward after a submission do not submit again", async ({ page }) => {
+  const submissionIds = await recordSubmissions(page, acceptSubmission);
+  await cutTrackAndSubmit(page);
+  await expect(page.getByText("Tracks Removed!")).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(SWIPE_URL);
+  await page.goForward();
+
+  await expect(page.getByText("No Tracks Swiped")).toBeVisible();
+  expect(submissionIds).toHaveLength(1);
+});
+
+test("Back after a submission reloads the playlist without the removed tracks", async ({
+  page,
+}) => {
+  await recordSubmissions(page, acceptSubmission);
+  await cutTrackAndSubmit(page);
+  await expect(page.getByText("Tracks Removed!")).toBeVisible();
+  await page.route("**/api/playlists/playlist/tracks", (route) => route.fulfill({ body: "" }));
+
+  await page.goBack();
+
+  await expect(page).toHaveURL(SWIPE_URL);
+  await expect(page.getByText("This Playlist is Empty")).toBeVisible();
+});
+
+test("Try Again reuses the submission id", async ({ page }) => {
+  const submissionIds = await recordSubmissions(page, (route) =>
+    route.fulfill({ status: 500, json: {} })
+  );
+  await cutTrackAndSubmit(page);
+
+  await clickButton(page, "Try Again");
+
+  await expect.poll(() => submissionIds).toHaveLength(2);
+  expect(submissionIds[1]).toBe(submissionIds[0]);
 });
 
 test("hovering the progress bar shows recent swipes and their titles", async ({ page }) => {
