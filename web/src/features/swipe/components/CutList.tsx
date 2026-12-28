@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Undo } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import type { TrackResponse } from "@/api/generated/model";
 import TrackDetails from "@/components/playlist/TrackDetails";
 import IconButton from "@/components/ui/buttons/IconButton";
@@ -42,10 +42,10 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
               <IconButton
                 aria-label={`Undo ${track.name}`}
                 title="Undo"
-                icon={Undo}
+                icon={Undo2}
                 size="xs"
                 variant="ghost"
-                className="ml-auto -mr-2 shrink-0"
+                className="ml-auto -mr-2 shrink-0 [&>svg]:size-5"
                 onClick={() => onKeep(track.uri)}
               />
             </motion.li>
