@@ -1,3 +1,4 @@
 {
+  "biome.configurationPath": "web/biome.json",
   "yaml.customTags": ["!override sequence"]
 }
