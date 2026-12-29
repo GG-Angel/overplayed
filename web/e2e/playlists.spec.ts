@@ -50,3 +50,10 @@ test("clearing the search keeps the list at the top", async ({ page }) => {
 
   expect(await listTop(page)).toBeCloseTo(top, 0);
 });
+
+test("scrolling the list snaps to the nearest row", async ({ page }) => {
+  const top = await listTop(page);
+  await listCovers(page).first().hover();
+  await page.mouse.wheel(0, 268);
+  await expect.poll(() => listTop(page)).toBeCloseTo(top - 288, 0);
+});
