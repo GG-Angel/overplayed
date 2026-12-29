@@ -10,27 +10,23 @@ import Skeleton from "./Skeleton";
 const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
   const { data: playlist, isLoading } = useGetPlaylist(playlistId);
 
-  if (isLoading) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-muted">
-        <span>/</span>
-        <Skeleton className="w-24 h-5" />
-      </span>
-    );
-  }
-  if (!playlist) return null;
-
-  const coverUrl = extractPlaylistCoverUrl(playlist);
+  if (!isLoading && !playlist) return null;
 
   return (
     <span className="inline-flex items-center gap-1.5 text-muted min-w-0">
       <span>/</span>
-      <Image
-        alt={playlist.name}
-        src={coverUrl}
-        className="aspect-square object-cover size-5 rounded"
-      />
-      <span className="truncate">{playlist.name}</span>
+      {playlist ? (
+        <>
+          <Image
+            alt={playlist.name}
+            src={extractPlaylistCoverUrl(playlist)}
+            className="aspect-square object-cover size-5 rounded"
+          />
+          <span className="truncate">{playlist.name}</span>
+        </>
+      ) : (
+        <Skeleton className="w-24 h-5" />
+      )}
     </span>
   );
 };

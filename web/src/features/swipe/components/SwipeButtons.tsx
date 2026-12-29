@@ -1,7 +1,7 @@
 import { Check, Heart, Undo, X } from "lucide-react";
 import IconButton from "@/components/ui/buttons/IconButton";
 import Tooltip from "@/components/ui/Tooltip";
-import { cn } from "@/lib/utils";
+import SwipeButtonsLayout from "./SwipeButtonsLayout";
 
 type SwipeButtonsProps = {
   onUndo?: () => void;
@@ -22,17 +22,12 @@ const SwipeButtons = ({
   canSwipe,
   canUndo = false,
   canFinish = false,
-  splitInLandscape = false,
-}: SwipeButtonsProps) => {
-  return (
-    <div className={cn("flex items-end gap-3", splitInLandscape && "phone-landscape:contents")}>
-      <div
-        className={cn(
-          "flex items-end gap-3",
-          splitInLandscape &&
-            "phone-landscape:col-start-1 phone-landscape:row-start-2 phone-landscape:flex-col phone-landscape:items-center"
-        )}
-      >
+  splitInLandscape,
+}: SwipeButtonsProps) => (
+  <SwipeButtonsLayout
+    splitInLandscape={splitInLandscape}
+    left={
+      <>
         {onUndo && (
           <Tooltip label="Undo">
             <IconButton
@@ -54,14 +49,10 @@ const SwipeButtons = ({
             disabled={!canSwipe}
           />
         </Tooltip>
-      </div>
-      <div
-        className={cn(
-          "flex items-end gap-3",
-          splitInLandscape &&
-            "phone-landscape:col-start-3 phone-landscape:row-start-2 phone-landscape:flex-col-reverse phone-landscape:items-center"
-        )}
-      >
+      </>
+    }
+    right={
+      <>
         <Tooltip label="Keep">
           <IconButton
             aria-label="Keep"
@@ -83,9 +74,9 @@ const SwipeButtons = ({
             />
           </Tooltip>
         )}
-      </div>
-    </div>
-  );
-};
+      </>
+    }
+  />
+);
 
 export default SwipeButtons;

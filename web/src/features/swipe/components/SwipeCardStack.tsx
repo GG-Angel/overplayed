@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import SwipeCard, { type SwipeCardController, type SwipeDirection } from "./SwipeCard";
 
 const STACK_ROTATE_DEGREES = 3;
+export const SWIPE_CARD_WIDTH =
+  "w-[min(16rem,100cqh-3.5rem)] sm:w-[min(18rem,100cqh-3.5rem)] lg:w-[min(21rem,100cqh-3.5rem)]";
 
 type SwipeCardStackProps = {
   className?: string;
@@ -30,7 +32,7 @@ const SwipeCardStack = ({
           const isTopCard = i === 0;
           return (
             <SwipeCard
-              className="col-start-1 row-start-1 w-[min(16rem,100cqh-3.5rem)] sm:w-[min(18rem,100cqh-3.5rem)] lg:w-[min(21rem,100cqh-3.5rem)]"
+              className={cn("col-start-1 row-start-1", SWIPE_CARD_WIDTH)}
               ref={isTopCard ? topCardRef : undefined}
               key={track.uri}
               track={track}

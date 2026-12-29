@@ -2,6 +2,7 @@
 
 import { Play } from "lucide-react";
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { useListPlaylists } from "@/api/generated/playlists";
 import { useGetGlobalSwipeStats, useGetUserSwipeStats } from "@/api/generated/stats";
 import Page from "@/components/layout/Page";
@@ -16,17 +17,31 @@ import SwipeCounts from "@/features/statistics/components/SwipeCounts";
 import VerdictCard from "@/features/statistics/components/VerdictCard";
 import { KAOMOJIS } from "@/lib/constants";
 
-const StatsSkeleton = () => (
+type StatsLayoutProps = {
+  children: ReactNode;
+};
+
+const StatsLayout = ({ children }: StatsLayoutProps) => (
   <Page width="4xl" gap="sm" className="pt-2 pb-8">
     <h1 className="text-center">Your Statistics</h1>
+    {children}
+  </Page>
+);
+
+const StatsRow = ({ children }: StatsLayoutProps) => (
+  <div className="flex flex-col md:flex-row gap-4 empty:hidden">{children}</div>
+);
+
+const StatsSkeleton = () => (
+  <StatsLayout>
     <Skeleton className="h-48 md:h-34" />
     <Skeleton className="h-72 xs:h-53 md:h-26" />
-    <div className="flex flex-col md:flex-row gap-4">
+    <StatsRow>
       <Skeleton className="md:flex-1 h-67" />
       <Skeleton className="md:flex-1 h-67" />
-    </div>
+    </StatsRow>
     <Skeleton className="h-83" />
-  </Page>
+  </StatsLayout>
 );
 
 const StatsPage = () => {
@@ -61,17 +76,16 @@ const StatsPage = () => {
   }
 
   return (
-    <Page width="4xl" gap="sm" className="pt-2 pb-8">
-      <h1 className="text-center">Your Statistics</h1>
+    <StatsLayout>
       <VerdictCard userCutRate={metrics.cut_rate} globalCutRate={globalStats.data.cut_rate} />
       <SwipeCounts metrics={metrics} />
-      <div className="flex flex-col md:flex-row gap-4 empty:hidden">
+      <StatsRow>
         {metrics.top_cut_artists.length > 0 && <CutArtists artists={metrics.top_cut_artists} />}
         {metrics.decades.length > 0 && <DecadeChart decades={metrics.decades} />}
-      </div>
+      </StatsRow>
       {metrics.recent_cuts.length > 0 && <Graveyard cuts={metrics.recent_cuts} />}
       <CleanedPlaylists playlistMetrics={metrics.playlists} playlists={playlists ?? []} />
-    </Page>
+    </StatsLayout>
   );
 };
 
