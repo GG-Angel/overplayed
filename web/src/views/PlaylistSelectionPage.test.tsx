@@ -68,3 +68,14 @@ test("an empty playlist can't be chosen", async () => {
 
   expect(screen.getByRole("button", { name: /Empty/ })).toBeDisabled();
 });
+
+test("each sort starts in its own order", async () => {
+  await renderPage();
+
+  fireEvent.click(screen.getByRole("button", { name: "Track count" }));
+  fireEvent.click(screen.getByRole("button", { name: "Alphabetical" }));
+  expect(getShownNames()).toEqual(["Empty", "Gym", "Road Trip"]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Track count" }));
+  expect(getShownNames()).toEqual(["Road Trip", "Gym", "Empty"]);
+});

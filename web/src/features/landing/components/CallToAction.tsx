@@ -8,7 +8,7 @@ import Skeleton from "@/components/ui/Skeleton";
 import SpotifyIcon from "@/components/ui/SpotifyIcon";
 import useAuth from "@/features/session/auth/useAuth";
 import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
-import { loadFromStorage, storageKeys } from "@/lib/storage";
+import { loadFromStorage, saveToStorage, storageKeys } from "@/lib/storage";
 
 const Tagline = () => (
   <p className="text-lg text-muted">
@@ -62,10 +62,12 @@ const UserCallToAction = () => {
   const { data: metrics, isLoading: isLoadingMetrics } = useGetGlobalSwipeStats();
   const { data: playlists, isLoading: isLoadingPlaylists } = useListPlaylists();
 
+  useEffect(() => saveToStorage(localStorage, storageKeys.hasRequestedAccess, true), []);
+
   if (isLoadingMetrics || isLoadingPlaylists) return <CallToActionSkeleton />;
 
   const largestPlaylist = playlists
-    ?.filter(({ id }) => id !== LIKED_SONGS_PLAYLIST_ID)
+    ?.filter(({ id, tracks }) => id !== LIKED_SONGS_PLAYLIST_ID && tracks.total > 0)
     .sort((a, b) => b.tracks.total - a.tracks.total)
     .at(0);
 

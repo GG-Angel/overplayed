@@ -87,3 +87,16 @@ test("reports unsaved cuts until it unmounts", async () => {
 
   expect(useUnsavedCutsStore.getState().hasUnsavedCuts).toBe(false);
 });
+
+test("loads the tracks again after a failure", async () => {
+  const loadTracks = vi
+    .fn(() => new Response(encodeTracks(TRACKS)))
+    .mockReturnValueOnce(new Response(null, { status: 500 }));
+  renderSwipeSession(<TrackOrder />, {
+    routes: { "/api/playlists/playlist/tracks": loadTracks },
+  });
+
+  fireEvent.click(await screen.findByRole("button", { name: "Try Again" }));
+
+  expect(await screen.findByText("A B C")).toBeVisible();
+});

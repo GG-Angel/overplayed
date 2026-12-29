@@ -104,6 +104,7 @@ test("the next song waits for play when autoplay is off", async ({ page }) => {
 
   await expect(page.getByText("first", { exact: true })).toBeHidden();
   await expect(page.getByRole("button", { name: "Play", exact: true })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Keep", exact: true })).not.toBeFocused();
   await page.keyboard.press("Space");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
@@ -152,4 +153,19 @@ test("space plays the song after a button was clicked with the mouse", async ({ 
 
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Unmute" })).toBeVisible();
+});
+
+test("space keeps song after song from the focused Keep button", async ({ page }) => {
+  await installTracksWithPreviews(page);
+  await page.reload();
+  const keep = page.getByRole("button", { name: "Keep", exact: true });
+  await expect(keep).toBeEnabled();
+
+  await keep.focus();
+  await page.keyboard.press("Space");
+  await expect(page.getByText("first", { exact: true })).toBeHidden();
+  await expect(keep).toBeEnabled();
+  await page.keyboard.press("Space");
+
+  await expect(page.getByText("You've reached the end!")).toBeVisible();
 });

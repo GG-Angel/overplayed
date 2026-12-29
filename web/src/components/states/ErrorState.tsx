@@ -1,15 +1,16 @@
 "use client";
 
-import { Home } from "lucide-react";
+import { Home, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { KAOMOJIS } from "@/lib/constants";
 import MessageState from "./MessageState";
 
 type ErrorStateProps = {
   message?: string;
+  onRetry?: () => void;
 };
 
-const ErrorState = ({ message = "Unexpected error!" }: ErrorStateProps) => {
+const ErrorState = ({ message = "Unexpected error!", onRetry }: ErrorStateProps) => {
   const router = useRouter();
 
   return (
@@ -24,6 +25,7 @@ const ErrorState = ({ message = "Unexpected error!" }: ErrorStateProps) => {
           variant: "tertiary",
           onClick: () => router.replace("/"),
         },
+        onRetry && { label: "Try Again", icon: RotateCcw, onClick: onRetry },
       ]}
     />
   );

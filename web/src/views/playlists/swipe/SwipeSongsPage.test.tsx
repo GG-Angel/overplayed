@@ -97,9 +97,12 @@ test("waits for more tracks when every loaded track is swiped", async () => {
   });
 
   sendTrack(A);
-  expect(await screen.findByRole("button", { name: "Keep" })).toBeDisabled();
+  expect(await screen.findByRole("button", { name: "Keep" })).toHaveAttribute(
+    "aria-disabled",
+    "true"
+  );
   expect(screen.queryByText("You've reached the end!")).not.toBeInTheDocument();
 
   sendTrack(B);
-  await waitFor(() => expect(getButton("Keep")).toBeEnabled());
+  await waitFor(() => expect(getButton("Keep")).toHaveAttribute("aria-disabled", "false"));
 });

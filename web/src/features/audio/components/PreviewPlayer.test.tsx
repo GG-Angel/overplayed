@@ -132,7 +132,7 @@ test("shows no message while the preview loads", async () => {
   expect(screen.queryByText(/preview/)).not.toBeInTheDocument();
 });
 
-test("uses the saved volume and mutes from the button or the keyboard", async () => {
+test("uses the saved volume and restores it after a mute from the button or the keyboard", async () => {
   localStorage.setItem(storageKeys.volume, "0.8");
   await renderPlayer();
   expect(wavesurfer.state.volume).toBe(0.8);
@@ -141,5 +141,5 @@ test("uses the saved volume and mutes from the button or the keyboard", async ()
   expect(wavesurfer.state.volume).toBe(0);
 
   await press("m");
-  expect(wavesurfer.state.volume).toBeGreaterThan(0);
+  expect(wavesurfer.state.volume).toBe(0.8);
 });

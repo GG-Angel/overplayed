@@ -37,9 +37,9 @@ type PlaylistLayout = "text" | "card" | "cover";
 
 const SKELETON_KEYS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
-const SORT_CONFIG: Record<PlaylistSortKey, { label: string }> = {
-  tracks: { label: "Track count" },
-  alphabetical: { label: "Alphabetical" },
+const SORT_CONFIG: Record<PlaylistSortKey, { label: string; startOrder: PlaylistSortOrder }> = {
+  tracks: { label: "Track count", startOrder: "descending" },
+  alphabetical: { label: "Alphabetical", startOrder: "ascending" },
 } as const;
 
 const LAYOUT_CONFIG: Record<
@@ -131,6 +131,11 @@ const PlaylistSelectionPage = () => {
     []
   );
 
+  const switchSortKey = (newSortKey: PlaylistSortKey) => {
+    setSortKey(newSortKey);
+    setSortOrder(SORT_CONFIG[newSortKey].startOrder);
+  };
+
   if (isLoadingError) return <ErrorState message="Failed to Load Playlists" />;
 
   return (
@@ -169,7 +174,7 @@ const PlaylistSelectionPage = () => {
               return (
                 <DropdownMenuButton
                   key={option}
-                  onClick={isSelected ? toggleSortOrder : () => setSortKey(option)}
+                  onClick={isSelected ? toggleSortOrder : () => switchSortKey(option)}
                   tone={isSelected ? "active" : "default"}
                   className="justify-between"
                 >

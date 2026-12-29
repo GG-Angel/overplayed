@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-full border-2 cursor-pointer transition active:scale-95 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center rounded-full border-2 cursor-pointer transition active:scale-95 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
   {
     variants: {
       size: { xs: "p-2.5", sm: "p-4", md: "p-4.5" },
