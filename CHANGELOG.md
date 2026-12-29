@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/GG-Angel/overplayed/compare/v1.7.0...v1.7.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **web:** keep the playlist list in place on sort in Firefox ([f7c611b](https://github.com/GG-Angel/overplayed/commit/f7c611b0bc738fd830f6acf480cab22a1731cdd0))
+
 ## [1.7.0](https://github.com/GG-Angel/overplayed/compare/v1.6.0...v1.7.0) (2026-12-29)
 
 
