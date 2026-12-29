@@ -5,7 +5,7 @@ import { cn, extractImageUrl } from "@/lib/utils";
 import Card, { type CardProps } from "../ui/cards/Card";
 import TrackDetails from "./TrackDetails";
 
-const trackCardVariants = cva("flex flex-col shrink-0", {
+const trackCardVariants = cva("flex shrink-0 flex-col", {
   variants: {
     size: {
       sm: "gap-2 p-3 text-sm",
@@ -24,7 +24,7 @@ const TrackCard = ({ track, size, className, ...props }: TrackCardProps) => (
   <Card className={cn(trackCardVariants({ size }), className)} tabIndex={-1} {...props}>
     <Image
       src={extractImageUrl(track.album.images, "lg")}
-      className="aspect-square w-full object-cover rounded-sm select-none"
+      className="aspect-square w-full rounded-sm object-cover select-none"
       alt={track.name}
       draggable={false}
     />

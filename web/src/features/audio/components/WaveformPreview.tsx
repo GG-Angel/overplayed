@@ -16,7 +16,9 @@ const WaveformPreview = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current) {
+      return;
+    }
 
     ws.current = WaveSurfer.create({
       ...WAVEFORM_OPTIONS,
@@ -26,7 +28,9 @@ const WaveformPreview = () => {
     });
     ws.current.on("ready", (duration) => {
       const samples = ws.current?.getDecodedData()?.getChannelData(0);
-      if (samples) sampleSource = { peaks: [samples], duration };
+      if (samples) {
+        sampleSource = { peaks: [samples], duration };
+      }
       ws.current?.seekTo(0.5);
       setIsReady(true);
     });

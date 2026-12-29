@@ -1,8 +1,8 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ComponentProps, ElementType } from "react";
+import { type ComponentProps, createElement } from "react";
 import { cn } from "@/lib/utils";
 
-const cardVariants = cva("flex overflow-hidden border-2 text-card-foreground shadow-md", {
+const cardVariants = cva("text-card-foreground flex overflow-hidden border-2 shadow-md", {
   variants: {
     tone: {
       default: "bg-card border-card-border",
@@ -42,14 +42,11 @@ export type CardDivProps = CardVariants & {
 export type CardButtonProps = CardVariants & { as: "button" } & ComponentProps<"button">;
 export type CardProps = CardDivProps | CardButtonProps;
 
-const Card = ({ as = "div", className, tone, radius, padding, children, ...props }: CardProps) => {
-  const Component = as as ElementType;
-
-  return (
-    <Component className={cn(cardVariants({ tone, radius, padding }), className)} {...props}>
-      {children}
-    </Component>
+const Card = ({ as = "div", className, tone, radius, padding, children, ...props }: CardProps) =>
+  createElement(
+    as,
+    { className: cn(cardVariants({ tone, radius, padding }), className), ...props },
+    children
   );
-};
 
 export default Card;

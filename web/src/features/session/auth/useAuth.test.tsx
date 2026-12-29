@@ -29,8 +29,9 @@ test("logging out clears the user", async () => {
   stubApi({
     "/api/users/me": () => (isLoggedIn ? Response.json(USER) : new Response(null, { status: 401 })),
   });
-  vi.mocked(authClient.signOut).mockImplementation(async () => {
+  vi.mocked(authClient.signOut).mockImplementation(() => {
     isLoggedIn = false;
+    return Promise.resolve();
   });
   const { result } = renderAuth();
   await waitFor(() => expect(result.current.user).toEqual(USER));

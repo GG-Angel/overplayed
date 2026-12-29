@@ -48,7 +48,7 @@ describe("getSpotifyAccessToken", () => {
   it("gives null when the refresh fails, without logging a token", async () => {
     const headers = await logInWithExpiredToken();
     stubRefresh(() => Response.json({ error: "invalid_grant" }, { status: 400 }));
-    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const logError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     expect(await getSpotifyAccessToken(headers)).toBeNull();
     expect(logError).toHaveBeenCalledOnce();

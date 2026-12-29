@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { KAOMOJIS } from "@/lib/constants";
 import MessageState from "./MessageState";
 
-type ErrorStateProps = {
+interface ErrorStateProps {
   message?: string;
   onRetry?: () => void;
-};
+}
 
 const ErrorState = ({ message = "Unexpected error!", onRetry }: ErrorStateProps) => {
   const router = useRouter();

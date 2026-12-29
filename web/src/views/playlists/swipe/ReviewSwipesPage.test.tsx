@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ playlistId: "playlist" }),
   useRouter: () => ({}),
 }));
-vi.mock("canvas-confetti", () => ({ default: () => {} }));
+vi.mock("canvas-confetti", () => ({ default: () => undefined }));
 
 const SUBMIT_URL = "/api/playlists/playlist/swipes";
 const [A, B] = TRACKS;
@@ -33,7 +33,7 @@ test("submits kept and cut tracks with the chosen options, and the same again on
   const getSubmissions = () =>
     api.mock.calls
       .filter(([url]) => url === SUBMIT_URL)
-      .map(([, init]) => JSON.parse(String(init?.body)));
+      .map(([, init]): unknown => JSON.parse(String(init?.body)));
 
   await clickButton(/Back up removed songs/);
   await clickButton(/Remove from liked songs/);

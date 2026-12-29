@@ -59,7 +59,7 @@ test("keeps the session when the network reconnects", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0);
   const loadPlaylist = vi.fn(() => Response.json(PLAYLIST));
   const loadTracks = vi
-    .fn<() => Response | Promise<Response>>(() => new Promise(() => {}))
+    .fn<() => Response | Promise<Response>>(() => new Promise(() => undefined))
     .mockReturnValueOnce(new Response(encodeTracks(TRACKS)));
   renderSwipeSession(<TrackOrder />, {
     routes: {

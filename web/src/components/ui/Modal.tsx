@@ -32,9 +32,9 @@ const Modal = ({ icon, title, onClose, children, footer, size }: ModalProps) => 
   useKeyboardShortcuts(MODAL_SHORTCUTS, { close: onClose });
 
   return (
-    <div className="flex items-center justify-center fixed top-0 left-0 size-full z-1000 p-4 backdrop-blur-sm bg-background/75">
+    <div className="bg-background/75 fixed top-0 left-0 z-1000 flex size-full items-center justify-center p-4 backdrop-blur-sm">
       <Card ref={ref} className={modalVariants({ size })} padding="none">
-        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-faded px-5 py-3">
+        <header className="border-faded flex shrink-0 items-center justify-between gap-2 border-b px-5 py-3">
           <CardHeading icon={icon}>{title}</CardHeading>
           <IconButton
             icon={X}
@@ -46,11 +46,11 @@ const Modal = ({ icon, title, onClose, children, footer, size }: ModalProps) => 
           />
         </header>
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">{children}</div>
-        {footer && (
-          <footer className="flex shrink-0 justify-end gap-3 border-t border-faded px-5 py-3 *:flex-1 sm:*:flex-none">
+        {footer ? (
+          <footer className="border-faded flex shrink-0 justify-end gap-3 border-t px-5 py-3 *:flex-1 sm:*:flex-none">
             {footer}
           </footer>
-        )}
+        ) : null}
       </Card>
     </div>
   );

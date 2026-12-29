@@ -12,22 +12,20 @@ export const metadata: Metadata = {
   openGraph: OPEN_GRAPH,
 };
 
-type RootLayoutProps = {
+interface RootLayoutProps {
   children: ReactNode;
-};
+}
 
-const RootLayout = ({ children }: RootLayoutProps) => {
-  return (
-    <html lang="en" style={{ backgroundColor: "oklch(0.1822 0 0)" }}>
-      <body>
-        <div id="root">
-          <AppProvider>
-            <AppLayout>{children}</AppLayout>
-          </AppProvider>
-        </div>
-      </body>
-    </html>
-  );
-};
+const RootLayout = ({ children }: RootLayoutProps) => (
+  <html lang="en" className="bg-background">
+    <body>
+      <div id="root">
+        <AppProvider>
+          <AppLayout>{children}</AppLayout>
+        </AppProvider>
+      </div>
+    </body>
+  </html>
+);
 
 export default RootLayout;

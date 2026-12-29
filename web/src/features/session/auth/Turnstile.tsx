@@ -5,19 +5,19 @@ import { env } from "@/lib/env";
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const TURNSTILE_ACTION = "turnstile-spin-v2";
 
-type RenderOptions = {
+interface RenderOptions {
   sitekey: string;
   action?: string;
   callback?: (token: string) => void;
   "expired-callback"?: () => void;
   "error-callback"?: () => void;
-};
+}
 
-type TurnstileApi = {
+interface TurnstileApi {
   render: (el: HTMLElement, options: RenderOptions) => string;
   remove: (widgetId: string) => void;
   reset: (widgetId?: string) => void;
-};
+}
 
 declare global {
   interface Window {
@@ -29,8 +29,12 @@ declare global {
 let scriptPromise: Promise<void> | null = null;
 
 const loadTurnstile = (): Promise<void> => {
-  if (window.turnstile) return Promise.resolve();
-  if (scriptPromise !== null) return scriptPromise;
+  if (window.turnstile) {
+    return Promise.resolve();
+  }
+  if (scriptPromise !== null) {
+    return scriptPromise;
+  }
 
   scriptPromise = new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
@@ -48,16 +52,16 @@ const loadTurnstile = (): Promise<void> => {
   return scriptPromise;
 };
 
-export type TurnstileHandle = {
+export interface TurnstileHandle {
   reset: () => void;
-};
+}
 
-type TurnstileProps = {
+interface TurnstileProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
   onError?: () => void;
   ref?: Ref<TurnstileHandle>;
-};
+}
 
 const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -81,7 +85,9 @@ const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
 
     loadTurnstile()
       .then(() => {
-        if (cancelled || !containerRef.current || !window.turnstile) return;
+        if (cancelled || !containerRef.current || !window.turnstile) {
+          return;
+        }
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: env.CLOUDFLARE_SITE_KEY,
           action: TURNSTILE_ACTION,
@@ -94,12 +100,14 @@ const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
 
     return () => {
       cancelled = true;
-      if (widgetIdRef.current && window.turnstile) window.turnstile.remove(widgetIdRef.current);
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(widgetIdRef.current);
+      }
     };
   }, []);
 
   return (
-    <div className="relative w-75 h-16.25">
+    <div className="relative h-16.25 w-75">
       <Skeleton className="absolute inset-0" />
       <div
         ref={containerRef}

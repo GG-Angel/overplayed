@@ -17,7 +17,9 @@ const useWaveformStyle = (ws: RefObject<WaveSurfer | null>) => {
       progressColor: colors ? "transparent" : "#1ed760",
       cursorColor: colors ? "white" : "#1ed760",
     });
-    if (!colors) return;
+    if (!colors) {
+      return;
+    }
 
     const colorize = ws.current?.registerPlugin(Colorize.create({ colors }));
     return () => colorize?.destroy();

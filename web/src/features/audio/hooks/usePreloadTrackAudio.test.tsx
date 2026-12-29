@@ -3,14 +3,13 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { TrackResponse } from "@/api/generated/model";
+import { TRACK } from "@/test/fixtures";
 import usePreloadTrackAudio from "./usePreloadTrackAudio";
 import usePreviewAudio from "./usePreviewAudio";
 
 const CDN = "https://cdn.example.com/";
-const TRACKS = Array.from(
-  { length: 10 },
-  (_, i) => ({ external_ids: { isrc: `track-${i}` } }) as TrackResponse
-);
+const buildTrack = (isrc: string): TrackResponse => ({ ...TRACK, external_ids: { isrc } });
+const TRACKS = Array.from({ length: 10 }, (_, i) => buildTrack(`track-${i}`));
 
 const downloads: { isrc: string; signal: AbortSignal | null | undefined }[] = [];
 let respondWithAudio: () => Promise<Response>;
@@ -34,11 +33,13 @@ const renderPlayer = (tracks: TrackResponse[] = TRACKS) => {
 beforeEach(() => {
   downloads.length = 0;
   respondWithAudio = async () => new Response("audio");
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+  vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const url = String(input);
     const isrc = url.split("/").at(-1) ?? "";
     if (!url.startsWith(CDN)) {
-      return Response.json({ isrc, url: isrc === "no-preview" ? null : `${CDN}${isrc}` });
+      return Promise.resolve(
+        Response.json({ isrc, url: isrc === "no-preview" ? null : `${CDN}${isrc}` })
+      );
     }
     downloads.push({ isrc, signal: init?.signal });
     return respondWithAudio();
@@ -77,7 +78,7 @@ test("has the previous track ready after an undo", async () => {
 });
 
 test("cancels downloads that leave the window and keeps the rest", async () => {
-  respondWithAudio = () => new Promise(() => {});
+  respondWithAudio = () => new Promise(() => undefined);
   const { rerender } = renderPlayer();
   await waitFor(() => expect(downloads).toHaveLength(5));
 
@@ -87,7 +88,7 @@ test("cancels downloads that leave the window and keeps the rest", async () => {
 });
 
 test("reports a track without a preview", async () => {
-  const { result } = renderPlayer([{ external_ids: { isrc: "no-preview" } } as TrackResponse]);
+  const { result } = renderPlayer([buildTrack("no-preview")]);
 
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

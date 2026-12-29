@@ -27,25 +27,25 @@ const Input = ({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      {label && (
-        <label htmlFor={inputId} className="font-medium text-sm">
+      {label ? (
+        <label htmlFor={inputId} className="text-sm font-medium">
           {label}
         </label>
-      )}
+      ) : null}
       <Card
         onClick={(event) => event.currentTarget.querySelector("input")?.focus()}
         radius="xs"
         padding="none"
         className={cn(
-          "flex items-center gap-2 h-10 px-3 cursor-text transition focus-within:border-ring",
+          "focus-within:border-ring flex h-10 cursor-text items-center gap-2 px-3 transition",
           disabled && "opacity-50"
         )}
       >
-        {Icon && <Icon className="size-5 text-muted shrink-0" />}
+        {Icon ? <Icon className="text-muted size-5 shrink-0" /> : null}
         <input id={inputId} className="w-full outline-none" disabled={disabled} {...props} />
       </Card>
-      {hint && <p className="text-sm text-muted">{hint}</p>}
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {hint ? <p className="text-muted text-sm">{hint}</p> : null}
+      {error ? <p className="text-destructive text-sm">{error}</p> : null}
     </div>
   );
 };

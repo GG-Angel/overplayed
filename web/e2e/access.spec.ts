@@ -1,6 +1,6 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { storageKeys } from "../src/lib/storage";
-import { expect, expectClickToLogIn, test } from "./fixtures";
+import { expectClickToLogIn, test } from "./fixtures";
 
 const EMAIL = "listener@example.com";
 const REFETCH_INTERVAL_MS = 10_000;

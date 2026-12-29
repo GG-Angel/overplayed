@@ -17,9 +17,9 @@ import SwipeCounts from "@/features/statistics/components/SwipeCounts";
 import VerdictCard from "@/features/statistics/components/VerdictCard";
 import { KAOMOJIS } from "@/lib/constants";
 
-type StatsLayoutProps = {
+interface StatsLayoutProps {
   children: ReactNode;
-};
+}
 
 const StatsLayout = ({ children }: StatsLayoutProps) => (
   <Page width="4xl" gap="sm" className="pt-2 pb-8">
@@ -29,16 +29,16 @@ const StatsLayout = ({ children }: StatsLayoutProps) => (
 );
 
 const StatsRow = ({ children }: StatsLayoutProps) => (
-  <div className="flex flex-col md:flex-row gap-4 empty:hidden">{children}</div>
+  <div className="flex flex-col gap-4 empty:hidden md:flex-row">{children}</div>
 );
 
 const StatsSkeleton = () => (
   <StatsLayout>
     <Skeleton className="h-48 md:h-34" />
-    <Skeleton className="h-72 xs:h-53 md:h-26" />
+    <Skeleton className="xs:h-53 h-72 md:h-26" />
     <StatsRow>
-      <Skeleton className="md:flex-1 h-67" />
-      <Skeleton className="md:flex-1 h-67" />
+      <Skeleton className="h-67 md:flex-1" />
+      <Skeleton className="h-67 md:flex-1" />
     </StatsRow>
     <Skeleton className="h-83" />
   </StatsLayout>
@@ -62,7 +62,7 @@ const StatsPage = () => {
   if (metrics.num_swipes === 0) {
     return (
       <>
-        <h1 className="text-center py-2">Your Statistics</h1>
+        <h1 className="py-2 text-center">Your Statistics</h1>
         <MessageState
           kaomoji={KAOMOJIS.uncertain}
           title="Nothing to show yet"

@@ -6,31 +6,45 @@ import LoadingState from "@/components/states/LoadingState";
 import { ProtectedContext } from "./ProtectedContext";
 import useAuth from "./useAuth";
 
-type ProtectedRouteProps = {
+interface ProtectedRouteProps {
   children: ReactNode;
-};
+}
 
 export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const { user, isError, isLoading, isUnauthorized, isLoggingOut, login } = useAuth();
 
   const contextValue = useMemo(() => {
-    if (!user) return null;
+    if (!user) {
+      return null;
+    }
     return { user };
   }, [user]);
 
   const canStartLogin = useRef(true);
 
   useEffect(() => {
-    if (isLoggingOut) canStartLogin.current = false;
-    if (!isUnauthorized || !canStartLogin.current) return;
+    if (isLoggingOut) {
+      canStartLogin.current = false;
+    }
+    if (!isUnauthorized || !canStartLogin.current) {
+      return;
+    }
     canStartLogin.current = false;
-    login();
+    void login();
   }, [isLoggingOut, isUnauthorized, login]);
 
-  if (isError) return <ErrorState message="Failed to Load Your Account" />;
-  if (isLoading) return <LoadingState message="Verifying user..." />;
-  if (isUnauthorized) return <LoadingState message="Redirecting to login..." />;
-  if (!user) return <LoadingState message="Loading user..." />;
+  if (isError) {
+    return <ErrorState message="Failed to Load Your Account" />;
+  }
+  if (isLoading) {
+    return <LoadingState message="Verifying user..." />;
+  }
+  if (isUnauthorized) {
+    return <LoadingState message="Redirecting to login..." />;
+  }
+  if (!user) {
+    return <LoadingState message="Loading user..." />;
+  }
 
   return <ProtectedContext.Provider value={contextValue}>{children}</ProtectedContext.Provider>;
 };

@@ -8,7 +8,9 @@ const LeaveDialog = () => {
   const stay = useUnsavedCutsStore((state) => state.stay);
   const proceed = useUnsavedCutsStore((state) => state.proceed);
 
-  if (!pendingNavigate) return null;
+  if (!pendingNavigate) {
+    return null;
+  }
 
   return (
     <Modal

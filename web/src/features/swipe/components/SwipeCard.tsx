@@ -27,12 +27,12 @@ export type SwipeDirection = "left" | "right";
 
 export type SwipeTransition = Pick<ValueAnimationTransition<number>, "duration" | "ease">;
 
-export type SwipeCardController = {
+export interface SwipeCardController {
   swipe: (direction: SwipeDirection, transition?: SwipeTransition) => void;
   isDragging: () => boolean;
-};
+}
 
-type SwipeCardProps = {
+interface SwipeCardProps {
   track: TrackResponse;
   className?: string;
   zIndex?: number;
@@ -42,7 +42,7 @@ type SwipeCardProps = {
   ref?: Ref<SwipeCardController>;
   onSwipeStart?: () => void;
   onSwipeEnd?: (direction: SwipeDirection) => void;
-};
+}
 
 const SwipeCard = ({
   track,
@@ -95,7 +95,9 @@ const SwipeCard = ({
     isDraggingRef.current = false;
     const isFlick = Math.abs(velocity.x) >= FLICK_VELOCITY;
     const isCommitted = isFlick ? velocity.x * x.get() > 0 : Math.abs(x.get()) >= SWIPE_DISTANCE;
-    if (isCommitted) handleSwipe(x.get() > 0 ? "right" : "left", SWIPE_TRANSITION, velocity.y);
+    if (isCommitted) {
+      handleSwipe(x.get() > 0 ? "right" : "left", SWIPE_TRANSITION, velocity.y);
+    }
   };
 
   useImperativeHandle(
@@ -122,9 +124,11 @@ const SwipeCard = ({
       }}
       onDragEnd={handleDragEnd}
       onClickCapture={(event) => {
-        if (x.get() !== 0 || y.get() !== 0) event.preventDefault();
+        if (x.get() !== 0 || y.get() !== 0) {
+          event.preventDefault();
+        }
       }}
-      className={cn("relative touch-pan-y! origin-bottom transition-shadow", className)}
+      className={cn("relative origin-bottom touch-pan-y! transition-shadow", className)}
     >
       <TrackCard track={track} className="select-none" />
       <SwipeCardDecisionOverlay decision="like" opacity={likeOpacity} />

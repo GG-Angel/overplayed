@@ -6,14 +6,14 @@ import { cn } from "@/lib/utils";
 import useWaveformStyle from "../hooks/useWaveformStyle";
 import { WAVEFORM_OPTIONS } from "../waveformOptions";
 
-export type WaveformHandler = {
+export interface WaveformHandler {
   playPause: () => Promise<void> | undefined;
   isPlaying: () => boolean;
   skipForward: () => void;
   skipBackward: () => void;
-};
+}
 
-type WaveformProps = {
+interface WaveformProps {
   audio: Blob | null | undefined;
   waveformRef: Ref<WaveformHandler>;
   volume?: number;
@@ -21,7 +21,7 @@ type WaveformProps = {
   onPlay?: () => void;
   onPause?: () => void;
   onReady?: () => void;
-};
+}
 
 const Waveform = ({
   audio,
@@ -32,14 +32,16 @@ const Waveform = ({
   onPause,
   onReady,
 }: WaveformProps) => {
-  const ws = useRef<WaveSurfer>(null);
+  const ws = useRef<WaveSurfer | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const handlePlay = useEffectEvent(() => onPlay?.());
   const handlePause = useEffectEvent(() => onPause?.());
   const handleReady = useEffectEvent(() => onReady?.());
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current) {
+      return;
+    }
 
     ws.current = WaveSurfer.create({
       ...WAVEFORM_OPTIONS,
@@ -71,13 +73,15 @@ const Waveform = ({
 
   // load audio when the track changes
   useEffect(() => {
-    if (!ws.current) return;
+    if (!ws.current) {
+      return;
+    }
 
     if (!audio) {
       ws.current.pause();
       return;
     }
-    ws.current.loadBlob(audio);
+    void ws.current.loadBlob(audio);
     if (useSettingsStore.getState().isAutoplayEnabled) {
       ws.current.play().catch(() => undefined);
     }
@@ -85,9 +89,13 @@ const Waveform = ({
 
   useImperativeHandle(waveformRef, () => {
     const skip = (seconds: number) => {
-      if (!ws.current) return;
+      if (!ws.current) {
+        return;
+      }
       const duration = ws.current.getDuration();
-      if (!duration) return;
+      if (!duration) {
+        return;
+      }
       ws.current.setTime((ws.current.getCurrentTime() + seconds + duration) % duration);
     };
 

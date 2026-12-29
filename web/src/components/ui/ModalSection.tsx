@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 
-type ModalSectionProps = {
+interface ModalSectionProps {
   title: string;
   description?: string;
   children: ReactNode;
-};
+}
 
 const ModalSection = ({ title, description, children }: ModalSectionProps) => (
   <section className="flex flex-col gap-3">
     <div>
       <h3>{title}</h3>
-      {description && <p className="text-sm text-muted">{description}</p>}
+      {description ? <p className="text-muted text-sm">{description}</p> : null}
     </div>
-    <div className="divide-y divide-faded overflow-hidden rounded-lg border border-faded">
+    <div className="divide-faded border-faded divide-y overflow-hidden rounded-lg border">
       {children}
     </div>
   </section>

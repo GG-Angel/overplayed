@@ -4,7 +4,7 @@ import { Heart, X } from "lucide-react";
 import type { Swipe } from "@/features/swipe/store/swipeStore";
 
 const overlayVariants = cva(
-  "pointer-events-none absolute inset-0 flex justify-center items-center bg-linear-to-t rounded-xl",
+  "pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-linear-to-t",
   {
     variants: {
       decision: {
@@ -15,10 +15,10 @@ const overlayVariants = cva(
   }
 );
 
-type SwipeCardDecisionOverlayProps = {
+interface SwipeCardDecisionOverlayProps {
   decision: Swipe["decision"];
   opacity: MotionValue<number>;
-};
+}
 
 const SwipeCardDecisionOverlay = ({ decision, opacity }: SwipeCardDecisionOverlayProps) => {
   const Icon = decision === "like" ? Heart : X;
@@ -28,7 +28,7 @@ const SwipeCardDecisionOverlay = ({ decision, opacity }: SwipeCardDecisionOverla
       <Icon
         fill="currentColor"
         fillOpacity={0.6}
-        className="drop-shadow-black/50 drop-shadow-lg size-1/3"
+        className="size-1/3 drop-shadow-lg drop-shadow-black/50"
       />
     </motion.div>
   );

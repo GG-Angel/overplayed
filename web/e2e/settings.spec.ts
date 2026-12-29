@@ -1,6 +1,6 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { TRACK } from "../src/test/fixtures";
-import { expect, installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
+import { installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
 
 const waveformColors = (page: Page) => page.getByLabel("Colors");
 

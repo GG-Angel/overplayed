@@ -1,13 +1,15 @@
 import confetti from "canvas-confetti";
 import { useEffect } from "react";
 
-type ConfettiProps = {
+interface ConfettiProps {
   enabled: boolean;
-};
+}
 
 const useConfetti = ({ enabled = true }: ConfettiProps) => {
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      return;
+    }
     const common = { particleCount: 35, spread: 55, colors: ["#1ed760"] };
     const frame = () => {
       confetti({ ...common, angle: 60, origin: { x: 0 } });

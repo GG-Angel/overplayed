@@ -14,11 +14,11 @@ export const encodeTracks = (tracks: TrackResponse[]) =>
 
 const THREE_TRACK_PLAYLIST = { ...PLAYLIST, tracks: { total: TRACKS.length } };
 
-type SwipeSession = {
+interface SwipeSession {
   playlist?: PlaylistResponse;
   savedSwipes?: Swipe[];
   routes?: Parameters<typeof stubApi>[0];
-};
+}
 
 export const renderSwipeSession = (
   children: ReactNode,

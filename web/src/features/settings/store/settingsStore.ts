@@ -4,7 +4,7 @@ import type { SwipesFormOptions } from "@/api/generated/model";
 import { storageKeys } from "@/lib/storage";
 import type { WaveformColors } from "../waveformColors";
 
-type SettingsState = {
+interface SettingsState {
   isAutoplayEnabled: boolean;
   waveformColors: WaveformColors;
   isWaveformDetailed: boolean;
@@ -17,7 +17,7 @@ type SettingsState = {
   setReviewDefaults: (reviewDefaults: SwipesFormOptions) => void;
   open: () => void;
   close: () => void;
-};
+}
 
 export const useSettingsStore = create<SettingsState>()(
   persist(

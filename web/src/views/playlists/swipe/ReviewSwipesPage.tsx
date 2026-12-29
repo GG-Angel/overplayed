@@ -64,9 +64,11 @@ const ReviewSwipesPage = () => {
   });
 
   useEffect(() => {
-    if (!submission.isSuccess) return;
+    if (!submission.isSuccess) {
+      return;
+    }
     return () => {
-      queryClient.resetQueries({ queryKey: getGetPlaylistQueryKey(playlist.id) });
+      void queryClient.resetQueries({ queryKey: getGetPlaylistQueryKey(playlist.id) });
     };
   }, [submission.isSuccess, queryClient, playlist.id]);
 
@@ -108,7 +110,7 @@ const ReviewSwipesPage = () => {
         title="Submitting to Spotify"
         tone="positive"
         subtitle={
-          <div className="flex justify-center items-center gap-2 mt-2">
+          <div className="mt-2 flex items-center justify-center gap-2">
             <Spinner size="sm" />
             <p className="text-muted">Please wait.</p>
           </div>
@@ -126,7 +128,7 @@ const ReviewSwipesPage = () => {
         subtitle={
           <>
             <p>A submission step failed.</p>
-            <p className="text-sm text-muted">Try again.</p>
+            <p className="text-muted text-sm">Try again.</p>
           </>
         }
         actions={[
@@ -165,7 +167,7 @@ const ReviewSwipesPage = () => {
         subtitle={
           <>
             <p>You kept all tracks. Your playlist did not change.</p>
-            <p className="text-sm text-muted">(your playlist must be really good)</p>
+            <p className="text-muted text-sm">(your playlist must be really good)</p>
           </>
         }
         actions={[
@@ -179,7 +181,7 @@ const ReviewSwipesPage = () => {
   const songCount = formatCount(dislikes.length);
 
   return (
-    <Page width="4xl" gap="lg" className="lg:flex-1 lg:min-h-0 pt-2 lg:pt-8 pb-8">
+    <Page width="4xl" gap="lg" className="pt-2 pb-8 lg:min-h-0 lg:flex-1 lg:pt-8">
       <div className="flex flex-col gap-2 text-center md:text-left">
         <h1>
           Remove {songCount} {pluralize("song", dislikes.length)}?
@@ -188,7 +190,7 @@ const ReviewSwipesPage = () => {
           You keep {formatCount(likes.length)} {pluralize("song", likes.length)}.
         </p>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)] lg:flex-1 lg:min-h-0 items-start gap-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 md:grid-cols-[minmax(0,1fr)_20rem] lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)]">
         <CutList tracks={dislikes} onKeep={keepTrack} />
         <div className="flex flex-col gap-5">
           <ReviewOption
@@ -209,7 +211,7 @@ const ReviewSwipesPage = () => {
               warnWhen="enabled"
             />
           )}
-          <div className="flex flex-col gap-3 mt-2">
+          <div className="mt-2 flex flex-col gap-3">
             <Button icon={Trash2} variant="destructive" size="lg" onClick={submit}>
               Remove {songCount} {pluralize("Song", dislikes.length)}
             </Button>

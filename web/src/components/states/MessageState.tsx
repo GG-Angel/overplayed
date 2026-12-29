@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { IconComponent } from "@/types/icon";
 import Button, { type ButtonProps } from "../ui/buttons/Button";
 
-const kaomojiVariants = cva("text-4xl xs:text-5xl font-bold", {
+const kaomojiVariants = cva("xs:text-5xl text-4xl font-bold", {
   variants: {
     tone: {
       neutral: "text-muted",
@@ -14,12 +14,12 @@ const kaomojiVariants = cva("text-4xl xs:text-5xl font-bold", {
   defaultVariants: { tone: "neutral" },
 });
 
-export type MessageAction = {
+export interface MessageAction {
   label: string;
   onClick: () => void;
   icon?: IconComponent;
   variant?: ButtonProps["variant"];
-};
+}
 
 type MessageStateProps = VariantProps<typeof kaomojiVariants> & {
   kaomoji: string;
@@ -30,17 +30,17 @@ type MessageStateProps = VariantProps<typeof kaomojiVariants> & {
 };
 
 const MessageState = ({ kaomoji, title, subtitle, actions, tone }: MessageStateProps) => {
-  const shownActions = actions?.filter((action): action is MessageAction => !!action) ?? [];
+  const shownActions = actions?.filter((action): action is MessageAction => Boolean(action)) ?? [];
 
   return (
-    <main className="flex flex-col h-full justify-center gap-4">
+    <main className="flex h-full flex-col justify-center gap-4">
       <div className="text-center">
         <p className={kaomojiVariants({ tone })}>{kaomoji}</p>
         <p className="heading-3 mt-2">{title}</p>
         {subtitle}
       </div>
       {shownActions.length > 0 && (
-        <div className="grid grid-cols-1 xs:grid-flow-col xs:auto-cols-fr gap-3 *:w-full w-full max-w-lg self-center">
+        <div className="xs:grid-flow-col xs:auto-cols-fr grid w-full max-w-lg grid-cols-1 gap-3 self-center *:w-full">
           {shownActions.map(({ label, onClick, icon, variant }) => (
             <Button key={label} icon={icon} variant={variant} onClick={onClick}>
               {label}

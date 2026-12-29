@@ -1,5 +1,5 @@
-import type { Page, Route } from "@playwright/test";
-import { expect, installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
+import { expect, type Page, type Route } from "@playwright/test";
+import { installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
 
 const SWIPE_URL = "/playlists/playlist/swipe";
 
@@ -215,7 +215,7 @@ test("refreshing after a submission does not submit again", async ({ page }) => 
 test("refreshing during a submission returns to review without submitting again", async ({
   page,
 }) => {
-  const submissionIds = await recordSubmissions(page, async () => {});
+  const submissionIds = await recordSubmissions(page, () => Promise.resolve());
   await cutTrackAndSubmit(page);
   await expect(page.getByText("Submitting to Spotify")).toBeVisible();
   await expect.poll(() => submissionIds).toHaveLength(1);

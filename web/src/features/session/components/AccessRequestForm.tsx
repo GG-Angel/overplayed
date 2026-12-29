@@ -17,14 +17,14 @@ const formSchema = z.object({
 
 export type AccessRequestFormValues = z.infer<typeof formSchema>;
 
-type AccessRequestFormProps = {
+interface AccessRequestFormProps {
   initialValues: AccessRequestFormValues;
   submitLabel: string;
   notice: string | undefined;
   requestAccess: ReturnType<typeof useRequestAccess>;
   onRequested: (email: string) => void;
   onCheckStatus: (email: string) => void;
-};
+}
 
 const AccessRequestForm = ({
   initialValues,
@@ -44,14 +44,16 @@ const AccessRequestForm = ({
     mode: "onTouched",
   });
   const [turnstileToken, setTurnstileToken] = useState("");
-  const turnstileRef = useRef<TurnstileHandle>(null);
+  const turnstileRef = useRef<TurnstileHandle | null>(null);
 
   const clearTurnstileToken = () => setTurnstileToken("");
 
   const checkStatus = handleSubmit((values) => onCheckStatus(values.email));
 
   const sendRequest = handleSubmit((values) => {
-    if (!turnstileToken) return;
+    if (!turnstileToken) {
+      return;
+    }
 
     requestAccess.mutate(
       { data: { ...values, "cf-turnstile-response": turnstileToken } },
@@ -68,6 +70,8 @@ const AccessRequestForm = ({
       }
     );
   });
+
+  const buttonLabel = requestAccess.isPending ? "Sending..." : submitLabel;
 
   return (
     <form onSubmit={sendRequest}>
@@ -102,16 +106,16 @@ const AccessRequestForm = ({
           size="lg"
           disabled={requestAccess.isPending || !turnstileToken}
         >
-          {requestAccess.isPending ? "Sending..." : submitLabel}
+          {buttonLabel}
         </Button>
 
-        <p className="text-sm text-muted">
+        <p className="text-muted text-sm">
           Already asked?{" "}
           <button
             type="button"
             onClick={checkStatus}
             disabled={requestAccess.isPending}
-            className="text-foreground underline underline-offset-4 cursor-pointer"
+            className="text-foreground cursor-pointer underline underline-offset-4"
           >
             Check your place
           </button>

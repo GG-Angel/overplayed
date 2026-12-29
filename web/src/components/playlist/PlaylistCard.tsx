@@ -16,7 +16,7 @@ const PlaylistCard = ({ playlist, onClick }: PlaylistDisplayProps) => {
       type="button"
       onClick={() => onClick?.(playlist.id)}
       disabled={playlist.tracks.total <= 0}
-      className="group relative snap-start h-32 w-full gap-4 px-4 py-3 text-left not-disabled:cursor-pointer disabled:opacity-50"
+      className="group relative h-32 w-full snap-start gap-4 px-4 py-3 text-left not-disabled:cursor-pointer disabled:opacity-50"
     >
       {/* Blurred backdrop */}
       <Image
@@ -25,7 +25,7 @@ const PlaylistCard = ({ playlist, onClick }: PlaylistDisplayProps) => {
         draggable={false}
         className="absolute inset-0 size-full object-cover opacity-15 blur-lg"
       />
-      <div className="absolute inset-0 bg-linear-to-t from-black/60 to-black/20 group-hover:to-black/40 transition-colors" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/60 to-black/20 transition-colors group-hover:to-black/40" />
 
       {/* Cover */}
       <Image
@@ -37,10 +37,10 @@ const PlaylistCard = ({ playlist, onClick }: PlaylistDisplayProps) => {
 
       {/* Text + icon */}
       <div className="z-10 flex w-full flex-col justify-between overflow-hidden">
-        <ArrowUpRight className="origin-top-right self-end transition group-hover:scale-125 group-hover:text-primary" />
+        <ArrowUpRight className="group-hover:text-primary origin-top-right self-end transition group-hover:scale-125" />
         <div>
           <p className="truncate font-semibold">{playlist.name}</p>
-          <p className="truncate text-sm text-muted">{formatTrackCount(playlist)}</p>
+          <p className="text-muted truncate text-sm">{formatTrackCount(playlist)}</p>
         </div>
       </div>
     </Card>
