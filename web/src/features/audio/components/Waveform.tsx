@@ -87,6 +87,7 @@ const Waveform = ({
     const skip = (seconds: number) => {
       if (!ws.current) return;
       const duration = ws.current.getDuration();
+      if (!duration) return;
       ws.current.setTime((ws.current.getCurrentTime() + seconds + duration) % duration);
     };
 

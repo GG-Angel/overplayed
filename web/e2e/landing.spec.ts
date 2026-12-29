@@ -1,11 +1,5 @@
-import {
-  expect,
-  installFakePlaylist,
-  installFakeStats,
-  logInUntilSignOut,
-  test,
-  USER_STATS,
-} from "./fixtures";
+import { USER_STATS } from "../src/test/fixtures";
+import { expect, installFakePlaylist, installFakeStats, logInUntilSignOut, test } from "./fixtures";
 
 const STARTING_CUTS = 9;
 const PILE_LIMIT = 17;

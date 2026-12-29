@@ -19,6 +19,7 @@ import type { PlaylistDisplayProps } from "@/components/playlist/cover";
 import PlaylistCard from "@/components/playlist/PlaylistCard";
 import PlaylistCover from "@/components/playlist/PlaylistCover";
 import PlaylistRow from "@/components/playlist/PlaylistRow";
+import ErrorState from "@/components/states/ErrorState";
 import MessageState from "@/components/states/MessageState";
 import Dropdown from "@/components/ui/dropdown/Dropdown";
 import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
@@ -102,7 +103,7 @@ const PlaylistSelectionPage = () => {
   const [sortOrder, setSortOrder] = useState<PlaylistSortOrder>("descending");
   const [layout, setLayout] = useState<PlaylistLayout>("card");
   const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
-  const { data: playlists, isLoading } = useListPlaylists();
+  const { data: playlists, isLoading, isLoadingError } = useListPlaylists();
   const router = useRouter();
 
   const SortIcon = sortOrder === "ascending" ? ArrowUp : ArrowDown;
@@ -129,6 +130,8 @@ const PlaylistSelectionPage = () => {
     () => setSortOrder((prev) => (prev === "ascending" ? "descending" : "ascending")),
     []
   );
+
+  if (isLoadingError) return <ErrorState message="Failed to Load Playlists" />;
 
   return (
     <Page className="h-full pt-2">

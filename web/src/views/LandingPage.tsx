@@ -17,8 +17,9 @@ const SwipeDemo = dynamic(() => import("@/features/landing/components/SwipeDemo"
 });
 
 const GlobalStats = () => {
-  const { data: metrics } = useGetGlobalSwipeStats();
+  const { data: metrics, isLoadingError } = useGetGlobalSwipeStats();
 
+  if (isLoadingError) return <p className="text-muted">Couldn't load the stats.</p>;
   if (!metrics) return <Skeleton className="h-18 sm:h-20 xl:h-24" />;
 
   return (

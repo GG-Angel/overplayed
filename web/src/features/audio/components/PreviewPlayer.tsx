@@ -56,11 +56,11 @@ const AudioPlayer = ({
 
   const handlePlayPause = useCallback(() => {
     const waveform = waveformRef.current;
-    if (!waveform) return;
+    if (!waveform || !audio) return;
 
     setIsPlaying(!waveform.isPlaying());
     waveform.playPause()?.catch(() => setIsPlaying(false));
-  }, []);
+  }, [audio]);
 
   const handleVolumeToggle = useCallback(() => {
     setVolume((prevVolume) => (prevVolume > 0 ? 0 : DEFAULT_VOLUME));

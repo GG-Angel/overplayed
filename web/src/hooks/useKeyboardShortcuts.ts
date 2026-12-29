@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { bindShortcuts, type Shortcut } from "@/lib/shortcuts";
 
 const useKeyboardShortcuts = (
@@ -6,12 +6,31 @@ const useKeyboardShortcuts = (
   handlers: Record<string, () => void>,
   enabled = true
 ) => {
+  const isFocusedByKeyboardRef = useRef(false);
+
+  useEffect(() => {
+    const handleFocus = () => {
+      isFocusedByKeyboardRef.current = !!document.activeElement?.matches(":focus-visible");
+    };
+
+    document.addEventListener("focusin", handleFocus);
+    return () => document.removeEventListener("focusin", handleFocus);
+  }, []);
+
   useEffect(() => {
     if (!enabled) return;
 
     const actions = bindShortcuts(shortcuts, handlers);
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const focused = document.activeElement;
+      const pressesButton =
+        e.key === " " && isFocusedByKeyboardRef.current && focused?.matches("button");
+      const movesSlider = e.key.startsWith("Arrow") && focused?.matches("input[type=range]");
+      if (pressesButton || movesSlider) return;
+
       const action = actions[e.key.toLowerCase()];
       if (!action) return;
       e.preventDefault();

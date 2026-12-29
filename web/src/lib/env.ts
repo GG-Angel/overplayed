@@ -10,13 +10,7 @@ const createEnv = () => {
   });
 
   if (!parsedEnv.success) {
-    throw new Error(
-      `Invalid env provided. The following variables are missing or invalid: ${Object.entries(
-        z.treeifyError(parsedEnv.error).errors
-      )
-        .map(([k, v]) => `- ${k}: ${v}`)
-        .join("\n")}`
-    );
+    throw new Error(`Invalid env provided.\n${z.prettifyError(parsedEnv.error)}`);
   }
 
   return parsedEnv.data;
