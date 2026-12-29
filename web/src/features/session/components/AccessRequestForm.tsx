@@ -9,6 +9,7 @@ import Input from "@/components/ui/Input";
 import { Spinner } from "@/components/ui/Spinner";
 import { saveToStorage, storageKeys } from "@/lib/storage";
 import Turnstile, { type TurnstileHandle } from "../auth/Turnstile";
+import AccessFormFields from "./AccessFormFields";
 
 const formSchema = z.object({
   email: z.email("Enter a valid email").trim(),
@@ -69,51 +70,53 @@ const AccessRequestForm = ({
   });
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={sendRequest}>
-      <Input
-        type="email"
-        label="Your Spotify email"
-        placeholder="you@example.com"
-        hint={
-          <>
-            It has to match your account, or Spotify won't let you in.{" "}
-            <ExternalLink href="https://www.spotify.com/account/profile/" className="text-accent">
-              Find it here
-            </ExternalLink>
-          </>
-        }
-        error={errors.email?.message ?? notice}
-        disabled={requestAccess.isPending}
-        {...register("email")}
-      />
-
-      <Turnstile
-        ref={turnstileRef}
-        onVerify={setTurnstileToken}
-        onExpire={clearTurnstileToken}
-        onError={clearTurnstileToken}
-      />
-
-      <Button
-        icon={requestAccess.isPending ? Spinner : undefined}
-        type="submit"
-        size="lg"
-        disabled={requestAccess.isPending || !turnstileToken}
-      >
-        {requestAccess.isPending ? "Sending..." : submitLabel}
-      </Button>
-
-      <p className="text-sm text-muted">
-        Already asked?{" "}
-        <button
-          type="button"
-          onClick={checkStatus}
+    <form onSubmit={sendRequest}>
+      <AccessFormFields>
+        <Input
+          type="email"
+          label="Your Spotify email"
+          placeholder="you@example.com"
+          hint={
+            <>
+              It has to match your account, or Spotify won't let you in.{" "}
+              <ExternalLink href="https://www.spotify.com/account/profile/" className="text-accent">
+                Find it here
+              </ExternalLink>
+            </>
+          }
+          error={errors.email?.message ?? notice}
           disabled={requestAccess.isPending}
-          className="text-foreground underline underline-offset-4 cursor-pointer"
+          {...register("email")}
+        />
+
+        <Turnstile
+          ref={turnstileRef}
+          onVerify={setTurnstileToken}
+          onExpire={clearTurnstileToken}
+          onError={clearTurnstileToken}
+        />
+
+        <Button
+          icon={requestAccess.isPending ? Spinner : undefined}
+          type="submit"
+          size="lg"
+          disabled={requestAccess.isPending || !turnstileToken}
         >
-          Check your place
-        </button>
-      </p>
+          {requestAccess.isPending ? "Sending..." : submitLabel}
+        </Button>
+
+        <p className="text-sm text-muted">
+          Already asked?{" "}
+          <button
+            type="button"
+            onClick={checkStatus}
+            disabled={requestAccess.isPending}
+            className="text-foreground underline underline-offset-4 cursor-pointer"
+          >
+            Check your place
+          </button>
+        </p>
+      </AccessFormFields>
     </form>
   );
 };

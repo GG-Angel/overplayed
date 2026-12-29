@@ -6,10 +6,9 @@ import RecentSwipes from "./RecentSwipes";
 type SwipeProgressProps = {
   swipes: Swipe[];
   total: number;
-  className?: string;
 };
 
-const SwipeProgress = ({ swipes, total, className }: SwipeProgressProps) => {
+const SwipeProgress = ({ swipes, total }: SwipeProgressProps) => {
   const { likes, dislikes } = splitSwipes(swipes);
   const hasSwipes = swipes.length > 0;
   const toPercent = (value: number) => (total > 0 ? (value / total) * 100 : 0);
@@ -31,8 +30,7 @@ const SwipeProgress = ({ swipes, total, className }: SwipeProgressProps) => {
       tabIndex={hasSwipes ? 0 : undefined}
       className={cn(
         "group relative flex flex-col -my-2 py-2 rounded-xl transition-colors",
-        hasSwipes && "lg:hover:bg-card/50",
-        className
+        hasSwipes && "lg:hover:bg-card/50"
       )}
     >
       <div className="flex items-center gap-2">

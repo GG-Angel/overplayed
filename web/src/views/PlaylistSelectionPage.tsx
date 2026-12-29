@@ -78,17 +78,7 @@ type PlaylistResultsProps = {
 };
 
 const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistResultsProps) => {
-  if (isLoading) {
-    return (
-      <div className={LAYOUT_CONFIG.card.containerClassName}>
-        {SKELETON_KEYS.map((key) => (
-          <Skeleton key={key} className="h-32" />
-        ))}
-      </div>
-    );
-  }
-
-  if (playlists.length === 0) {
+  if (!isLoading && playlists.length === 0) {
     return <MessageState kaomoji={KAOMOJIS.uncertain} title="No playlists found" />;
   }
 
@@ -97,9 +87,9 @@ const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistRes
   return (
     <section className="md:h-full md:min-h-128 md:overflow-y-scroll md:scrollbar-none [&::-webkit-scrollbar]:hidden snap-y pb-32">
       <div className={containerClassName}>
-        {playlists.map((p) => (
-          <PlaylistItem key={p.id} playlist={p} onClick={onSelect} />
-        ))}
+        {isLoading
+          ? SKELETON_KEYS.map((key) => <Skeleton key={key} className="h-32" />)
+          : playlists.map((p) => <PlaylistItem key={p.id} playlist={p} onClick={onSelect} />)}
       </div>
       <div className="fixed bottom-0 left-0 w-full h-32 pointer-events-none bg-linear-to-t from-background to-transparent hidden md:block z-10" />
     </section>

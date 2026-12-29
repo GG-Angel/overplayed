@@ -8,22 +8,12 @@ import CountUp from "@/components/ui/CountUp";
 import Skeleton from "@/components/ui/Skeleton";
 import CallToAction from "@/features/landing/components/CallToAction";
 import Leaderboard from "@/features/landing/components/Leaderboard";
+import SwipeDemoSkeleton from "@/features/landing/components/SwipeDemoSkeleton";
 import { formatPercentage } from "@/lib/utils";
 
 const SwipeDemo = dynamic(() => import("@/features/landing/components/SwipeDemo"), {
   ssr: false,
-  loading: () => (
-    <>
-      <div className="flex flex-col items-center gap-6">
-        <Skeleton className="w-64 sm:w-72 lg:w-84 h-78 sm:h-86 lg:h-98" />
-        <div className="flex gap-3">
-          <Skeleton className="size-17 rounded-full" />
-          <Skeleton className="size-17 rounded-full" />
-        </div>
-      </div>
-      <div className="col-span-full h-60 lg:h-76" />
-    </>
-  ),
+  loading: SwipeDemoSkeleton,
 });
 
 const GlobalStats = () => {

@@ -13,9 +13,9 @@ import {
 import Skeleton from "@/components/ui/Skeleton";
 import { loadFromStorage, storageKeys } from "@/lib/storage";
 import AccessIntro from "./AccessIntro";
+import AccessLayout from "./AccessLayout";
 import AccessRequestForm, { type AccessRequestFormValues } from "./AccessRequestForm";
 import AccessStatus, { type OngoingAccess } from "./AccessStatus";
-import QueueOverview from "./QueueOverview";
 
 const REFETCH_INTERVAL_MS = 10 * 1000;
 const REDIRECT_NOTICES: Record<string, string | undefined> = {
@@ -129,10 +129,9 @@ const AccessRequestSection = () => {
   };
 
   return (
-    <>
-      <section className="flex flex-col gap-6 w-full max-w-lg">{renderRequest()}</section>
-      <QueueOverview overview={overview} access={access} />
-    </>
+    <AccessLayout overview={overview} access={access}>
+      {renderRequest()}
+    </AccessLayout>
   );
 };
 

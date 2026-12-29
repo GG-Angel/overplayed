@@ -1,5 +1,6 @@
 import { cva } from "class-variance-authority";
 import { Plus, User } from "lucide-react";
+import type { ReactNode } from "react";
 import type { QueueOverviewResponse } from "@/api/generated/model";
 import type { GetAccessStatusQueryResult } from "@/api/generated/queue";
 import Card from "@/components/ui/cards/Card";
@@ -31,7 +32,7 @@ const slotPictureVariants = cva("grid place-items-center h-24 sm:h-32 rounded-md
   },
 });
 
-type QueueOverviewProps = {
+export type QueueOverviewProps = {
   overview: QueueOverviewResponse | undefined;
   access: GetAccessStatusQueryResult | undefined;
 };
@@ -82,16 +83,27 @@ const SlotCard = ({ owner, tilt }: { owner: SlotOwner; tilt: string }) => {
   );
 };
 
-const QueueOverviewSkeleton = () => (
+type QueueOverviewLayoutProps = {
+  slots: ReactNode;
+  children: ReactNode;
+};
+
+const QueueOverviewLayout = ({ slots, children }: QueueOverviewLayoutProps) => (
   <div className="flex flex-col items-center gap-8 w-full max-w-105">
-    <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
-      {SLOT_TILTS.map((tilt) => (
-        <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-36 sm:h-44", tilt)} />
-      ))}
-    </div>
+    <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">{slots}</div>
+    {children}
+  </div>
+);
+
+const QueueOverviewSkeleton = () => (
+  <QueueOverviewLayout
+    slots={SLOT_TILTS.map((tilt) => (
+      <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-36 sm:h-44", tilt)} />
+    ))}
+  >
     <Skeleton className="w-75 h-9" />
     <Skeleton className="w-64 h-12" />
-  </div>
+  </QueueOverviewLayout>
 );
 
 const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
@@ -101,16 +113,15 @@ const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
   const lineLength = Math.max(overview.num_waiting, userPlace ?? 0);
 
   return (
-    <div className="flex flex-col items-center gap-8 w-full max-w-105">
-      <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
-        {countUpTo(overview.total_slots).map((slot) => (
-          <SlotCard
-            key={slot}
-            owner={getSlotOwner(slot, overview.filled_slots, access?.status === "active")}
-            tilt={SLOT_TILTS[(slot - 1) % SLOT_TILTS.length]}
-          />
-        ))}
-      </div>
+    <QueueOverviewLayout
+      slots={countUpTo(overview.total_slots).map((slot) => (
+        <SlotCard
+          key={slot}
+          owner={getSlotOwner(slot, overview.filled_slots, access?.status === "active")}
+          tilt={SLOT_TILTS[(slot - 1) % SLOT_TILTS.length]}
+        />
+      ))}
+    >
       {lineLength > 0 && (
         <div aria-hidden className="flex flex-wrap justify-center gap-2 text-sm font-medium">
           {getPlacesShown(lineLength, userPlace).map((place) => (
@@ -127,7 +138,7 @@ const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
         </div>
       )}
       <p className="text-center text-balance text-muted">{describeQueue(overview, access)}</p>
-    </div>
+    </QueueOverviewLayout>
   );
 };
 

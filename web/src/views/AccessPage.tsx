@@ -3,26 +3,24 @@
 import dynamic from "next/dynamic";
 import Page from "@/components/layout/Page";
 import Skeleton from "@/components/ui/Skeleton";
+import AccessFormFields from "@/features/session/components/AccessFormFields";
 import AccessIntro from "@/features/session/components/AccessIntro";
-import QueueOverview from "@/features/session/components/QueueOverview";
+import AccessLayout from "@/features/session/components/AccessLayout";
 
 const AccessRequestSection = dynamic(
   () => import("@/features/session/components/AccessRequestSection"),
   {
     ssr: false,
     loading: () => (
-      <>
-        <section className="flex flex-col gap-6 w-full max-w-lg">
-          <AccessIntro overview={undefined} access={undefined} />
-          <div className="flex flex-col gap-4">
-            <Skeleton className="h-24" />
-            <Skeleton className="w-75 h-16.25" />
-            <Skeleton className="h-10" />
-            <Skeleton className="w-52 h-5" />
-          </div>
-        </section>
-        <QueueOverview overview={undefined} access={undefined} />
-      </>
+      <AccessLayout overview={undefined} access={undefined}>
+        <AccessIntro overview={undefined} access={undefined} />
+        <AccessFormFields>
+          <Skeleton className="h-24" />
+          <Skeleton className="w-75 h-16.25" />
+          <Skeleton className="h-10" />
+          <Skeleton className="w-52 h-5" />
+        </AccessFormFields>
+      </AccessLayout>
     ),
   }
 );

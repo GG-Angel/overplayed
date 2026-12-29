@@ -23,6 +23,38 @@ test.describe("the swipe demo", () => {
     await expect(page.getByTestId("cut-pile").locator("> *")).toHaveCount(STARTING_CUTS + 1);
   });
 
+  test("the buttons are disabled while a card is being swiped", async ({ page }) => {
+    const removeButton = page.getByRole("button", { name: "Remove" });
+    const keepButton = page.getByRole("button", { name: "Keep" });
+    await page.clock.install();
+    await page.clock.pauseAt(Date.now() + 60_000);
+
+    await keepButton.click();
+    await expect(removeButton).toBeDisabled();
+    await expect(keepButton).toBeDisabled();
+
+    await page.clock.resume();
+    await expect(removeButton).toBeEnabled();
+    await expect(keepButton).toBeEnabled();
+  });
+
+  test("a button's tooltip waits for a hover and stays hidden after a click", async ({ page }) => {
+    const removeButton = page.getByRole("button", { name: "Remove" });
+    const tooltip = page.getByText("Remove", { exact: true });
+
+    await removeButton.hover();
+    await expect(tooltip).toBeHidden();
+    await expect(tooltip).toBeVisible();
+
+    await removeButton.click();
+    await page.waitForTimeout(1000);
+    await expect(tooltip).toBeHidden();
+
+    await page.mouse.move(0, 0);
+    await removeButton.hover();
+    await expect(tooltip).toBeVisible();
+  });
+
   test("the oldest song leaves the pile once it is full", async ({ page }) => {
     const pile = page.getByTestId("cut-pile").locator("> *");
     const oldestSong = await pile.first().innerText();
