@@ -12,12 +12,15 @@ import TrackCard from "@/components/playlist/TrackCard";
 import { cn } from "@/lib/utils";
 import SwipeCardDecisionOverlay from "./SwipeCardDecisionOverlay";
 
-const OPACITY_DISTANCE = 200;
+const FADE_DISTANCE = 150;
+const EXIT_DISTANCE = 350;
 const SWIPE_DISTANCE = 70;
 const FLICK_VELOCITY = 500;
 
+const VERTICAL_THROW_SECONDS = 0.1;
 const SWIPE_TRANSITION: SwipeTransition = { duration: 0.3, ease: "easeOut" };
-const ROTATE_AMOUNT = 5;
+const SNAP_BACK_SPRING = { bounceStiffness: 400, bounceDamping: 25 };
+const EXIT_ROTATE_DEGREES = 18;
 const MOUNT_OFFSET = 20;
 
 export type SwipeDirection = "left" | "right";
@@ -52,18 +55,19 @@ const SwipeCard = ({
   isTopCard = true,
 }: SwipeCardProps) => {
   const x = useMotionValue(0);
+  const y = useMotionValue(0);
   const rotate = useMotionValue(baseRotate);
 
-  const cardRotate = useTransform<number, number>([x, rotate], ([xVal, rotateVal]) => {
-    const clamped = Math.max(-OPACITY_DISTANCE, Math.min(OPACITY_DISTANCE, xVal));
-    return rotateVal + (clamped / OPACITY_DISTANCE) * ROTATE_AMOUNT;
-  });
+  const cardRotate = useTransform<number, number>(
+    [x, rotate],
+    ([xVal, rotateVal]) => rotateVal + (xVal / EXIT_DISTANCE) * EXIT_ROTATE_DEGREES
+  );
 
   const likeOpacity = useTransform(x, [0, SWIPE_DISTANCE], [0, 1]);
   const dislikeOpacity = useTransform(x, [-SWIPE_DISTANCE, 0], [1, 0]);
   const cardOpacity = useTransform(
     x,
-    [-OPACITY_DISTANCE, -SWIPE_DISTANCE, SWIPE_DISTANCE, OPACITY_DISTANCE],
+    [-EXIT_DISTANCE, -FADE_DISTANCE, FADE_DISTANCE, EXIT_DISTANCE],
     [0, 1, 1, 0]
   );
 
@@ -73,21 +77,22 @@ const SwipeCard = ({
   }, [baseRotate, rotate]);
 
   const handleSwipe = useCallback(
-    (direction: SwipeDirection, transition = SWIPE_TRANSITION) => {
+    (direction: SwipeDirection, transition = SWIPE_TRANSITION, velocityY = 0) => {
       onSwipeStart?.();
-      const xTarget = direction === "right" ? OPACITY_DISTANCE : -OPACITY_DISTANCE;
+      const xTarget = direction === "right" ? EXIT_DISTANCE : -EXIT_DISTANCE;
+      animate(y, y.get() + velocityY * VERTICAL_THROW_SECONDS, transition);
       animate(x, xTarget, {
         ...transition,
         onComplete: () => onSwipeEnd?.(direction),
       });
     },
-    [onSwipeStart, onSwipeEnd, x]
+    [onSwipeStart, onSwipeEnd, x, y]
   );
 
   const handleDragEnd = (_: PointerEvent, { velocity }: PanInfo) => {
     const isFlick = Math.abs(velocity.x) >= FLICK_VELOCITY;
     const isCommitted = isFlick ? velocity.x * x.get() > 0 : Math.abs(x.get()) >= SWIPE_DISTANCE;
-    if (isCommitted) handleSwipe(x.get() > 0 ? "right" : "left");
+    if (isCommitted) handleSwipe(x.get() > 0 ? "right" : "left", SWIPE_TRANSITION, velocity.y);
   };
 
   useImperativeHandle(
@@ -100,19 +105,19 @@ const SwipeCard = ({
 
   return (
     <motion.div
-      drag={isDragEnabled ? "x" : false}
-      dragElastic={1}
-      dragConstraints={{ left: 0, right: 0 }}
+      drag={isDragEnabled}
+      dragSnapToOrigin
+      dragTransition={SNAP_BACK_SPRING}
       whileHover={isDragEnabled ? { cursor: "grab" } : undefined}
       whileTap={isDragEnabled ? { scale: 1.05, cursor: "grabbing" } : undefined}
-      style={{ x: x, rotate: cardRotate, opacity: cardOpacity, zIndex }}
+      style={{ x, y, rotate: cardRotate, opacity: cardOpacity, zIndex }}
       initial={{ y: isTopCard ? -MOUNT_OFFSET : 0 }}
       animate={{ y: 0 }}
       onDragEnd={handleDragEnd}
       onClickCapture={(event) => {
-        if (x.get() !== 0) event.preventDefault();
+        if (x.get() !== 0 || y.get() !== 0) event.preventDefault();
       }}
-      className={cn("relative origin-bottom transition-shadow", className)}
+      className={cn("relative touch-pan-y! origin-bottom transition-shadow", className)}
     >
       <TrackCard track={track} className="select-none" />
       <SwipeCardDecisionOverlay decision="like" opacity={likeOpacity} />
