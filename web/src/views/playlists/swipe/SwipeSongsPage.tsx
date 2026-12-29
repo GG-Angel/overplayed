@@ -48,16 +48,17 @@ const SwipeSongsPage = () => {
   const canSwipe = !isSwiping && !!currentTrack;
 
   const handleShuffle = useCallback(() => {
-    if (!hasLoadedAllTracks || isSwiping) return;
+    if (!hasLoadedAllTracks || isSwiping || currentSwipeCardRef.current?.isDragging()) return;
     shuffle(tracks.length);
     setShuffleCount((prev) => prev + 1);
   }, [hasLoadedAllTracks, isSwiping, shuffle, tracks.length]);
 
   const triggerSwipe = useCallback(
     (direction: SwipeDirection) => {
-      if (!currentSwipeCardRef.current || !canSwipe) return;
+      const card = currentSwipeCardRef.current;
+      if (!card || !canSwipe || card.isDragging()) return;
       setIsSwiping(true);
-      currentSwipeCardRef.current.swipe(direction);
+      card.swipe(direction);
     },
     [canSwipe]
   );
@@ -78,7 +79,7 @@ const SwipeSongsPage = () => {
       dislike: () => triggerSwipe("left"),
       like: () => triggerSwipe("right"),
       undo: () => {
-        if (canUndoOrFinish) undoSwipe();
+        if (canUndoOrFinish && !currentSwipeCardRef.current?.isDragging()) undoSwipe();
       },
       shuffle: handleShuffle,
     },
