@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { PLAYLIST } from "../src/test/fixtures";
 import { expect, logInUntilSignOut, test } from "./fixtures";
 
@@ -8,23 +9,44 @@ const PLAYLISTS = Array.from({ length: 40 }, (_, i) => ({
   tracks: { total: i + 1 },
 }));
 
+const listCovers = (page: Page) => page.locator("section").getByRole("img");
+
+const listTop = async (page: Page) => (await listCovers(page).first().boundingBox())?.y ?? NaN;
+
+test.beforeEach(async ({ page }) => {
+  await logInUntilSignOut(page);
+  await page.route("**/api/playlists", (route) => route.fulfill({ json: PLAYLISTS }));
+  await page.goto("/playlists");
+  await expect(listCovers(page).first()).toHaveAccessibleName("Playlist 39");
+});
+
 for (const distance of [0, 288]) {
   test(`changing the sort keeps a list scrolled by ${distance} in place`, async ({ page }) => {
-    await logInUntilSignOut(page);
-    await page.route("**/api/playlists", (route) => route.fulfill({ json: PLAYLISTS }));
-    await page.goto("/playlists");
-    const covers = page.locator("section").getByRole("img");
-    await expect(covers.first()).toHaveAccessibleName("Playlist 39");
-    await covers.first().hover();
+    const top = await listTop(page);
+    const scrolledTop = top - distance;
+    await listCovers(page).first().hover();
     await page.mouse.wheel(0, distance);
-    await page.waitForTimeout(200);
-    const position = await covers.first().boundingBox();
+    await expect.poll(() => listTop(page)).toBeCloseTo(scrolledTop, 0);
 
     await page.getByRole("button", { name: "Track count" }).click();
     await page.getByRole("button", { name: "Track count" }).last().click();
-    await expect(covers.first()).toHaveAccessibleName("Playlist 0");
+    await expect(listCovers(page).first()).toHaveAccessibleName("Playlist 0");
     await page.waitForTimeout(200);
 
-    expect(await covers.first().boundingBox()).toEqual(position);
+    expect(await listTop(page)).toBeCloseTo(scrolledTop, 0);
   });
 }
+
+test("clearing the search keeps the list at the top", async ({ page }) => {
+  const top = await listTop(page);
+  const search = page.getByPlaceholder("Search for a playlist");
+  await search.fill("Playlist 1");
+  await expect(listCovers(page).first()).toHaveAccessibleName("Playlist 19");
+  await page.waitForTimeout(200);
+
+  await search.fill("");
+  await expect(listCovers(page).first()).toHaveAccessibleName("Playlist 39");
+  await page.waitForTimeout(200);
+
+  expect(await listTop(page)).toBeCloseTo(top, 0);
+});
