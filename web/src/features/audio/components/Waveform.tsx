@@ -99,7 +99,12 @@ const Waveform = ({
     };
   }, []);
 
-  return <div ref={containerRef} className={cn(styleClassName, className)} />;
+  return (
+    <div
+      ref={containerRef}
+      className={cn("[&>div::part(scroll)]:overflow-clip", styleClassName, className)}
+    />
+  );
 };
 
 export default Waveform;
