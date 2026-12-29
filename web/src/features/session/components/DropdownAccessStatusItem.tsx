@@ -26,7 +26,9 @@ const describeAccess = (
 const DropdownAccessStatusItem = () => {
   const { access, isLoading, timeLeft, isEndingSoon, isExpired } = useAccessCountdown();
 
-  if (isLoading || !access) return null;
+  if (isLoading || !access) {
+    return null;
+  }
 
   return (
     <DropdownMenuItem className="text-muted text-xs">

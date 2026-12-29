@@ -37,8 +37,12 @@ const getInitialEmail = (emailParam: string | null) =>
     .email;
 
 const getSubmitLabel = (access: GetAccessStatusQueryResult | undefined, numOpenSlots: number) => {
-  if (access?.status === "access_ended") return "Get back in line";
-  if (access?.status === "confirmation_failed") return "Send a new link";
+  if (access?.status === "access_ended") {
+    return "Get back in line";
+  }
+  if (access?.status === "confirmation_failed") {
+    return "Send a new link";
+  }
   return numOpenSlots > 0 ? "Claim my spot" : "Get in line";
 };
 
@@ -87,8 +91,12 @@ const AccessRequestSection = () => {
   };
 
   const getNotice = () => {
-    if (requestAccess.error) return describeRequestError(requestAccess.error);
-    if (redirectNotice) return redirectNotice;
+    if (requestAccess.error) {
+      return describeRequestError(requestAccess.error);
+    }
+    if (redirectNotice) {
+      return redirectNotice;
+    }
     return statusError ? describeStatusError(statusError, email) : undefined;
   };
 

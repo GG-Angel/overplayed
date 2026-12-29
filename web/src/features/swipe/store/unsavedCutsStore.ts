@@ -18,7 +18,9 @@ export const useUnsavedCutsStore = create<UnsavedCutsState>()((set, get) => ({
 
   setHasUnsavedCuts: (hasUnsavedCuts) => {
     set({ hasUnsavedCuts });
-    if (!hasUnsavedCuts) set({ pendingNavigate: null });
+    if (!hasUnsavedCuts) {
+      set({ pendingNavigate: null });
+    }
   },
 
   leave: (navigate) => {

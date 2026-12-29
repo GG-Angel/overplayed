@@ -8,7 +8,9 @@ export const storageKeys = {
 
 export function loadFromStorage<T>(storage: Storage, key: string, defaultValue: T): T {
   const value = storage.getItem(key);
-  if (value === null) return defaultValue;
+  if (value === null) {
+    return defaultValue;
+  }
   try {
     return JSON.parse(value) as T;
   } catch {

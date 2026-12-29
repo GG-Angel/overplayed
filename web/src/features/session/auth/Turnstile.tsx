@@ -29,8 +29,12 @@ declare global {
 let scriptPromise: Promise<void> | null = null;
 
 const loadTurnstile = (): Promise<void> => {
-  if (window.turnstile) return Promise.resolve();
-  if (scriptPromise !== null) return scriptPromise;
+  if (window.turnstile) {
+    return Promise.resolve();
+  }
+  if (scriptPromise !== null) {
+    return scriptPromise;
+  }
 
   scriptPromise = new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
@@ -81,7 +85,9 @@ const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
 
     loadTurnstile()
       .then(() => {
-        if (cancelled || !containerRef.current || !window.turnstile) return;
+        if (cancelled || !containerRef.current || !window.turnstile) {
+          return;
+        }
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: env.CLOUDFLARE_SITE_KEY,
           action: TURNSTILE_ACTION,
@@ -94,7 +100,9 @@ const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
 
     return () => {
       cancelled = true;
-      if (widgetIdRef.current && window.turnstile) window.turnstile.remove(widgetIdRef.current);
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(widgetIdRef.current);
+      }
     };
   }, []);
 

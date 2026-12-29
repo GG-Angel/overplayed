@@ -18,21 +18,29 @@ const useKeyboardShortcuts = (
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      return;
+    }
 
     const actions = bindShortcuts(shortcuts, handlers);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) {
+        return;
+      }
 
       const focused = document.activeElement;
       const pressesButton =
         e.key === " " && isFocusedByKeyboardRef.current && focused?.matches("button");
       const movesSlider = e.key.startsWith("Arrow") && focused?.matches("input[type=range]");
-      if (pressesButton || movesSlider) return;
+      if (pressesButton || movesSlider) {
+        return;
+      }
 
       const action = actions[e.key.toLowerCase()];
-      if (!action) return;
+      if (!action) {
+        return;
+      }
       e.preventDefault();
       action();
     };

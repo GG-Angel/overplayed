@@ -48,20 +48,26 @@ const SwipeSongsPage = () => {
   const canSwipe = !isSwiping && !!currentTrack;
 
   const handleShuffle = useCallback(() => {
-    if (!hasLoadedAllTracks || isSwiping || currentSwipeCardRef.current?.isDragging()) return;
+    if (!hasLoadedAllTracks || isSwiping || currentSwipeCardRef.current?.isDragging()) {
+      return;
+    }
     shuffle(tracks.length);
     setShuffleCount((prev) => prev + 1);
   }, [hasLoadedAllTracks, isSwiping, shuffle, tracks.length]);
 
   const handleUndo = () => {
-    if (!canUndoOrFinish || currentSwipeCardRef.current?.isDragging()) return;
+    if (!canUndoOrFinish || currentSwipeCardRef.current?.isDragging()) {
+      return;
+    }
     undoSwipe();
   };
 
   const triggerSwipe = useCallback(
     (direction: SwipeDirection) => {
       const card = currentSwipeCardRef.current;
-      if (!card || !canSwipe || card.isDragging()) return;
+      if (!card || !canSwipe || card.isDragging()) {
+        return;
+      }
       setIsSwiping(true);
       card.swipe(direction);
     },
@@ -69,7 +75,9 @@ const SwipeSongsPage = () => {
   );
 
   const handleSwipeEnd = (direction: SwipeDirection) => {
-    if (!currentTrack) return;
+    if (!currentTrack) {
+      return;
+    }
     recordSwipe({
       item: currentTrack,
       decision: direction === "left" ? "dislike" : "like",

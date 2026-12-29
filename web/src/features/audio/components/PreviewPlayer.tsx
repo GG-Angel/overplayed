@@ -43,8 +43,11 @@ const AudioPlayer = ({
   const isDrawn = !!audio && audio === drawnAudio;
 
   let message: string | undefined;
-  if (isError) message = "failed to load preview :(";
-  else if (!isLoading && !audio) message = "no preview :(";
+  if (isError) {
+    message = "failed to load preview :(";
+  } else if (!isLoading && !audio) {
+    message = "no preview :(";
+  }
 
   // persist volume settings
   useDebouncedStorage(localStorage, storageKeys.volume, volume);
@@ -57,14 +60,18 @@ const AudioPlayer = ({
 
   const handlePlayPause = useCallback(() => {
     const waveform = waveformRef.current;
-    if (!waveform || !audio) return;
+    if (!waveform || !audio) {
+      return;
+    }
 
     setIsPlaying(!waveform.isPlaying());
     waveform.playPause()?.catch(() => setIsPlaying(false));
   }, [audio]);
 
   const handleVolumeToggle = useCallback(() => {
-    if (volume > 0) volumeBeforeMuteRef.current = volume;
+    if (volume > 0) {
+      volumeBeforeMuteRef.current = volume;
+    }
     setVolume(volume > 0 ? 0 : volumeBeforeMuteRef.current);
   }, [volume]);
 

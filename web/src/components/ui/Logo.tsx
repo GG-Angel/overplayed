@@ -10,7 +10,9 @@ import Skeleton from "./Skeleton";
 const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
   const { data: playlist, isLoading } = useGetPlaylist(playlistId);
 
-  if (!isLoading && !playlist) return null;
+  if (!isLoading && !playlist) {
+    return null;
+  }
 
   return (
     <span className="text-muted inline-flex min-w-0 items-center gap-1.5">

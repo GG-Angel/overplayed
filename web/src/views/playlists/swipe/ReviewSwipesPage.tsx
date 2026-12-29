@@ -64,7 +64,9 @@ const ReviewSwipesPage = () => {
   });
 
   useEffect(() => {
-    if (!submission.isSuccess) return;
+    if (!submission.isSuccess) {
+      return;
+    }
     return () => {
       queryClient.resetQueries({ queryKey: getGetPlaylistQueryKey(playlist.id) });
     };

@@ -10,7 +10,9 @@ const FLICK_DURATION_MS = 50;
 
 const pressCard = async (page: Page, name = "Track") => {
   const box = await page.getByRole("img", { name, exact: true }).boundingBox();
-  if (!box) throw new Error("No card to drag");
+  if (!box) {
+    throw new Error("No card to drag");
+  }
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 
   await page.mouse.move(start.x, start.y);

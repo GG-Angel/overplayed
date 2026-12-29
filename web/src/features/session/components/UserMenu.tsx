@@ -28,7 +28,9 @@ const UserMenu = () => {
     logout();
   }, [logout, router]);
 
-  if (isLoading) return <Skeleton className="size-8 rounded-full" />;
+  if (isLoading) {
+    return <Skeleton className="size-8 rounded-full" />;
+  }
 
   if (!user) {
     return (

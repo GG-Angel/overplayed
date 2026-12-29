@@ -39,7 +39,9 @@ const Waveform = ({
   const handleReady = useEffectEvent(() => onReady?.());
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current) {
+      return;
+    }
 
     ws.current = WaveSurfer.create({
       ...WAVEFORM_OPTIONS,
@@ -71,7 +73,9 @@ const Waveform = ({
 
   // load audio when the track changes
   useEffect(() => {
-    if (!ws.current) return;
+    if (!ws.current) {
+      return;
+    }
 
     if (!audio) {
       ws.current.pause();
@@ -85,9 +89,13 @@ const Waveform = ({
 
   useImperativeHandle(waveformRef, () => {
     const skip = (seconds: number) => {
-      if (!ws.current) return;
+      if (!ws.current) {
+        return;
+      }
       const duration = ws.current.getDuration();
-      if (!duration) return;
+      if (!duration) {
+        return;
+      }
       ws.current.setTime((ws.current.getCurrentTime() + seconds + duration) % duration);
     };
 

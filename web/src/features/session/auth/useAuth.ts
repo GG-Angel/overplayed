@@ -16,7 +16,9 @@ const useAuth = () => {
     const { error } = await authClient.signIn
       .social({ provider: "spotify", callbackURL: "/", errorCallbackURL: LOGIN_ERROR_PATH })
       .catch((error: unknown) => ({ error }));
-    if (error) window.location.assign(LOGIN_ERROR_PATH);
+    if (error) {
+      window.location.assign(LOGIN_ERROR_PATH);
+    }
   }, []);
 
   const { mutate: logout } = useMutation({

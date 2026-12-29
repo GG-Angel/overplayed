@@ -5,7 +5,9 @@ const AccessPill = () => {
   const { access, timeLeft, isEndingSoon, isExpired } = useAccessCountdown();
 
   // stay out of the way until the access window is nearly up
-  if (access?.status !== "active" || !isEndingSoon) return null;
+  if (access?.status !== "active" || !isEndingSoon) {
+    return null;
+  }
 
   return (
     <div

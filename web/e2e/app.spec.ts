@@ -45,7 +45,9 @@ for (const { path } of PREBUILT_PAGES) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
-      if (/hydrat/i.test(message.text())) errors.push(message.text());
+      if (/hydrat/i.test(message.text())) {
+        errors.push(message.text());
+      }
     });
     const logInButton = page.getByRole("button", { name: "Log in", exact: true });
 

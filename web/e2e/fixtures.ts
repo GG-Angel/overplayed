@@ -68,7 +68,9 @@ export class FakeQueueApi {
     const request: AccessRequest = route.request().postDataJSON();
     this.receivedRequests.push(request);
 
-    if (this.requestFailure) return respondWithProblem(route, this.requestFailure);
+    if (this.requestFailure) {
+      return respondWithProblem(route, this.requestFailure);
+    }
 
     this.setAccess({ status: "confirmation_pending", email: request.email });
     return route.fulfill({ status: 204 });
@@ -94,7 +96,9 @@ const installFakeSignIn = (page: Page) =>
 export const recordSignIns = (page: Page) => {
   const signIns: string[] = [];
   page.on("request", (request) => {
-    if (request.url().endsWith("/api/auth/sign-in/social")) signIns.push(request.url());
+    if (request.url().endsWith("/api/auth/sign-in/social")) {
+      signIns.push(request.url());
+    }
   });
   return signIns;
 };

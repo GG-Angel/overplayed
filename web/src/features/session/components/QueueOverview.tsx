@@ -40,13 +40,19 @@ export type QueueOverviewProps = {
 const countUpTo = (n: number) => Array.from({ length: n }, (_, index) => index + 1);
 
 const getSlotOwner = (slot: number, numFilled: number, isUserActive: boolean): SlotOwner => {
-  if (slot > numFilled) return "Open";
+  if (slot > numFilled) {
+    return "Open";
+  }
   return isUserActive && slot === numFilled ? "You" : "Taken";
 };
 
 const getPlacesShown = (lineLength: number, userPlace = 0) => {
-  if (lineLength <= MAX_PLACES_SHOWN) return countUpTo(lineLength);
-  if (userPlace >= MAX_PLACES_SHOWN) return [...countUpTo(MAX_PLACES_SHOWN - 2), "…", userPlace];
+  if (lineLength <= MAX_PLACES_SHOWN) {
+    return countUpTo(lineLength);
+  }
+  if (userPlace >= MAX_PLACES_SHOWN) {
+    return [...countUpTo(MAX_PLACES_SHOWN - 2), "…", userPlace];
+  }
   return [...countUpTo(MAX_PLACES_SHOWN - 1), `+${lineLength - MAX_PLACES_SHOWN + 1}`];
 };
 
@@ -63,7 +69,9 @@ const describeQueue = (
   }
 
   const line = num_waiting === 0 ? "No line right now." : `${formatPeople(num_waiting)} in line.`;
-  if (access?.status === "active" || access?.status === "confirmation_pending") return line;
+  if (access?.status === "active" || access?.status === "confirmation_pending") {
+    return line;
+  }
   if (next_available_time) {
     return `${line} Join now to start around ${formatDateTime(next_available_time)}.`;
   }
@@ -107,7 +115,9 @@ const QueueOverviewSkeleton = () => (
 );
 
 const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
-  if (!overview) return <QueueOverviewSkeleton />;
+  if (!overview) {
+    return <QueueOverviewSkeleton />;
+  }
 
   const userPlace = access?.status === "in_queue" ? access.position_in_queue : undefined;
   const lineLength = Math.max(overview.num_waiting, userPlace ?? 0);

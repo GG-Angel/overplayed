@@ -25,7 +25,9 @@ const SettingsDialog = () => {
     setReviewDefaults,
   } = useSettingsStore();
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    return null;
+  }
 
   return (
     <Modal icon={Settings} title="Settings" onClose={close} size="lg">

@@ -51,7 +51,9 @@ const AccessRequestForm = ({
   const checkStatus = handleSubmit((values) => onCheckStatus(values.email));
 
   const sendRequest = handleSubmit((values) => {
-    if (!turnstileToken) return;
+    if (!turnstileToken) {
+      return;
+    }
 
     requestAccess.mutate(
       { data: { ...values, "cf-turnstile-response": turnstileToken } },

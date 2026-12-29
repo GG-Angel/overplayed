@@ -8,8 +8,12 @@ const MAX_ROWS = 5;
 const LeaderboardRows = () => {
   const { data: leaderboard, isLoadingError } = useGetSwipeLeaderboard();
 
-  if (isLoadingError) return <p className="text-muted">Couldn't load the leaderboard.</p>;
-  if (!leaderboard) return <Skeleton className="h-70" />;
+  if (isLoadingError) {
+    return <p className="text-muted">Couldn't load the leaderboard.</p>;
+  }
+  if (!leaderboard) {
+    return <Skeleton className="h-70" />;
+  }
 
   if (leaderboard.length === 0) {
     return <p className="text-muted">Nobody yet. Start swiping to claim the top spot.</p>;

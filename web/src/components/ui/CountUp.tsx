@@ -24,7 +24,9 @@ const CountUp = ({ value, format }: CountUpProps) => {
   const text = useTransform(count, format);
 
   useEffect(() => {
-    if (!isInView) return;
+    if (!isInView) {
+      return;
+    }
     const animation = animate(count, value, {
       duration: reducedMotion ? 0 : DURATION_SECONDS,
       ease: "easeOut",

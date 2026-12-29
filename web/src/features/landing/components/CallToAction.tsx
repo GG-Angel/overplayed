@@ -64,7 +64,9 @@ const UserCallToAction = () => {
 
   useEffect(() => saveToStorage(localStorage, storageKeys.hasRequestedAccess, true), []);
 
-  if (isLoadingMetrics || isLoadingPlaylists) return <CallToActionSkeleton />;
+  if (isLoadingMetrics || isLoadingPlaylists) {
+    return <CallToActionSkeleton />;
+  }
 
   const largestPlaylist = playlists
     ?.filter(({ id, tracks }) => id !== LIKED_SONGS_PLAYLIST_ID && tracks.total > 0)
@@ -110,7 +112,9 @@ const UserCallToAction = () => {
 const CallToAction = () => {
   const { user, isLoading, login } = useAuth();
 
-  if (isLoading) return <CallToActionSkeleton />;
+  if (isLoading) {
+    return <CallToActionSkeleton />;
+  }
 
   return user ? <UserCallToAction /> : <VisitorCallToAction onLogIn={login} />;
 };

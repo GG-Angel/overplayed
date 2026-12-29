@@ -86,7 +86,9 @@ test("the swipe demo resumes after a card is dragged out of it", async ({ page }
   await page.goto("/");
   const pile = page.getByTestId("cut-pile").locator("> *");
   const removeButton = await page.getByRole("button", { name: "Remove" }).boundingBox();
-  if (!removeButton) throw new Error("The swipe demo is not visible");
+  if (!removeButton) {
+    throw new Error("The swipe demo is not visible");
+  }
   await page.evaluate(() => {
     Math.random = () => 0;
   });

@@ -102,9 +102,13 @@ const useDiscardAnimation = () => {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    if (!containerRef.current) {
+      return;
+    }
     const cards = [...containerRef.current.children] as HTMLElement[];
-    if (cards.length === 0) return;
+    if (cards.length === 0) {
+      return;
+    }
 
     const cardSize = { width: cards[0].offsetWidth, height: cards[0].offsetHeight };
     const { engine, bodies } = createDiscardScene(cardSize, cards.length);
@@ -144,7 +148,9 @@ const useDiscardAnimation = () => {
     const runner = Runner.create();
     Events.on(engine, "afterUpdate", () => {
       moveCardsToBodies();
-      if (hasSettled()) Runner.stop(runner);
+      if (hasSettled()) {
+        Runner.stop(runner);
+      }
     });
 
     moveCardsToBodies(); // start off screen, before the first frame

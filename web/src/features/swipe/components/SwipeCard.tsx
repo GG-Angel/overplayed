@@ -95,7 +95,9 @@ const SwipeCard = ({
     isDraggingRef.current = false;
     const isFlick = Math.abs(velocity.x) >= FLICK_VELOCITY;
     const isCommitted = isFlick ? velocity.x * x.get() > 0 : Math.abs(x.get()) >= SWIPE_DISTANCE;
-    if (isCommitted) handleSwipe(x.get() > 0 ? "right" : "left", SWIPE_TRANSITION, velocity.y);
+    if (isCommitted) {
+      handleSwipe(x.get() > 0 ? "right" : "left", SWIPE_TRANSITION, velocity.y);
+    }
   };
 
   useImperativeHandle(
@@ -122,7 +124,9 @@ const SwipeCard = ({
       }}
       onDragEnd={handleDragEnd}
       onClickCapture={(event) => {
-        if (x.get() !== 0 || y.get() !== 0) event.preventDefault();
+        if (x.get() !== 0 || y.get() !== 0) {
+          event.preventDefault();
+        }
       }}
       className={cn("relative origin-bottom touch-pan-y! transition-shadow", className)}
     >

@@ -10,8 +10,12 @@ export const proxyToApi = async (request: Request): Promise<Response> => {
   headers.delete("Cookie");
   headers.delete("X-Forwarded-For");
   headers.set("Accept-Encoding", "identity");
-  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-  if (clientIp) headers.set("X-Forwarded-For", clientIp);
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
+  if (clientIp) {
+    headers.set("X-Forwarded-For", clientIp);
+  }
 
   try {
     return await fetch(`${process.env.API_URL}${pathname}${search}`, {

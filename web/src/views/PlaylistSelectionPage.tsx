@@ -124,7 +124,9 @@ const PlaylistSelectionPage = () => {
   const SortIcon = sortOrder === "ascending" ? ArrowUp : ArrowDown;
 
   const searchedPlaylists = useMemo(() => {
-    if (!playlists) return [];
+    if (!playlists) {
+      return [];
+    }
     const normalizedQuery = searchQuery.trim().toLowerCase();
     return playlists.filter((p) => p.name.toLowerCase().includes(normalizedQuery));
   }, [playlists, searchQuery]);
@@ -151,7 +153,9 @@ const PlaylistSelectionPage = () => {
     setSortOrder(SORT_CONFIG[newSortKey].startOrder);
   };
 
-  if (isLoadingError) return <ErrorState message="Failed to Load Playlists" />;
+  if (isLoadingError) {
+    return <ErrorState message="Failed to Load Playlists" />;
+  }
 
   return (
     <Page className="h-full pt-2">
