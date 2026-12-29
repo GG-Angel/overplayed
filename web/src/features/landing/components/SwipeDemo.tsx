@@ -41,12 +41,19 @@ const SwipeDemo = () => {
           onSwipeEnd={handleSwipeEnd}
         />
         <div className="flex gap-3">
-          <IconButton aria-label="Remove" icon={X} variant="red" onClick={() => swipe("left")} />
+          <IconButton
+            aria-label="Remove"
+            icon={X}
+            variant="red"
+            onClick={() => swipe("left")}
+            disabled={isSwiping}
+          />
           <IconButton
             aria-label="Keep"
             icon={Heart}
             variant="green"
             onClick={() => swipe("right")}
+            disabled={isSwiping}
           />
         </div>
       </motion.div>
