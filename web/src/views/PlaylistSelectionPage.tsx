@@ -133,7 +133,7 @@ const PlaylistSelectionPage = () => {
     return [...searchedPlaylists].sort((a, b) => {
       let comparison = 0;
       if (sortKey === "alphabetical") {
-        comparison = a.name.localeCompare(b.name);
+        comparison = a.name.localeCompare(b.name, undefined, { numeric: true });
       } else if (sortKey === "tracks") {
         comparison = a.tracks.total - b.tracks.total;
       }

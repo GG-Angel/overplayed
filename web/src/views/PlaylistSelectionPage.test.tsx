@@ -22,10 +22,10 @@ const PLAYLISTS = [
   buildPlaylist("Empty", 0),
 ];
 
-const renderPage = async () => {
-  stubApi({ "/api/playlists": () => Response.json(PLAYLISTS) });
+const renderPage = async (playlists = PLAYLISTS) => {
+  stubApi({ "/api/playlists": () => Response.json(playlists) });
   render(<PlaylistSelectionPage />, { wrapper: createQueryWrapper() });
-  await screen.findByText("Gym");
+  await screen.findByText(playlists[0].name);
 };
 
 const getShownNames = () => screen.getAllByRole("img").map((cover) => cover.getAttribute("alt"));
@@ -78,4 +78,13 @@ test("each sort starts in its own order", async () => {
 
   fireEvent.click(screen.getByRole("button", { name: "Track count" }));
   expect(getShownNames()).toEqual(["Road Trip", "Gym", "Empty"]);
+});
+
+test("numbers in names sort by value", async () => {
+  await renderPage([buildPlaylist("10 Hits", 1), buildPlaylist("2 Hits", 1)]);
+
+  fireEvent.click(screen.getByRole("button", { name: "Track count" }));
+  fireEvent.click(screen.getByRole("button", { name: "Alphabetical" }));
+
+  expect(getShownNames()).toEqual(["2 Hits", "10 Hits"]);
 });
