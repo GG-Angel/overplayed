@@ -1,8 +1,8 @@
 import { Square, SquareCheckBig } from "lucide-react";
 
-type CheckboxProps = {
+interface CheckboxProps {
   enabled: boolean;
-};
+}
 
 const Checkbox = ({ enabled }: CheckboxProps) => {
   const CheckboxIcon = enabled ? SquareCheckBig : Square;

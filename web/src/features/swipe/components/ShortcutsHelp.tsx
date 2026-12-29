@@ -18,11 +18,11 @@ const SHORTCUT_GROUPS: { title: string; shortcuts: Shortcut[] }[] = [
   { title: "Dialogs", shortcuts: Object.values(MODAL_SHORTCUTS) },
 ];
 
-type ShortcutsHelpProps = {
+interface ShortcutsHelpProps {
   open: boolean;
   onOpen: () => void;
   onClose: () => void;
-};
+}
 
 const ShortcutsHelp = ({ open, onOpen, onClose }: ShortcutsHelpProps) => {
   return (

@@ -4,9 +4,9 @@ import StatsSection from "./StatsSection";
 
 const SHOWN_ARTISTS = 6;
 
-type CutArtistsProps = {
+interface CutArtistsProps {
   artists: CutArtistResponse[];
-};
+}
 
 const CutArtists = ({ artists }: CutArtistsProps) => {
   const shownArtists = artists.slice(0, SHOWN_ARTISTS);

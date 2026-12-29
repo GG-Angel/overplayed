@@ -9,11 +9,11 @@ type SettledStatus = "confirmation_failed" | "access_ended";
 
 export type OngoingAccess = Exclude<GetAccessStatusQueryResult, { status: SettledStatus }>;
 
-type AccessStatusProps = {
+interface AccessStatusProps {
   access: OngoingAccess;
   notice?: string;
   onChangeEmail: () => void;
-};
+}
 
 const Email = ({ children }: { children: string }) => (
   <span className="text-foreground wrap-anywhere">{children}</span>

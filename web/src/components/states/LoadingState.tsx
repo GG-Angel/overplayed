@@ -1,8 +1,8 @@
 import { Spinner } from "@/components/ui/Spinner";
 
-type LoadingStateProps = {
+interface LoadingStateProps {
   message?: string;
-};
+}
 
 const LoadingState = ({ message = "Loading..." }: LoadingStateProps) => {
   return (

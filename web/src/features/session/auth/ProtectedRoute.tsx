@@ -6,9 +6,9 @@ import LoadingState from "@/components/states/LoadingState";
 import { ProtectedContext } from "./ProtectedContext";
 import useAuth from "./useAuth";
 
-type ProtectedRouteProps = {
+interface ProtectedRouteProps {
   children: ReactNode;
-};
+}
 
 export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const { user, isError, isLoading, isUnauthorized, isLoggingOut, login } = useAuth();

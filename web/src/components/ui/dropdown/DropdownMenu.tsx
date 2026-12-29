@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import Card from "../cards/Card";
 
-type DropdownMenuProps = {
+interface DropdownMenuProps {
   children: ReactNode;
-};
+}
 
 const DropdownMenu = ({ children }: DropdownMenuProps) => {
   return (

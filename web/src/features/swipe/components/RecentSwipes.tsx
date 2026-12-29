@@ -5,10 +5,10 @@ import { cn, extractImageUrl } from "@/lib/utils";
 
 const MAX_SWIPES = 10;
 
-type RecentSwipesProps = {
+interface RecentSwipesProps {
   swipes: Swipe[];
   className?: string;
-};
+}
 
 const RecentSwipes = ({ swipes, className }: RecentSwipesProps) => (
   <ul

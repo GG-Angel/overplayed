@@ -3,10 +3,10 @@ import { type Swipe, splitSwipes } from "@/features/swipe/store/swipeStore";
 import { cn } from "@/lib/utils";
 import RecentSwipes from "./RecentSwipes";
 
-type SwipeProgressProps = {
+interface SwipeProgressProps {
   swipes: Swipe[];
   total: number;
-};
+}
 
 const SwipeProgress = ({ swipes, total }: SwipeProgressProps) => {
   const { likes, dislikes } = splitSwipes(swipes);

@@ -3,7 +3,10 @@ import { storageKeys } from "../src/lib/storage";
 import { PLAYLIST, TRACK } from "../src/test/fixtures";
 import { expect, installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
 
-type SavedSwipe = { item: { name: string }; decision: string };
+interface SavedSwipe {
+  item: { name: string };
+  decision: string;
+}
 
 const DRAG_DISTANCE = 50;
 const FLICK_DURATION_MS = 50;

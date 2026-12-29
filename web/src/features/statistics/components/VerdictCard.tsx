@@ -22,10 +22,10 @@ const getVerdict = (difference: number) => {
   };
 };
 
-type VerdictCardProps = {
+interface VerdictCardProps {
   userCutRate: number;
   globalCutRate: number;
-};
+}
 
 const VerdictCard = ({ userCutRate, globalCutRate }: VerdictCardProps) => {
   const { title, description } = getVerdict(userCutRate - globalCutRate);

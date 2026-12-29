@@ -6,12 +6,12 @@ import { KAOMOJIS } from "@/lib/constants";
 import { formatPercentage, openExternalUrl } from "@/lib/utils";
 import DiscardPile from "./DiscardPile";
 
-type TracksRemovedProps = {
+interface TracksRemovedProps {
   tracks: TrackResponse[];
   playlistTotal: number;
   backupPlaylist: PlaylistResponse | null;
   onReturnHome: () => void;
-};
+}
 
 const TracksRemoved = ({
   tracks,

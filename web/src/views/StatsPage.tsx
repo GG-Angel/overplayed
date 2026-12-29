@@ -17,9 +17,9 @@ import SwipeCounts from "@/features/statistics/components/SwipeCounts";
 import VerdictCard from "@/features/statistics/components/VerdictCard";
 import { KAOMOJIS } from "@/lib/constants";
 
-type StatsLayoutProps = {
+interface StatsLayoutProps {
   children: ReactNode;
-};
+}
 
 const StatsLayout = ({ children }: StatsLayoutProps) => (
   <Page width="4xl" gap="sm" className="pt-2 pb-8">

@@ -1,9 +1,9 @@
 import type { TrackResponse } from "@/api/generated/model";
 import ExternalLink from "@/components/ui/ExternalLink";
 
-type TrackDetailsProps = {
+interface TrackDetailsProps {
   track: TrackResponse;
-};
+}
 
 const TrackDetails = ({ track }: TrackDetailsProps) => (
   <div className="truncate text-left whitespace-nowrap">

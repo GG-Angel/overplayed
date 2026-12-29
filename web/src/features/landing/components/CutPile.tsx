@@ -23,9 +23,9 @@ const SPOTS = [
   { left: 91, bottom: 16, rotate: -5 },
 ];
 
-type CutPileProps = {
+interface CutPileProps {
   tracks: TrackResponse[];
-};
+}
 
 const CutPile = ({ tracks }: CutPileProps) => {
   const numBuried = Math.max(0, tracks.length - SPOTS.length);

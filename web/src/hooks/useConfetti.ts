@@ -1,9 +1,9 @@
 import confetti from "canvas-confetti";
 import { useEffect } from "react";
 
-type ConfettiProps = {
+interface ConfettiProps {
   enabled: boolean;
-};
+}
 
 const useConfetti = ({ enabled = true }: ConfettiProps) => {
   useEffect(() => {

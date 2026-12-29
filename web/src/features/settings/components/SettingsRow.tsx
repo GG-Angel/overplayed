@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
-type SettingsRowProps = {
+interface SettingsRowProps {
   id: string;
   label: string;
   description: string;
   children: ReactNode;
-};
+}
 
 const SettingsRow = ({ id, label, description, children }: SettingsRowProps) => (
   <div className="flex items-center justify-between gap-4 px-4 py-3">

@@ -8,9 +8,9 @@ import StatsSection from "./StatsSection";
 
 const PREVIEW_COUNT = 6;
 
-type GraveyardProps = {
+interface GraveyardProps {
   cuts: CutTrackResponse[];
-};
+}
 
 const Graveyard = ({ cuts }: GraveyardProps) => {
   const [showAll, setShowAll] = useState(false);

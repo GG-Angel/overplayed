@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import Page from "@/components/layout/Page";
 
-type SwipePageLayoutProps = {
+interface SwipePageLayoutProps {
   progress: ReactNode;
   card: ReactNode;
   buttons: ReactNode;
   actions: ReactNode;
   player: ReactNode;
-};
+}
 
 const SwipePageLayout = ({ progress, card, buttons, actions, player }: SwipePageLayoutProps) => (
   <Page className="phone-landscape:grid phone-landscape:grid-cols-[auto_1fr_auto] phone-landscape:grid-rows-[1fr_auto] phone-landscape:gap-2 phone-landscape:py-2 h-full w-screen items-center gap-3 overflow-x-hidden overflow-y-auto px-4 py-2 sm:gap-4 sm:py-6">

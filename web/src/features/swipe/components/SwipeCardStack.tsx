@@ -8,14 +8,14 @@ const STACK_ROTATE_DEGREES = 3;
 export const SWIPE_CARD_WIDTH =
   "w-[min(16rem,100cqh-3.5rem)] sm:w-[min(18rem,100cqh-3.5rem)] lg:w-[min(21rem,100cqh-3.5rem)]";
 
-type SwipeCardStackProps = {
+interface SwipeCardStackProps {
   className?: string;
   tracks: TrackResponse[];
   topCardRef?: RefObject<SwipeCardController | null>;
   canSwipe?: boolean;
   onSwipeStart?: () => void;
   onSwipeEnd?: (direction: SwipeDirection) => void;
-};
+}
 
 const SwipeCardStack = ({
   className,

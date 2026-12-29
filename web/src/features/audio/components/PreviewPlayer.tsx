@@ -13,13 +13,13 @@ import type { WaveformHandler } from "./Waveform";
 
 const Waveform = lazy(() => import("./Waveform"));
 
-type PreviewPlayerProps = {
+interface PreviewPlayerProps {
   audio: Blob | null | undefined;
   isLoading: boolean;
   isError: boolean;
   className?: string;
   shortcutsEnabled?: boolean;
-};
+}
 
 const DEFAULT_VOLUME = 0.3;
 

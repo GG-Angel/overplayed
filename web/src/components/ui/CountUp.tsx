@@ -11,10 +11,10 @@ import { useEffect, useRef } from "react";
 const START_FRACTION = 0.8;
 const DURATION_SECONDS = 1;
 
-type CountUpProps = {
+interface CountUpProps {
   value: number;
   format: (value: number) => string;
-};
+}
 
 const CountUp = ({ value, format }: CountUpProps) => {
   const ref = useRef<HTMLSpanElement>(null);

@@ -1,7 +1,7 @@
-export type Shortcut = {
+export interface Shortcut {
   keys: string[];
   label: string;
-};
+}
 
 export const SWIPE_SHORTCUTS = {
   dislike: { keys: ["arrowleft", "a"], label: "Remove" },

@@ -4,13 +4,13 @@ import type { PlaylistResponse, TrackResponse } from "@/api/generated/model";
 import type { SwipeState } from "../store/swipeStore";
 import SwipeProvider from "./SwipeProvider";
 
-export type SwipeContextValues = {
+export interface SwipeContextValues {
   store: StoreApi<SwipeState>;
   playlist: PlaylistResponse;
   tracks: TrackResponse[];
   tracksLoaded: number;
   hasLoadedAllTracks: boolean;
-};
+}
 
 export const SwipeContext = createContext<SwipeContextValues | null>(null);
 

@@ -27,12 +27,12 @@ export type SwipeDirection = "left" | "right";
 
 export type SwipeTransition = Pick<ValueAnimationTransition<number>, "duration" | "ease">;
 
-export type SwipeCardController = {
+export interface SwipeCardController {
   swipe: (direction: SwipeDirection, transition?: SwipeTransition) => void;
   isDragging: () => boolean;
-};
+}
 
-type SwipeCardProps = {
+interface SwipeCardProps {
   track: TrackResponse;
   className?: string;
   zIndex?: number;
@@ -42,7 +42,7 @@ type SwipeCardProps = {
   ref?: Ref<SwipeCardController>;
   onSwipeStart?: () => void;
   onSwipeEnd?: (direction: SwipeDirection) => void;
-};
+}
 
 const SwipeCard = ({
   track,

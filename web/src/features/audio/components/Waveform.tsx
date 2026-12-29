@@ -6,14 +6,14 @@ import { cn } from "@/lib/utils";
 import useWaveformStyle from "../hooks/useWaveformStyle";
 import { WAVEFORM_OPTIONS } from "../waveformOptions";
 
-export type WaveformHandler = {
+export interface WaveformHandler {
   playPause: () => Promise<void> | undefined;
   isPlaying: () => boolean;
   skipForward: () => void;
   skipBackward: () => void;
-};
+}
 
-type WaveformProps = {
+interface WaveformProps {
   audio: Blob | null | undefined;
   waveformRef: Ref<WaveformHandler>;
   volume?: number;
@@ -21,7 +21,7 @@ type WaveformProps = {
   onPlay?: () => void;
   onPause?: () => void;
   onReady?: () => void;
-};
+}
 
 const Waveform = ({
   audio,

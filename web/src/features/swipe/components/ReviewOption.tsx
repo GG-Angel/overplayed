@@ -1,14 +1,14 @@
 import Checkbox from "@/components/ui/Checkbox";
 import { cn } from "@/lib/utils";
 
-type ReviewOptionProps = {
+interface ReviewOptionProps {
   title: string;
   enabled: boolean;
   onToggle: () => void;
   whenEnabled: string;
   whenDisabled: string;
   warnWhen: "enabled" | "disabled";
-};
+}
 
 const ReviewOption = ({
   title,

@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type SwipeButtonsLayoutProps = {
+interface SwipeButtonsLayoutProps {
   left: ReactNode;
   right: ReactNode;
   splitInLandscape?: boolean;
-};
+}
 
 const SwipeButtonsLayout = ({ left, right, splitInLandscape = false }: SwipeButtonsLayoutProps) => (
   <div className={cn("flex items-end gap-3", splitInLandscape && "phone-landscape:contents")}>

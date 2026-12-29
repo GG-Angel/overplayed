@@ -23,9 +23,9 @@ const CallToActionSkeleton = () => (
   </>
 );
 
-type VisitorCallToActionProps = {
+interface VisitorCallToActionProps {
   onLogIn: () => void;
-};
+}
 
 const VisitorCallToAction = ({ onLogIn }: VisitorCallToActionProps) => {
   const router = useRouter();

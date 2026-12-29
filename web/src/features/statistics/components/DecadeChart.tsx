@@ -4,9 +4,9 @@ import StatsSection from "./StatsSection";
 
 const SHOWN_DECADES = 4;
 
-type DecadeChartProps = {
+interface DecadeChartProps {
   decades: CutDecadeResponse[];
-};
+}
 
 const DecadeChart = ({ decades }: DecadeChartProps) => {
   const totalCuts = decades.reduce((sum, { num_cuts }) => sum + num_cuts, 0);

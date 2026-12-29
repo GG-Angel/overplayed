@@ -4,9 +4,9 @@ import SwipeProvider from "@/features/swipe/provider/SwipeProvider";
 
 export const metadata: Metadata = { title: "Swipe" };
 
-type SwipeLayoutProps = {
+interface SwipeLayoutProps {
   children: ReactNode;
-};
+}
 
 const SwipeLayout = ({ children }: SwipeLayoutProps) => <SwipeProvider>{children}</SwipeProvider>;
 

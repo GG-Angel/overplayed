@@ -13,9 +13,9 @@ import { createSwipeStore, hasUnsavedCuts, type Swipe } from "../store/swipeStor
 import { useUnsavedCutsStore } from "../store/unsavedCutsStore";
 import { SwipeContext } from "./SwipeContext";
 
-type SwipeProviderProps = {
+interface SwipeProviderProps {
   children: ReactNode;
-};
+}
 
 type SwipeProviderInnerProps = SwipeProviderProps & {
   playlist: PlaylistResponse;

@@ -7,9 +7,9 @@ import { QUERY_CONFIG } from "@/api/queries";
 import SettingsDialog from "@/features/settings/components/SettingsDialog";
 import LeaveDialog from "@/features/swipe/components/LeaveDialog";
 
-type AppProviderProps = {
+interface AppProviderProps {
   children: ReactNode;
-};
+}
 
 export const AppProvider = ({ children }: AppProviderProps) => {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: QUERY_CONFIG }));

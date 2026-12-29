@@ -9,10 +9,10 @@ import { cn, extractImageUrl } from "@/lib/utils";
 
 const MAX_UNFADED_TRACKS = 6;
 
-type CutListProps = {
+interface CutListProps {
   tracks: TrackResponse[];
   onKeep: (uri: string) => void;
-};
+}
 
 const CutList = ({ tracks, onKeep }: CutListProps) => {
   const isFaded = tracks.length > MAX_UNFADED_TRACKS;

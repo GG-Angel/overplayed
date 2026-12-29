@@ -5,19 +5,19 @@ import { env } from "@/lib/env";
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 const TURNSTILE_ACTION = "turnstile-spin-v2";
 
-type RenderOptions = {
+interface RenderOptions {
   sitekey: string;
   action?: string;
   callback?: (token: string) => void;
   "expired-callback"?: () => void;
   "error-callback"?: () => void;
-};
+}
 
-type TurnstileApi = {
+interface TurnstileApi {
   render: (el: HTMLElement, options: RenderOptions) => string;
   remove: (widgetId: string) => void;
   reset: (widgetId?: string) => void;
-};
+}
 
 declare global {
   interface Window {
@@ -52,16 +52,16 @@ const loadTurnstile = (): Promise<void> => {
   return scriptPromise;
 };
 
-export type TurnstileHandle = {
+export interface TurnstileHandle {
   reset: () => void;
-};
+}
 
-type TurnstileProps = {
+interface TurnstileProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
   onError?: () => void;
   ref?: Ref<TurnstileHandle>;
-};
+}
 
 const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
   const containerRef = useRef<HTMLDivElement>(null);

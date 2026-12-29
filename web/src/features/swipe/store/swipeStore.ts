@@ -2,18 +2,18 @@ import { createStore } from "zustand/vanilla";
 import type { SwipesFormOptions, TrackResponse } from "@/api/generated/model";
 import { shuffleArray } from "@/lib/utils";
 
-export type Swipe = {
+export interface Swipe {
   item: TrackResponse;
   decision: "like" | "dislike";
-};
+}
 
-type SwipeSession = {
+interface SwipeSession {
   swipes: Swipe[];
   options: SwipesFormOptions;
   shuffledIndices: number[];
-};
+}
 
-type SwipeActions = {
+interface SwipeActions {
   recordSwipe: (swipe: Swipe) => void;
   undoSwipe: () => void;
   keepTrack: (uri: string) => void;
@@ -21,7 +21,7 @@ type SwipeActions = {
   toggleBackup: () => void;
   toggleRemoveFromLikes: () => void;
   clearSwipes: () => void;
-};
+}
 
 export type SwipeState = SwipeSession & SwipeActions;
 

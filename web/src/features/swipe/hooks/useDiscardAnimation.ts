@@ -19,7 +19,10 @@ const MAX_THROWING_MS = 2400;
 const STEP_MS = 1000 / 60;
 const MAX_STEPS = 900;
 
-type Size = { width: number; height: number };
+interface Size {
+  width: number;
+  height: number;
+}
 
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 

@@ -14,12 +14,12 @@ const kaomojiVariants = cva("xs:text-5xl text-4xl font-bold", {
   defaultVariants: { tone: "neutral" },
 });
 
-export type MessageAction = {
+export interface MessageAction {
   label: string;
   onClick: () => void;
   icon?: IconComponent;
   variant?: ButtonProps["variant"];
-};
+}
 
 type MessageStateProps = VariantProps<typeof kaomojiVariants> & {
   kaomoji: string;

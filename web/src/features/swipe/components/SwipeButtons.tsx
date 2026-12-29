@@ -4,7 +4,7 @@ import IconButton from "@/components/ui/buttons/IconButton";
 import Tooltip from "@/components/ui/Tooltip";
 import SwipeButtonsLayout from "./SwipeButtonsLayout";
 
-type SwipeButtonsProps = {
+interface SwipeButtonsProps {
   onUndo?: () => void;
   onDislike: () => void;
   onLike: () => void;
@@ -13,7 +13,7 @@ type SwipeButtonsProps = {
   canUndo?: boolean;
   canFinish?: boolean;
   splitInLandscape?: boolean;
-};
+}
 
 const preventFocus = (event: MouseEvent) => event.preventDefault();
 

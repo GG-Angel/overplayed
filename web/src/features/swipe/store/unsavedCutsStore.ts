@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 type Navigate = () => void;
 
-type UnsavedCutsState = {
+interface UnsavedCutsState {
   hasUnsavedCuts: boolean;
   pendingNavigate: Navigate | null;
 
@@ -10,7 +10,7 @@ type UnsavedCutsState = {
   leave: (navigate: Navigate) => void;
   stay: () => void;
   proceed: () => void;
-};
+}
 
 export const useUnsavedCutsStore = create<UnsavedCutsState>()((set, get) => ({
   hasUnsavedCuts: false,

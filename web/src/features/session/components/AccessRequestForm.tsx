@@ -17,14 +17,14 @@ const formSchema = z.object({
 
 export type AccessRequestFormValues = z.infer<typeof formSchema>;
 
-type AccessRequestFormProps = {
+interface AccessRequestFormProps {
   initialValues: AccessRequestFormValues;
   submitLabel: string;
   notice: string | undefined;
   requestAccess: ReturnType<typeof useRequestAccess>;
   onRequested: (email: string) => void;
   onCheckStatus: (email: string) => void;
-};
+}
 
 const AccessRequestForm = ({
   initialValues,

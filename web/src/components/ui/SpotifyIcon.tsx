@@ -1,6 +1,6 @@
-type SpotifyIconProps = {
+interface SpotifyIconProps {
   className?: string;
-};
+}
 
 const SpotifyIcon = ({ className }: SpotifyIconProps) => (
   <svg viewBox="0 0 236.05 225.25" fill="currentColor" className={className} aria-hidden="true">

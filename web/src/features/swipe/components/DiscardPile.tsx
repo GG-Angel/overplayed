@@ -4,9 +4,9 @@ import useDiscardAnimation from "../hooks/useDiscardAnimation";
 
 const MAX_CARDS = 60;
 
-type DiscardPileProps = {
+interface DiscardPileProps {
   tracks: TrackResponse[];
-};
+}
 
 const DiscardPile = ({ tracks }: DiscardPileProps) => {
   const containerRef = useDiscardAnimation();

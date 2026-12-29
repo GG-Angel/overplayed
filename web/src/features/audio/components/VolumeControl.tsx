@@ -3,12 +3,12 @@ import IconButton from "@/components/ui/buttons/IconButton";
 import Card from "@/components/ui/cards/Card";
 import { cn } from "@/lib/utils";
 
-type VolumeControlProps = {
+interface VolumeControlProps {
   volume: number;
   onVolumeChange: (volume: number) => void;
   onMuteToggle: () => void;
   muteCount: number;
-};
+}
 
 const VolumeControl = ({ volume, onVolumeChange, onMuteToggle, muteCount }: VolumeControlProps) => {
   const VolumeIcon = volume === 0 ? VolumeOff : Volume2;

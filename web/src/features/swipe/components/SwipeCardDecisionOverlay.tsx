@@ -15,10 +15,10 @@ const overlayVariants = cva(
   }
 );
 
-type SwipeCardDecisionOverlayProps = {
+interface SwipeCardDecisionOverlayProps {
   decision: Swipe["decision"];
   opacity: MotionValue<number>;
-};
+}
 
 const SwipeCardDecisionOverlay = ({ decision, opacity }: SwipeCardDecisionOverlayProps) => {
   const Icon = decision === "like" ? Heart : X;

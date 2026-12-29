@@ -32,10 +32,10 @@ const slotPictureVariants = cva("grid h-24 place-items-center rounded-md sm:h-32
   },
 });
 
-export type QueueOverviewProps = {
+export interface QueueOverviewProps {
   overview: QueueOverviewResponse | undefined;
   access: GetAccessStatusQueryResult | undefined;
-};
+}
 
 const countUpTo = (n: number) => Array.from({ length: n }, (_, index) => index + 1);
 
@@ -91,10 +91,10 @@ const SlotCard = ({ owner, tilt }: { owner: SlotOwner; tilt: string }) => {
   );
 };
 
-type QueueOverviewLayoutProps = {
+interface QueueOverviewLayoutProps {
   slots: ReactNode;
   children: ReactNode;
-};
+}
 
 const QueueOverviewLayout = ({ slots, children }: QueueOverviewLayoutProps) => (
   <div className="flex w-full max-w-105 flex-col items-center gap-8">

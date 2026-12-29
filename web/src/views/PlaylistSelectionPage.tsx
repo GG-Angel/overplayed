@@ -71,12 +71,12 @@ const LAYOUT_CONFIG: Record<
   },
 };
 
-type PlaylistResultsProps = {
+interface PlaylistResultsProps {
   isLoading: boolean;
   playlists: PlaylistResponse[];
   layout: PlaylistLayout;
   onSelect: (playlistId: string) => void;
-};
+}
 
 const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistResultsProps) => {
   const listRef = useRef<HTMLElement>(null);

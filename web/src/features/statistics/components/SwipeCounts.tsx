@@ -4,9 +4,9 @@ import Card from "@/components/ui/cards/Card";
 import CounterCard from "@/components/ui/cards/CounterCard";
 import { formatDuration } from "@/lib/utils";
 
-type SwipeCountsProps = {
+interface SwipeCountsProps {
   metrics: UserSwipeMetricsResponse;
-};
+}
 
 const SwipeCounts = ({ metrics }: SwipeCountsProps) => (
   <div className="flex flex-col gap-3 md:flex-row">

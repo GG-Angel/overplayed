@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
-type ModalSectionProps = {
+interface ModalSectionProps {
   title: string;
   description?: string;
   children: ReactNode;
-};
+}
 
 const ModalSection = ({ title, description, children }: ModalSectionProps) => (
   <section className="flex flex-col gap-3">

@@ -3,10 +3,10 @@ import type { QueueOverviewResponse } from "@/api/generated/model";
 import type { GetAccessStatusQueryResult } from "@/api/generated/queue";
 import Skeleton from "@/components/ui/Skeleton";
 
-type AccessIntroProps = {
+interface AccessIntroProps {
   overview: QueueOverviewResponse | undefined;
   access: GetAccessStatusQueryResult | undefined;
-};
+}
 
 const Muted = ({ children }: { children: ReactNode }) => (
   <span className="text-muted block">{children}</span>

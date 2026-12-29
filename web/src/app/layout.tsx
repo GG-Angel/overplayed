@@ -12,9 +12,9 @@ export const metadata: Metadata = {
   openGraph: OPEN_GRAPH,
 };
 
-type RootLayoutProps = {
+interface RootLayoutProps {
   children: ReactNode;
-};
+}
 
 const RootLayout = ({ children }: RootLayoutProps) => {
   return (
