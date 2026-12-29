@@ -25,7 +25,10 @@ const Dropdown = ({
     <div ref={ref} className={cn("relative inline-block", className)}>
       {trigger}
       {open && (
-        <div className="absolute top-[calc(100%+8px)] z-50" style={{ [align]: 0 }}>
+        <div
+          className="absolute top-[calc(100%+8px)] z-50 transition-opacity duration-100 starting:opacity-0"
+          style={{ [align]: 0 }}
+        >
           {children}
         </div>
       )}

@@ -104,3 +104,13 @@ test("the global stats skip the count-up with reduced motion", async ({ page }) 
   await expect(finalStats).toBeVisible();
   await expect(finalStats).not.toBeInViewport();
 });
+
+test("the navbar stays at the top while the page scrolls", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("cut-pile")).toBeVisible();
+
+  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+
+  await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
+  await expect(page.getByRole("button", { name: "Log in" }).first()).toBeInViewport({ ratio: 1 });
+});
