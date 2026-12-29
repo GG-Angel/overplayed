@@ -50,6 +50,9 @@
 
   --breakpoint-xs: 480px;
 
+  --spacing-navbar: 3.25rem;
+  --spacing-gutter: max(1rem, calc((100vw - 72rem) / 2));
+
   --animate-flash: flash 0.5s ease-out;
 
   @keyframes flash {
@@ -61,14 +64,17 @@
 }
 
 @layer base {
+  html {
+    @apply scroll-pt-navbar;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased overflow-x-hidden;
     -webkit-tap-highlight-color: transparent;
   }
 
   #root {
-    @apply box-border w-screen overflow-x-clip;
-    padding-inline: max(1rem, calc((100vw - 72rem) / 2));
+    @apply box-border w-screen px-gutter overflow-x-clip;
   }
 
   :focus-visible {

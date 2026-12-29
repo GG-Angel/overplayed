@@ -1,12 +1,22 @@
 "use client";
 
+import { motion, useScroll, useTransform } from "framer-motion";
 import AccessPill from "@/features/session/components/AccessPill";
 import UserMenu from "@/features/session/components/UserMenu";
 import Logo from "../ui/Logo";
 
+const BACKDROP_FADE_DISTANCE = 48;
+
 const Navbar = () => {
+  const { scrollY } = useScroll();
+  const backdropOpacity = useTransform(scrollY, [0, BACKDROP_FADE_DISTANCE], [0, 1]);
+
   return (
-    <nav className="flex justify-between items-center py-2 gap-4">
+    <nav className="fixed top-0 left-0 z-20 flex justify-between items-center w-screen h-navbar px-gutter gap-4">
+      <motion.div
+        style={{ opacity: backdropOpacity }}
+        className="absolute inset-0 -z-10 border-b border-border bg-background/80 backdrop-blur-md pointer-events-none"
+      />
       <Logo />
       <div className="flex items-center gap-3">
         <AccessPill />

@@ -48,7 +48,7 @@ const UserMenu = () => {
       align="right"
       className="h-8"
     >
-      <DropdownMenu className="w-64">
+      <DropdownMenu className="mt-2 w-64">
         <DropdownMenuItem className="flex-col items-start gap-0.5 [&>span]:w-full [&>span]:truncate">
           <span className="font-medium">{user.display_name}</span>
           <span className="text-xs text-muted">{user.email}</span>
