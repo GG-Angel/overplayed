@@ -44,7 +44,7 @@ const Waveform = ({
     ws.current = WaveSurfer.create({
       ...WAVEFORM_OPTIONS,
       container: containerRef.current,
-      dragToSeek: true,
+      dragToSeek: { seekOnDragEnd: true },
       plugins: [
         Hover.create({
           lineColor: "white",
