@@ -47,8 +47,15 @@ test("a slow short drag does not swipe the card", async ({ page }) => {
   await expect(endOfPlaylist(page)).toBeHidden();
 });
 
-for (const key of ["s", "w"]) {
-  test(`pressing ${key} while dragging a card still swipes that card`, async ({ page }) => {
+const INTERRUPTIONS = {
+  "pressing S": (page: Page) => page.keyboard.press("s"),
+  "pressing W": (page: Page) => page.keyboard.press("w"),
+  "tapping Undo": (page: Page) =>
+    page.getByRole("button", { name: "Undo", exact: true }).dispatchEvent("click"),
+};
+
+for (const [name, interrupt] of Object.entries(INTERRUPTIONS)) {
+  test(`${name} while dragging a card still swipes that card`, async ({ page }) => {
     const songs = ["Song 1", "Song 2"].map((name) => ({ ...TRACK, id: name, uri: name, name }));
     await page.route("**/api/playlists/playlist/tracks", (route) =>
       route.fulfill({ body: [TRACK, ...songs].map((track) => JSON.stringify(track)).join("\n") })
@@ -59,7 +66,7 @@ for (const key of ["s", "w"]) {
     const { x, y } = await pressCard(page, "Song 1");
 
     await page.mouse.move(x + 150, y, { steps: 5 });
-    await page.keyboard.press(key);
+    await interrupt(page);
     await page.waitForTimeout(200);
     await page.mouse.up();
 

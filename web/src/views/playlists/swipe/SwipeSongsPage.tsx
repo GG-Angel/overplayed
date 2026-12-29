@@ -53,6 +53,11 @@ const SwipeSongsPage = () => {
     setShuffleCount((prev) => prev + 1);
   }, [hasLoadedAllTracks, isSwiping, shuffle, tracks.length]);
 
+  const handleUndo = () => {
+    if (!canUndoOrFinish || currentSwipeCardRef.current?.isDragging()) return;
+    undoSwipe();
+  };
+
   const triggerSwipe = useCallback(
     (direction: SwipeDirection) => {
       const card = currentSwipeCardRef.current;
@@ -78,9 +83,7 @@ const SwipeSongsPage = () => {
     {
       dislike: () => triggerSwipe("left"),
       like: () => triggerSwipe("right"),
-      undo: () => {
-        if (canUndoOrFinish && !currentSwipeCardRef.current?.isDragging()) undoSwipe();
-      },
+      undo: handleUndo,
       shuffle: handleShuffle,
     },
     shortcutsEnabled
@@ -120,7 +123,7 @@ const SwipeSongsPage = () => {
       buttons={
         <SwipeButtons
           splitInLandscape
-          onUndo={undoSwipe}
+          onUndo={handleUndo}
           onDislike={() => triggerSwipe("left")}
           onLike={() => triggerSwipe("right")}
           onFinish={() => router.push(`/playlists/${playlist.id}/swipe/review`)}
