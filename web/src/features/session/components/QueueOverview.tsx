@@ -21,7 +21,7 @@ const slotCardVariants = cva("flex-col gap-2 w-25 sm:w-32 p-2 text-sm font-mediu
   },
 });
 
-const slotPictureVariants = cva("grid place-items-center h-20 sm:h-24 rounded-md", {
+const slotPictureVariants = cva("grid place-items-center h-24 sm:h-32 rounded-md", {
   variants: {
     owner: {
       Taken: "bg-faded",
@@ -86,7 +86,7 @@ const QueueOverviewSkeleton = () => (
   <div className="flex flex-col items-center gap-8 w-full max-w-105">
     <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
       {SLOT_TILTS.map((tilt) => (
-        <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-32 sm:h-36", tilt)} />
+        <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-36 sm:h-44", tilt)} />
       ))}
     </div>
     <Skeleton className="w-75 h-9" />
