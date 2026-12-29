@@ -2,7 +2,6 @@ import { createContext, useContext } from "react";
 import { type StoreApi, useStore } from "zustand";
 import type { PlaylistResponse, TrackResponse } from "@/api/generated/model";
 import type { SwipeState } from "../store/swipeStore";
-import SwipeProvider from "./SwipeProvider";
 
 export interface SwipeContextValues {
   store: StoreApi<SwipeState>;
@@ -17,7 +16,7 @@ export const SwipeContext = createContext<SwipeContextValues | null>(null);
 export const useSwipeContext = (): SwipeContextValues => {
   const context = useContext(SwipeContext);
   if (!context) {
-    throw new Error(`${useSwipeContext.name} must be used inside a ${SwipeProvider.name}`);
+    throw new Error("useSwipeContext must be used inside a SwipeProvider");
   }
   return context;
 };

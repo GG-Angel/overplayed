@@ -68,7 +68,12 @@ const INTERRUPTIONS = {
 
 for (const [name, interrupt] of Object.entries(INTERRUPTIONS)) {
   test(`${name} while dragging a card still swipes that card`, async ({ page }) => {
-    const songs = ["Song 1", "Song 2"].map((name) => ({ ...TRACK, id: name, uri: name, name }));
+    const songs = ["Song 1", "Song 2"].map((song) => ({
+      ...TRACK,
+      id: song,
+      uri: song,
+      name: song,
+    }));
     await page.route("**/api/playlists/playlist/tracks", (route) =>
       route.fulfill({ body: [TRACK, ...songs].map((track) => JSON.stringify(track)).join("\n") })
     );

@@ -53,7 +53,7 @@ test("shuffleArray keeps every item and leaves the original alone", () => {
   const shuffled = shuffleArray(tracks);
 
   expect(shuffled).not.toEqual(tracks);
-  expect(shuffled.toSorted()).toEqual(tracks);
+  expect(shuffled.toSorted((a, b) => a.localeCompare(b))).toEqual(tracks);
   expect(tracks).toEqual(["a", "b", "c", "d"]);
 });
 

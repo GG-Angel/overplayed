@@ -45,7 +45,7 @@ const SwipeSongsPage = () => {
   const currentTrack = tracks.at(currentIndex);
   const previewAudio = usePreviewAudio(currentTrack?.external_ids.isrc);
   const canUndoOrFinish = !isSwiping && currentIndex > 0;
-  const canSwipe = !isSwiping && !!currentTrack;
+  const canSwipe = !isSwiping && Boolean(currentTrack);
 
   const handleShuffle = useCallback(() => {
     if (!hasLoadedAllTracks || isSwiping || currentSwipeCardRef.current?.isDragging()) {
@@ -104,6 +104,18 @@ const SwipeSongsPage = () => {
     swipes
   );
 
+  const emptyStack = hasLoadedAllTracks ? (
+    <p className="text-center">
+      <span className="block">You've reached the end!</span>
+      <span className="text-muted block">
+        Press <Undo className="inline-block" /> to rewind or <Check className="inline-block" /> to
+        finish.
+      </span>
+    </p>
+  ) : (
+    <SwipeCardSkeleton />
+  );
+
   return (
     <SwipePageLayout
       progress={<SwipeProgress swipes={swipes} total={playlist.tracks.total} />}
@@ -116,16 +128,8 @@ const SwipeSongsPage = () => {
             onSwipeStart={() => setIsSwiping(true)}
             onSwipeEnd={handleSwipeEnd}
           />
-        ) : !hasLoadedAllTracks ? (
-          <SwipeCardSkeleton />
         ) : (
-          <p className="text-center">
-            <span className="block">You've reached the end!</span>
-            <span className="text-muted block">
-              Press <Undo className="inline-block" /> to rewind or{" "}
-              <Check className="inline-block" /> to finish.
-            </span>
-          </p>
+          emptyStack
         )
       }
       buttons={

@@ -41,10 +41,10 @@ describe("proxyToApi", () => {
   it("forwards the request and response unchanged", async () => {
     const path = "/api/queue/users/a%40x.com?x=1%202";
     let received = "";
-    handleApiRequest = async (request, response) => {
-      received = `${request.method} ${request.url} ${await text(request)}`;
-      response.writeHead(201, { "X-Api": "yes" });
-      response.end("created");
+    handleApiRequest = async (apiRequest, apiResponse) => {
+      received = `${apiRequest.method} ${apiRequest.url} ${await text(apiRequest)}`;
+      apiResponse.writeHead(201, { "X-Api": "yes" });
+      apiResponse.end("created");
     };
 
     const response = await proxyToApi(
@@ -90,9 +90,9 @@ describe("proxyToApi", () => {
 
   it("returns redirects without following them", async () => {
     const requestedUrls: (string | undefined)[] = [];
-    handleApiRequest = (request, response) => {
-      requestedUrls.push(request.url);
-      response.writeHead(307, { Location: "/target" }).end();
+    handleApiRequest = (apiRequest, apiResponse) => {
+      requestedUrls.push(apiRequest.url);
+      apiResponse.writeHead(307, { Location: "/target" }).end();
     };
 
     const response = await proxyToApi(new Request(`${WEB_URL}/api/queue/verifications/token`));
@@ -105,9 +105,9 @@ describe("proxyToApi", () => {
   it("streams the response and closes the API's connection on abort", async () => {
     const controller = new AbortController();
     const apiConnectionClosed = new Promise<void>((resolve) => {
-      handleApiRequest = (_, response) => {
-        response.on("close", resolve);
-        response.write('{"line":1}\n');
+      handleApiRequest = (_, apiResponse) => {
+        apiResponse.on("close", resolve);
+        apiResponse.write('{"line":1}\n');
       };
     });
 

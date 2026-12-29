@@ -40,7 +40,7 @@ const AudioPlayer = ({
   const [muteCount, setMuteCount] = useState(0);
   const volumeBeforeMuteRef = useRef(DEFAULT_VOLUME);
   const waveformRef = useRef<WaveformHandler>(null);
-  const isDrawn = !!audio && audio === drawnAudio;
+  const isDrawn = Boolean(audio) && audio === drawnAudio;
 
   let message: string | undefined;
   if (isError) {

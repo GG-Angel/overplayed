@@ -10,7 +10,7 @@ const useKeyboardShortcuts = (
 
   useEffect(() => {
     const handleFocus = () => {
-      isFocusedByKeyboardRef.current = !!document.activeElement?.matches(":focus-visible");
+      isFocusedByKeyboardRef.current = Boolean(document.activeElement?.matches(":focus-visible"));
     };
 
     document.addEventListener("focusin", handleFocus);

@@ -69,7 +69,7 @@ const UserCallToAction = () => {
   }
 
   const largestPlaylist = playlists
-    ?.filter(({ id, tracks }) => id !== LIKED_SONGS_PLAYLIST_ID && tracks.total > 0)
+    ?.filter((playlist) => playlist.id !== LIKED_SONGS_PLAYLIST_ID && playlist.tracks.total > 0)
     .sort((a, b) => b.tracks.total - a.tracks.total)
     .at(0);
 

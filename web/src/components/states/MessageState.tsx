@@ -30,7 +30,7 @@ type MessageStateProps = VariantProps<typeof kaomojiVariants> & {
 };
 
 const MessageState = ({ kaomoji, title, subtitle, actions, tone }: MessageStateProps) => {
-  const shownActions = actions?.filter((action): action is MessageAction => !!action) ?? [];
+  const shownActions = actions?.filter((action): action is MessageAction => Boolean(action)) ?? [];
 
   return (
     <main className="flex h-full flex-col justify-center gap-4">
