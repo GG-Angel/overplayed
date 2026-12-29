@@ -6,6 +6,7 @@ import { expect, installFakePlaylist, logInUntilSignOut, saveDislike, test } fro
 type SavedSwipe = { item: { name: string }; decision: string };
 
 const DRAG_DISTANCE = 50;
+const FLICK_DURATION_MS = 50;
 
 const pressCard = async (page: Page, name = "Track") => {
   const box = await page.getByRole("img", { name, exact: true }).boundingBox();
@@ -26,10 +27,16 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("a fast short flick swipes the card", async ({ page }) => {
+  await page.clock.install();
+  await page.reload();
+  await expect(page.getByRole("img", { name: "Track", exact: true })).toBeVisible();
+  await page.clock.pauseAt(Date.now() + 60_000);
   const { x, y } = await pressCard(page);
 
-  await page.mouse.move(x + DRAG_DISTANCE, y, { steps: 2 });
+  await page.mouse.move(x + DRAG_DISTANCE, y);
+  await page.clock.runFor(FLICK_DURATION_MS);
   await page.mouse.up();
+  await page.clock.resume();
 
   await expect(endOfPlaylist(page)).toBeVisible();
 });
