@@ -32,7 +32,6 @@ jobs:
         run: uv sync --locked
 
       - parallel:
-
           - name: Lint
             run: uv run ruff check
 
@@ -78,7 +77,6 @@ jobs:
         run: bunx prisma generate
 
       - parallel:
-
           - name: Check the generated API client is up to date
             run: bunx orval --outdated
 
@@ -91,11 +89,10 @@ jobs:
           - name: Run unit tests
             run: bunx vitest run
 
-          - name: Install Chromium
-            run: bunx playwright install --with-deps chromium
-
-      - name: Run browser tests
-        run: bunx playwright test
+          - name: Run browser tests
+            run: |
+              bunx playwright install --with-deps chromium
+              bunx playwright test
 
   docker:
     name: Docker
@@ -107,7 +104,6 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - parallel:
-
           - name: Build API
             uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
             with:
