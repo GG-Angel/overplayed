@@ -18,8 +18,8 @@ const DiscardPile = ({ tracks }: DiscardPileProps) => {
           <TrackCard
             key={track.uri}
             track={track}
-            padding="sm"
-            className="absolute top-0 left-0 w-[clamp(100px,13vw,170px)] gap-2 text-sm shadow-xl"
+            size="sm"
+            className="absolute top-0 left-0 w-[clamp(100px,13vw,170px)] shadow-xl"
           />
         ))}
       </div>

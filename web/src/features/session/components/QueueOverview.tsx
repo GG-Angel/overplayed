@@ -1,3 +1,4 @@
+import { cva } from "class-variance-authority";
 import { Plus, User } from "lucide-react";
 import type { QueueOverviewResponse } from "@/api/generated/model";
 import type { GetAccessStatusQueryResult } from "@/api/generated/queue";
@@ -7,17 +8,28 @@ import { cn, formatDateTime } from "@/lib/utils";
 
 const MAX_PLACES_SHOWN = 7;
 const SLOT_TILTS = ["-rotate-4", "rotate-2", "-rotate-2", "rotate-3", "-rotate-3"];
-const SLOT_STYLES = {
-  Taken: { icon: User, card: "text-muted", picture: "bg-faded" },
-  Open: {
-    icon: Plus,
-    card: "text-success border-dashed border-success bg-transparent",
-    picture: "bg-transparent",
-  },
-  You: { icon: User, card: "text-success border-success", picture: "bg-success/15" },
-};
 
-type SlotOwner = keyof typeof SLOT_STYLES;
+type SlotOwner = "Taken" | "Open" | "You";
+
+const slotCardVariants = cva("flex-col gap-2 w-25 sm:w-32 p-2 text-sm font-medium text-center", {
+  variants: {
+    owner: {
+      Taken: "text-muted",
+      Open: "text-success border-dashed border-success bg-transparent",
+      You: "text-success border-success",
+    },
+  },
+});
+
+const slotPictureVariants = cva("grid place-items-center h-24 sm:h-32 rounded-md", {
+  variants: {
+    owner: {
+      Taken: "bg-faded",
+      Open: "bg-transparent",
+      You: "bg-success/15",
+    },
+  },
+});
 
 type QueueOverviewProps = {
   overview: QueueOverviewResponse | undefined;
@@ -58,14 +70,11 @@ const describeQueue = (
 };
 
 const SlotCard = ({ owner, tilt }: { owner: SlotOwner; tilt: string }) => {
-  const { icon: Icon, card, picture } = SLOT_STYLES[owner];
+  const Icon = owner === "Open" ? Plus : User;
 
   return (
-    <Card
-      padding="none"
-      className={cn("flex-col gap-2 w-25 sm:w-32 p-2 text-sm font-medium text-center", card, tilt)}
-    >
-      <div className={cn("grid place-items-center h-20 sm:h-24 rounded-md", picture)}>
+    <Card padding="none" className={cn(slotCardVariants({ owner }), tilt)}>
+      <div className={slotPictureVariants({ owner })}>
         <Icon className="size-10" />
       </div>
       {owner}
@@ -77,7 +86,7 @@ const QueueOverviewSkeleton = () => (
   <div className="flex flex-col items-center gap-8 w-full max-w-105">
     <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">
       {SLOT_TILTS.map((tilt) => (
-        <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-32 sm:h-36", tilt)} />
+        <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-36 sm:h-44", tilt)} />
       ))}
     </div>
     <Skeleton className="w-75 h-9" />

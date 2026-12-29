@@ -169,7 +169,7 @@ const PlaylistSelectionPage = () => {
             </button>
           }
         >
-          <DropdownMenu className="w-64">
+          <DropdownMenu>
             <DropdownMenuSection label="Sort by" />
             {(Object.keys(SORT_CONFIG) as PlaylistSortKey[]).map((option) => {
               const isSelected = option === sortKey;
@@ -177,7 +177,8 @@ const PlaylistSelectionPage = () => {
                 <DropdownMenuButton
                   key={option}
                   onClick={isSelected ? toggleSortOrder : () => setSortKey(option)}
-                  className={cn("justify-between", isSelected && "text-primary")}
+                  tone={isSelected ? "active" : "default"}
+                  className="justify-between"
                 >
                   {SORT_CONFIG[option].label}
                   {isSelected && <SortIcon />}

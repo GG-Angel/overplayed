@@ -37,12 +37,14 @@ const iconVariants = cva("shrink-0", {
 export type IconButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     icon: LucideIcon;
+    iconSize?: VariantProps<typeof iconVariants>["size"];
     filled?: boolean;
   };
 
 const IconButton = ({
   icon: Icon,
   size,
+  iconSize = size,
   variant,
   filled = false,
   className,
@@ -50,7 +52,7 @@ const IconButton = ({
 }: IconButtonProps) => {
   return (
     <button type="button" className={cn(buttonVariants({ size, variant }), className)} {...props}>
-      <Icon className={iconVariants({ size })} fill={filled ? "currentColor" : "none"} />
+      <Icon className={iconVariants({ size: iconSize })} fill={filled ? "currentColor" : "none"} />
     </button>
   );
 };

@@ -1,34 +1,39 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import useClickOutside from "@/hooks/useClickOutside";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { MODAL_SHORTCUTS } from "@/lib/shortcuts";
-import { cn } from "@/lib/utils";
 import type { IconComponent } from "@/types/icon";
 import IconButton from "./buttons/IconButton";
 import Card from "./cards/Card";
 import CardHeading from "./cards/CardHeading";
 
-export type ModalProps = {
+const modalVariants = cva("max-h-full w-full flex-col", {
+  variants: {
+    size: {
+      md: "max-w-lg",
+      lg: "h-144 max-w-2xl",
+    },
+  },
+  defaultVariants: { size: "md" },
+});
+
+export type ModalProps = VariantProps<typeof modalVariants> & {
   icon: IconComponent;
   title: string;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
-  className?: string;
 };
 
-const Modal = ({ icon, title, onClose, children, footer, className }: ModalProps) => {
+const Modal = ({ icon, title, onClose, children, footer, size }: ModalProps) => {
   const ref = useClickOutside<HTMLDivElement>(onClose);
   useKeyboardShortcuts(MODAL_SHORTCUTS, { close: onClose });
 
   return (
     <div className="flex items-center justify-center fixed top-0 left-0 size-full z-1000 p-4 backdrop-blur-sm bg-background/75">
-      <Card
-        ref={ref}
-        className={cn("max-h-full w-full max-w-lg flex-col", className)}
-        padding="none"
-      >
+      <Card ref={ref} className={modalVariants({ size })} padding="none">
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-faded px-5 py-3">
           <CardHeading icon={icon}>{title}</CardHeading>
           <IconButton

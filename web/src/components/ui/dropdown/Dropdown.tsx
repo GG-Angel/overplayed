@@ -1,8 +1,17 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
 import useClickOutside from "@/hooks/useClickOutside";
 import { cn } from "@/lib/utils";
 
-type DropdownProps = {
+const menuVariants = cva(
+  "absolute top-full z-50 transition-opacity duration-100 starting:opacity-0",
+  {
+    variants: { offset: { sm: "mt-2", md: "mt-4" } },
+    defaultVariants: { offset: "sm" },
+  }
+);
+
+type DropdownProps = VariantProps<typeof menuVariants> & {
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;
   trigger: ReactNode;
@@ -18,6 +27,7 @@ const Dropdown = ({
   children,
   className,
   align = "left",
+  offset,
 }: DropdownProps) => {
   const ref = useClickOutside<HTMLDivElement>(() => setOpen(false), open);
 
@@ -25,10 +35,7 @@ const Dropdown = ({
     <div ref={ref} className={cn("relative inline-block", className)}>
       {trigger}
       {open && (
-        <div
-          className="absolute top-[calc(100%+8px)] z-50 transition-opacity duration-100 starting:opacity-0"
-          style={{ [align]: 0 }}
-        >
+        <div className={menuVariants({ offset })} style={{ [align]: 0 }}>
           {children}
         </div>
       )}
