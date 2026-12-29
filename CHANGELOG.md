@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.0](https://github.com/GG-Angel/overplayed/compare/v1.6.0...v1.7.0) (2026-12-29)
+
+
+### Features
+
+* **web:** keep the navbar at the top while scrolling ([#197](https://github.com/GG-Angel/overplayed/issues/197)) ([d1ed36a](https://github.com/GG-Angel/overplayed/commit/d1ed36a01ce31f4a0334ddf9a1766c26a5f1f7f8))
+* **web:** make swiping cards feel more natural ([#200](https://github.com/GG-Angel/overplayed/issues/200)) ([8f50378](https://github.com/GG-Angel/overplayed/commit/8f50378615b1ace31bddbf940e545ee2f3803dad))
+
+
+### Performance Improvements
+
+* **web:** cache the settings waveform preview ([#195](https://github.com/GG-Angel/overplayed/issues/195)) ([2f27329](https://github.com/GG-Angel/overplayed/commit/2f27329336cd671cac5ef907c9bcd5cd07dc72c2))
+
 ## [1.6.0](https://github.com/GG-Angel/overplayed/compare/v1.5.1...v1.6.0) (2026-12-28)
 
 
