@@ -17,7 +17,7 @@ interface RootLayoutProps {
 }
 
 const RootLayout = ({ children }: RootLayoutProps) => (
-  <html lang="en" style={{ backgroundColor: "oklch(0.1822 0 0)" }}>
+  <html lang="en" className="bg-background">
     <body>
       <div id="root">
         <AppProvider>

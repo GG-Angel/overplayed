@@ -27,9 +27,10 @@ const CutArtists = ({ artists }: CutArtistsProps) => {
             <p className="truncate" title={name}>
               {name}
             </p>
-            <div
+            <svg
+              aria-hidden="true"
+              width={`${(num_cuts / mostCuts) * 100}%`}
               className="bg-primary h-3.5 rounded"
-              style={{ width: `${(num_cuts / mostCuts) * 100}%` }}
             />
             <p className="text-right font-semibold">{formatCount(num_cuts)}</p>
           </li>

@@ -27,9 +27,10 @@ const DecadeChart = ({ decades }: DecadeChartProps) => {
           <li key={decade} className="flex flex-col items-center gap-1.5">
             <div className="border-faded flex h-36 w-full flex-col items-center justify-end gap-1 border-b">
               <p className="font-semibold">{Math.round((num_cuts / totalCuts) * 100)}%</p>
-              <div
+              <svg
+                aria-hidden="true"
+                height={`${(num_cuts / worst.num_cuts) * 80}%`}
                 className={cn("w-6 rounded-t", decade === worst.decade ? "bg-primary" : "bg-muted")}
-                style={{ height: `${(num_cuts / worst.num_cuts) * 80}%` }}
               />
             </div>
             <p className="text-muted">{decade}s</p>

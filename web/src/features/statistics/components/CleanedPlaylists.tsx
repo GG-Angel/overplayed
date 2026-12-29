@@ -49,7 +49,11 @@ const CleanedPlaylists = ({ playlistMetrics, playlists }: CleanedPlaylistsProps)
               </p>
             </div>
             <div className="flex h-2.5 gap-0.5 overflow-hidden rounded">
-              <div className="bg-primary" style={{ width: formatPercentage(cut_rate) }} />
+              <svg
+                aria-hidden="true"
+                width={formatPercentage(cut_rate)}
+                className="bg-primary h-full"
+              />
               <div className="bg-faded flex-1" />
             </div>
           </li>

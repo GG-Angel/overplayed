@@ -48,9 +48,10 @@ const VerdictCard = ({ userCutRate, globalCutRate }: VerdictCardProps) => {
               <p className="font-semibold">{formatPercentage(cutRate)}</p>
             </div>
             <div className="bg-faded h-3 rounded">
-              <div
+              <svg
+                aria-hidden="true"
+                width={formatPercentage(cutRate)}
                 className={cn("h-full rounded", barClassName)}
-                style={{ width: formatPercentage(cutRate) }}
               />
             </div>
           </div>

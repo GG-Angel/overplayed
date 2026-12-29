@@ -6,8 +6,11 @@ import { cn } from "@/lib/utils";
 const menuVariants = cva(
   "absolute top-full z-50 transition-opacity duration-100 starting:opacity-0",
   {
-    variants: { offset: { sm: "mt-2", md: "mt-4" } },
-    defaultVariants: { offset: "sm" },
+    variants: {
+      offset: { sm: "mt-2", md: "mt-4" },
+      align: { left: "left-0", right: "right-0" },
+    },
+    defaultVariants: { offset: "sm", align: "left" },
   }
 );
 
@@ -16,7 +19,6 @@ type DropdownProps = VariantProps<typeof menuVariants> & {
   setOpen: Dispatch<SetStateAction<boolean>>;
   trigger: ReactNode;
   children: ReactNode;
-  align?: "left" | "right";
   className?: string;
 };
 
@@ -26,7 +28,7 @@ const Dropdown = ({
   trigger,
   children,
   className,
-  align = "left",
+  align,
   offset,
 }: DropdownProps) => {
   const ref = useClickOutside<HTMLDivElement>(() => setOpen(false), open);
@@ -34,11 +36,7 @@ const Dropdown = ({
   return (
     <div ref={ref} className={cn("relative inline-block", className)}>
       {trigger}
-      {open ? (
-        <div className={menuVariants({ offset })} style={{ [align]: 0 }}>
-          {children}
-        </div>
-      ) : null}
+      {open ? <div className={menuVariants({ offset, align })}>{children}</div> : null}
     </div>
   );
 };

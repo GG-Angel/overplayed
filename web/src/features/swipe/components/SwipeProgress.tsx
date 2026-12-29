@@ -19,8 +19,7 @@ const SwipeProgress = ({ swipes, total }: SwipeProgressProps) => {
     {
       key: "likes",
       width: toPercent(likes.length),
-      className: "bg-primary",
-      style: { marginLeft: dislikes.length > 0 ? "2px" : "0" },
+      className: cn("bg-primary", dislikes.length > 0 && "ml-0.5"),
     },
   ];
 
@@ -44,11 +43,12 @@ const SwipeProgress = ({ swipes, total }: SwipeProgressProps) => {
           aria-valuenow={swipes.length}
           aria-label="Swipe progress"
         >
-          {segments.map(({ key, width, style, className }) => (
-            <div
+          {segments.map(({ key, width, className }) => (
+            <svg
               key={key}
-              className={`h-full rounded transition-all duration-300 ${className}`}
-              style={{ width: `${width}%`, ...style }}
+              aria-hidden="true"
+              width={`${width}%`}
+              className={cn("h-full rounded transition-all duration-300", className)}
             />
           ))}
         </div>
