@@ -86,7 +86,7 @@ const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistRes
   const { component: PlaylistItem, containerClassName } = LAYOUT_CONFIG[layout];
 
   return (
-    <section className="md:h-full md:min-h-128 md:overflow-y-scroll md:scrollbar-none [&::-webkit-scrollbar]:hidden snap-y pb-32">
+    <section className="md:h-full md:min-h-128 md:overflow-y-scroll md:scrollbar-none [&::-webkit-scrollbar]:hidden pb-32">
       <div className={containerClassName}>
         {isLoading
           ? SKELETON_KEYS.map((key) => <Skeleton key={key} className="h-32" />)

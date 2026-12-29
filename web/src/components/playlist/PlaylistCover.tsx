@@ -9,7 +9,7 @@ const PlaylistCover = ({ playlist, onClick }: PlaylistDisplayProps) => {
       type="button"
       onClick={() => onClick?.(playlist.id)}
       disabled={playlist.tracks.total <= 0}
-      className="relative group overflow-hidden cursor-pointer disabled:opacity-50 disabled:pointer-events-none w-full aspect-square snap-start rounded-xl *:rounded-xl *:border-2 *:border-card-border"
+      className="relative group overflow-hidden cursor-pointer disabled:opacity-50 disabled:pointer-events-none w-full aspect-square rounded-xl *:rounded-xl *:border-2 *:border-card-border"
     >
       <Image
         src={coverUrl}

@@ -16,7 +16,7 @@ const PlaylistCard = ({ playlist, onClick }: PlaylistDisplayProps) => {
       type="button"
       onClick={() => onClick?.(playlist.id)}
       disabled={playlist.tracks.total <= 0}
-      className="group relative snap-start h-32 w-full gap-4 px-4 py-3 text-left not-disabled:cursor-pointer disabled:opacity-50"
+      className="group relative h-32 w-full gap-4 px-4 py-3 text-left not-disabled:cursor-pointer disabled:opacity-50"
     >
       {/* Blurred backdrop */}
       <Image
