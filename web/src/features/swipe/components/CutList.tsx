@@ -44,8 +44,9 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
                 title="Undo"
                 icon={Undo2}
                 size="xs"
+                iconSize="sm"
                 variant="ghost"
-                className="ml-auto -mr-2 shrink-0 [&>svg]:size-5"
+                className="ml-auto -mr-2 shrink-0"
                 onClick={() => onKeep(track.uri)}
               />
             </motion.li>

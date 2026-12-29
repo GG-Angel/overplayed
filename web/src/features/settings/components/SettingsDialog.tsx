@@ -28,7 +28,7 @@ const SettingsDialog = () => {
   if (!isOpen) return null;
 
   return (
-    <Modal icon={Settings} title="Settings" onClose={close} className="h-144 max-w-2xl">
+    <Modal icon={Settings} title="Settings" onClose={close} size="lg">
       <ModalSection title="Playback" description="The playback options for song previews.">
         <SettingsRow id="autoplay" label="Autoplay" description="Start each preview automatically.">
           <Switch

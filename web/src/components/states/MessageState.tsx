@@ -1,13 +1,18 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
 import type { IconComponent } from "@/types/icon";
 import Button, { type ButtonProps } from "../ui/buttons/Button";
 
-const MESSAGE_TONES = {
-  neutral: "text-muted",
-  negative: "text-destructive",
-  positive: "text-success",
-} as const;
+const kaomojiVariants = cva("text-4xl xs:text-5xl font-bold", {
+  variants: {
+    tone: {
+      neutral: "text-muted",
+      negative: "text-destructive",
+      positive: "text-success",
+    },
+  },
+  defaultVariants: { tone: "neutral" },
+});
 
 export type MessageAction = {
   label: string;
@@ -16,28 +21,21 @@ export type MessageAction = {
   variant?: ButtonProps["variant"];
 };
 
-type MessageStateProps = {
+type MessageStateProps = VariantProps<typeof kaomojiVariants> & {
   kaomoji: string;
   title: string;
   subtitle?: ReactNode;
   /** Falsy entries are dropped, so conditional actions can stay inline. */
   actions?: (MessageAction | false | null | undefined)[];
-  tone?: keyof typeof MESSAGE_TONES;
 };
 
-const MessageState = ({
-  kaomoji,
-  title,
-  subtitle,
-  actions,
-  tone = "neutral",
-}: MessageStateProps) => {
+const MessageState = ({ kaomoji, title, subtitle, actions, tone }: MessageStateProps) => {
   const shownActions = actions?.filter((action): action is MessageAction => !!action) ?? [];
 
   return (
     <main className="flex flex-col h-full justify-center gap-4">
       <div className="text-center">
-        <p className={cn("text-4xl xs:text-5xl font-bold", MESSAGE_TONES[tone])}>{kaomoji}</p>
+        <p className={kaomojiVariants({ tone })}>{kaomoji}</p>
         <p className="heading-3 mt-2">{title}</p>
         {subtitle}
       </div>

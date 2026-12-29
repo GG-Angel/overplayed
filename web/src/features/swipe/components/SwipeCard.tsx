@@ -6,7 +6,6 @@ import {
   useTransform,
   type ValueAnimationTransition,
 } from "framer-motion";
-import { Heart, X } from "lucide-react";
 import { type Ref, useCallback, useEffect, useImperativeHandle } from "react";
 import type { TrackResponse } from "@/api/generated/model";
 import TrackCard from "@/components/playlist/TrackCard";
@@ -116,16 +115,8 @@ const SwipeCard = ({
       className={cn("relative origin-bottom transition-shadow", className)}
     >
       <TrackCard track={track} className="select-none" />
-      <SwipeCardDecisionOverlay
-        icon={Heart}
-        opacity={likeOpacity}
-        className="text-accent from-accent/50"
-      />
-      <SwipeCardDecisionOverlay
-        icon={X}
-        opacity={dislikeOpacity}
-        className="text-destructive from-destructive/50"
-      />
+      <SwipeCardDecisionOverlay decision="like" opacity={likeOpacity} />
+      <SwipeCardDecisionOverlay decision="dislike" opacity={dislikeOpacity} />
     </motion.div>
   );
 };

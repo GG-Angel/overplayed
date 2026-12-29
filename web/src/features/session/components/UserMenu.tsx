@@ -46,12 +46,13 @@ const UserMenu = () => {
       open={isDropdownOpen}
       setOpen={setIsDropdownOpen}
       align="right"
+      offset="md"
       className="h-8"
     >
-      <DropdownMenu className="mt-2 w-64">
-        <DropdownMenuItem className="flex-col items-start gap-0.5 [&>span]:w-full [&>span]:truncate">
-          <span className="font-medium">{user.display_name}</span>
-          <span className="text-xs text-muted">{user.email}</span>
+      <DropdownMenu>
+        <DropdownMenuItem className="flex-col items-start gap-0.5">
+          <span className="w-full truncate font-medium">{user.display_name}</span>
+          <span className="w-full truncate text-xs text-muted">{user.email}</span>
         </DropdownMenuItem>
         <DropdownAccessStatusItem />
         <DropdownMenuDivider />
@@ -74,7 +75,7 @@ const UserMenu = () => {
           Settings
         </DropdownMenuButton>
         <DropdownMenuDivider />
-        <DropdownMenuButton onClick={handleLogout} className="text-destructive">
+        <DropdownMenuButton tone="destructive" onClick={handleLogout}>
           <LogOutButtonIcon />
           Log out
         </DropdownMenuButton>

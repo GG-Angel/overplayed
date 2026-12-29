@@ -52,11 +52,7 @@ const CutPile = ({ tracks }: CutPileProps) => {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4, ease: "easeOut" }}
               >
-                <TrackCard
-                  track={track}
-                  padding="sm"
-                  className="gap-2 text-sm shadow-2xl shadow-black"
-                />
+                <TrackCard track={track} size="sm" className="shadow-2xl shadow-black" />
               </motion.div>
             );
           })}

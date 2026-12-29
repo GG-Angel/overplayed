@@ -1,15 +1,27 @@
+import { cva, type VariantProps } from "class-variance-authority";
 import type { TrackResponse } from "@/api/generated/model";
 import Image from "@/components/ui/Image";
 import { cn, extractImageUrl } from "@/lib/utils";
 import Card, { type CardProps } from "../ui/cards/Card";
 import TrackDetails from "./TrackDetails";
 
-type TrackCardProps = CardProps & {
-  track: TrackResponse;
-};
+const trackCardVariants = cva("flex flex-col shrink-0", {
+  variants: {
+    size: {
+      sm: "gap-2 p-3 text-sm",
+      md: "gap-3",
+    },
+  },
+  defaultVariants: { size: "md" },
+});
 
-const TrackCard = ({ track, className, ...props }: TrackCardProps) => (
-  <Card className={cn("flex flex-col gap-3 shrink-0", className)} tabIndex={-1} {...props}>
+type TrackCardProps = CardProps &
+  VariantProps<typeof trackCardVariants> & {
+    track: TrackResponse;
+  };
+
+const TrackCard = ({ track, size, className, ...props }: TrackCardProps) => (
+  <Card className={cn(trackCardVariants({ size }), className)} tabIndex={-1} {...props}>
     <Image
       src={extractImageUrl(track.album.images, "lg")}
       className="aspect-square w-full object-cover rounded-sm select-none"
