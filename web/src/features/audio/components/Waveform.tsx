@@ -32,7 +32,7 @@ const Waveform = ({
   onPause,
   onReady,
 }: WaveformProps) => {
-  const ws = useRef<WaveSurfer>(null);
+  const ws = useRef<WaveSurfer | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const handlePlay = useEffectEvent(() => onPlay?.());
   const handlePause = useEffectEvent(() => onPause?.());

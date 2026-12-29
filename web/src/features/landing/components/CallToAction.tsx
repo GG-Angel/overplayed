@@ -39,11 +39,11 @@ const VisitorCallToAction = ({ onLogIn }: VisitorCallToActionProps) => {
     <>
       <Tagline />
       <div className="flex flex-wrap justify-center gap-3 md:justify-start">
-        {hasRequestedAccess && (
+        {hasRequestedAccess ? (
           <Button icon={SpotifyIcon} size="lg" onClick={onLogIn}>
             Log in with Spotify
           </Button>
-        )}
+        ) : null}
         <Button
           icon={Key}
           size="lg"

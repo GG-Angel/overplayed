@@ -27,11 +27,11 @@ const Input = ({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      {label && (
+      {label ? (
         <label htmlFor={inputId} className="text-sm font-medium">
           {label}
         </label>
-      )}
+      ) : null}
       <Card
         onClick={(event) => event.currentTarget.querySelector("input")?.focus()}
         radius="xs"
@@ -41,11 +41,11 @@ const Input = ({
           disabled && "opacity-50"
         )}
       >
-        {Icon && <Icon className="text-muted size-5 shrink-0" />}
+        {Icon ? <Icon className="text-muted size-5 shrink-0" /> : null}
         <input id={inputId} className="w-full outline-none" disabled={disabled} {...props} />
       </Card>
-      {hint && <p className="text-muted text-sm">{hint}</p>}
-      {error && <p className="text-destructive text-sm">{error}</p>}
+      {hint ? <p className="text-muted text-sm">{hint}</p> : null}
+      {error ? <p className="text-destructive text-sm">{error}</p> : null}
     </div>
   );
 };

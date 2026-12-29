@@ -31,7 +31,7 @@ const SwipeButtons = ({
     splitInLandscape={splitInLandscape}
     left={
       <>
-        {onUndo && (
+        {onUndo ? (
           <Tooltip label="Undo">
             <IconButton
               aria-label="Undo"
@@ -42,7 +42,7 @@ const SwipeButtons = ({
               disabled={!canUndo}
             />
           </Tooltip>
-        )}
+        ) : null}
         <Tooltip label="Remove">
           <IconButton
             aria-label="Remove"
@@ -67,7 +67,7 @@ const SwipeButtons = ({
             onMouseDown={preventFocus}
           />
         </Tooltip>
-        {onFinish && (
+        {onFinish ? (
           <Tooltip label="Finish">
             <IconButton
               aria-label="Finish"
@@ -78,7 +78,7 @@ const SwipeButtons = ({
               disabled={!canFinish}
             />
           </Tooltip>
-        )}
+        ) : null}
       </>
     }
   />

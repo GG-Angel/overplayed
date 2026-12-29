@@ -34,11 +34,11 @@ const Dropdown = ({
   return (
     <div ref={ref} className={cn("relative inline-block", className)}>
       {trigger}
-      {open && (
+      {open ? (
         <div className={menuVariants({ offset })} style={{ [align]: 0 }}>
           {children}
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

@@ -52,7 +52,7 @@ const Logo = () => {
       <span className="phone-landscape:hidden hidden text-lg font-semibold sm:block">
         Overplayed
       </span>
-      {playlistId && <LogoPlaylistCrumb playlistId={playlistId} />}
+      {playlistId ? <LogoPlaylistCrumb playlistId={playlistId} /> : null}
     </Link>
   );
 };

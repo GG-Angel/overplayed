@@ -4,7 +4,7 @@ const useClickOutside = <T extends HTMLElement = HTMLElement>(
   handler: (event: MouseEvent | TouchEvent) => void,
   enabled = true
 ): RefObject<T | null> => {
-  const elementRef = useRef<T>(null);
+  const elementRef = useRef<T | null>(null);
 
   useEffect(() => {
     if (!enabled) {
@@ -12,11 +12,9 @@ const useClickOutside = <T extends HTMLElement = HTMLElement>(
     }
 
     const listener = (event: MouseEvent | TouchEvent) => {
-      const element = elementRef.current;
-      if (!element || element.contains(event.target as Node)) {
-        return;
+      if (event.target instanceof Node && elementRef.current?.contains(event.target) === false) {
+        handler(event);
       }
-      handler(event);
     };
 
     document.addEventListener("mousedown", listener);

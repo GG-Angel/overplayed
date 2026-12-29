@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import type { QueueOverviewResponse } from "@/api/generated/model";
 import {
   type GetAccessStatusQueryError,
   type GetAccessStatusQueryResult,
@@ -36,14 +37,17 @@ const getInitialEmail = (emailParam: string | null) =>
   loadFromStorage<AccessRequestFormValues>(localStorage, storageKeys.accessForm, { email: "" })
     .email;
 
-const getSubmitLabel = (access: GetAccessStatusQueryResult | undefined, numOpenSlots: number) => {
+const getSubmitLabel = (
+  access: GetAccessStatusQueryResult | undefined,
+  overview: QueueOverviewResponse | undefined
+) => {
   if (access?.status === "access_ended") {
     return "Get back in line";
   }
   if (access?.status === "confirmation_failed") {
     return "Send a new link";
   }
-  return numOpenSlots > 0 ? "Claim my spot" : "Get in line";
+  return overview && overview.open_slots > 0 ? "Claim my spot" : "Get in line";
 };
 
 const describeRequestError = ({ info: problem }: RequestAccessMutationError) => {
@@ -69,15 +73,13 @@ const AccessRequestSection = () => {
   const { data: overview } = useGetQueueOverview({
     query: { refetchInterval: REFETCH_INTERVAL_MS },
   });
-  const {
-    data: access,
-    error: statusError,
-    isLoading,
-  } = useGetAccessStatus(email || undefined, {
+  const accessQuery = useGetAccessStatus(email || undefined, {
     query: {
       refetchInterval: ({ state }) => (isWaiting(state.data) ? REFETCH_INTERVAL_MS : false),
     },
   });
+  const { data: access, error: statusError } = accessQuery;
+  const isLoading: boolean = accessQuery.isLoading;
 
   const switchEmail = (newEmail: string) => {
     setRedirectNotice(undefined);
@@ -126,7 +128,7 @@ const AccessRequestSection = () => {
         <AccessIntro overview={overview} access={access} />
         <AccessRequestForm
           initialValues={{ email }}
-          submitLabel={getSubmitLabel(access, overview?.open_slots ?? 0)}
+          submitLabel={getSubmitLabel(access, overview)}
           notice={getNotice()}
           requestAccess={requestAccess}
           onRequested={switchEmail}

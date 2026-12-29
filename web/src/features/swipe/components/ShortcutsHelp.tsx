@@ -35,7 +35,7 @@ const ShortcutsHelp = ({ open, onOpen, onClose }: ShortcutsHelpProps) => (
     >
       Shortcuts
     </PillButton>
-    {open && (
+    {open ? (
       <Modal icon={Keyboard} title="Keyboard shortcuts" onClose={onClose}>
         {SHORTCUT_GROUPS.map(({ title, shortcuts }) => (
           <ModalSection key={title} title={title}>
@@ -59,7 +59,7 @@ const ShortcutsHelp = ({ open, onOpen, onClose }: ShortcutsHelpProps) => (
           </ModalSection>
         ))}
       </Modal>
-    )}
+    ) : null}
   </>
 );
 

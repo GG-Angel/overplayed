@@ -44,7 +44,7 @@ const AccessRequestForm = ({
     mode: "onTouched",
   });
   const [turnstileToken, setTurnstileToken] = useState("");
-  const turnstileRef = useRef<TurnstileHandle>(null);
+  const turnstileRef = useRef<TurnstileHandle | null>(null);
 
   const clearTurnstileToken = () => setTurnstileToken("");
 
@@ -70,6 +70,8 @@ const AccessRequestForm = ({
       }
     );
   });
+
+  const buttonLabel = requestAccess.isPending ? "Sending..." : submitLabel;
 
   return (
     <form onSubmit={sendRequest}>
@@ -104,7 +106,7 @@ const AccessRequestForm = ({
           size="lg"
           disabled={requestAccess.isPending || !turnstileToken}
         >
-          {requestAccess.isPending ? "Sending..." : submitLabel}
+          {buttonLabel}
         </Button>
 
         <p className="text-muted text-sm">

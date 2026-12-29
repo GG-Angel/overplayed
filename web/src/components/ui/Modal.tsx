@@ -46,11 +46,11 @@ const Modal = ({ icon, title, onClose, children, footer, size }: ModalProps) => 
           />
         </header>
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-5">{children}</div>
-        {footer && (
+        {footer ? (
           <footer className="border-faded flex shrink-0 justify-end gap-3 border-t px-5 py-3 *:flex-1 sm:*:flex-none">
             {footer}
           </footer>
-        )}
+        ) : null}
       </Card>
     </div>
   );

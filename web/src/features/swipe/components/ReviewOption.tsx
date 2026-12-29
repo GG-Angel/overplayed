@@ -19,6 +19,7 @@ const ReviewOption = ({
   warnWhen,
 }: ReviewOptionProps) => {
   const isWarning = enabled === (warnWhen === "enabled");
+  const description = enabled ? whenEnabled : whenDisabled;
 
   return (
     <button
@@ -30,7 +31,7 @@ const ReviewOption = ({
       <span>
         <span className="block font-medium">{title}</span>
         <span className={cn("block text-sm", isWarning ? "text-destructive" : "text-muted")}>
-          {enabled ? whenEnabled : whenDisabled}
+          {description}
         </span>
       </span>
       <Checkbox enabled={enabled} />

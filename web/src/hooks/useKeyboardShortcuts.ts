@@ -6,7 +6,7 @@ const useKeyboardShortcuts = (
   handlers: Record<string, () => void>,
   enabled = true
 ) => {
-  const isFocusedByKeyboardRef = useRef(false);
+  const isFocusedByKeyboardRef = useRef<boolean>(false);
 
   useEffect(() => {
     const handleFocus = () => {
