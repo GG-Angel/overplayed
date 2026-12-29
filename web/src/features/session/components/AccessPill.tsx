@@ -9,7 +9,7 @@ const AccessPill = () => {
 
   return (
     <div
-      className="flex items-center gap-1.5 shrink-0 rounded-full border-2 border-destructive/50 px-2.5 py-1 text-xs font-medium text-destructive"
+      className="border-destructive/50 text-destructive flex shrink-0 items-center gap-1.5 rounded-full border-2 px-2.5 py-1 text-xs font-medium"
       title={isExpired ? "Your access has expired" : `${timeLeft} of access left`}
     >
       <Hourglass className="size-3.5 shrink-0" />

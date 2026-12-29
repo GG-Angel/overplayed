@@ -113,7 +113,7 @@ const SwipeSongsPage = () => {
         ) : (
           <p className="text-center">
             <span className="block">You've reached the end!</span>
-            <span className="block text-muted">
+            <span className="text-muted block">
               Press <Undo className="inline-block" /> to rewind or{" "}
               <Check className="inline-block" /> to finish.
             </span>
@@ -137,7 +137,7 @@ const SwipeSongsPage = () => {
           <PillButton
             icon={
               hasLoadedAllTracks ? (
-                <Shuffle className="size-3.5 shrink-0 phone-landscape:size-5" />
+                <Shuffle className="phone-landscape:size-5 size-3.5 shrink-0" />
               ) : (
                 <Spinner size="xs" />
               )

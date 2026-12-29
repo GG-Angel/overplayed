@@ -5,7 +5,7 @@ import SwipePageLayout from "./SwipePageLayout";
 
 const SwipeSkeleton = () => (
   <SwipePageLayout
-    progress={<Skeleton className="h-11 phone-landscape:h-6" />}
+    progress={<Skeleton className="phone-landscape:h-6 h-11" />}
     card={<SwipeCardSkeleton />}
     buttons={
       <SwipeButtonsLayout
@@ -24,9 +24,9 @@ const SwipeSkeleton = () => (
         }
       />
     }
-    actions={<Skeleton className="w-48 h-7 rounded-full phone-landscape:size-14" />}
+    actions={<Skeleton className="phone-landscape:size-14 h-7 w-48 rounded-full" />}
     player={
-      <Skeleton className="h-15 phone-landscape:size-14 phone-landscape:mx-auto phone-landscape:rounded-full" />
+      <Skeleton className="phone-landscape:size-14 phone-landscape:mx-auto phone-landscape:rounded-full h-15" />
     }
   />
 );

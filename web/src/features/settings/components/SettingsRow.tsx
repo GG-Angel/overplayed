@@ -13,7 +13,7 @@ const SettingsRow = ({ id, label, description, children }: SettingsRowProps) => 
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <p className="text-sm text-muted">{description}</p>
+      <p className="text-muted text-sm">{description}</p>
     </div>
     {children}
   </div>

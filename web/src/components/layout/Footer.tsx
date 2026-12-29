@@ -8,7 +8,7 @@ const LINKS = [
 ];
 
 const Footer = () => (
-  <footer className="flex flex-wrap gap-x-7 mx-[calc(50%-50vw)] px-[calc(50vw-50%)] py-4 border-t-2 border-border text-sm text-muted">
+  <footer className="border-border text-muted mx-[calc(50%-50vw)] flex flex-wrap gap-x-7 border-t-2 px-[calc(50vw-50%)] py-4 text-sm">
     {LINKS.map(({ label, href }) => (
       <ExternalLink key={label} href={href} className="py-2">
         {label}

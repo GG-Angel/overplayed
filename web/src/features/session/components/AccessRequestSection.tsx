@@ -98,7 +98,7 @@ const AccessRequestSection = () => {
         <>
           <h1 className="text-muted">Checking your place...</h1>
           <Skeleton className="h-14" />
-          <Skeleton className="w-36 h-5" />
+          <Skeleton className="h-5 w-36" />
         </>
       );
     }

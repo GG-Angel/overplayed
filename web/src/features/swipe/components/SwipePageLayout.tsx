@@ -10,22 +10,22 @@ type SwipePageLayoutProps = {
 };
 
 const SwipePageLayout = ({ progress, card, buttons, actions, player }: SwipePageLayoutProps) => (
-  <Page className="items-center h-full w-screen gap-3 sm:gap-4 px-4 py-2 sm:py-6 overflow-x-hidden overflow-y-auto phone-landscape:grid phone-landscape:grid-cols-[auto_1fr_auto] phone-landscape:grid-rows-[1fr_auto] phone-landscape:gap-2 phone-landscape:py-2">
-    <div className="w-full max-w-3xl phone-landscape:fixed phone-landscape:top-3 phone-landscape:inset-x-0 phone-landscape:mx-auto phone-landscape:max-w-60">
+  <Page className="phone-landscape:grid phone-landscape:grid-cols-[auto_1fr_auto] phone-landscape:grid-rows-[1fr_auto] phone-landscape:gap-2 phone-landscape:py-2 h-full w-screen items-center gap-3 overflow-x-hidden overflow-y-auto px-4 py-2 sm:gap-4 sm:py-6">
+    <div className="phone-landscape:fixed phone-landscape:top-3 phone-landscape:inset-x-0 phone-landscape:mx-auto phone-landscape:max-w-60 w-full max-w-3xl">
       {progress}
     </div>
-    <div className="flex-1 flex flex-col w-full items-center justify-center gap-4 sm:gap-6 shrink-0 phone-landscape:contents">
-      <div className="flex-1 flex w-full min-h-56 max-h-78 sm:max-h-86 lg:max-h-98 items-center justify-center @container-size phone-landscape:col-start-2 phone-landscape:row-span-2 phone-landscape:row-start-1 phone-landscape:h-full phone-landscape:min-h-0 phone-landscape:max-h-none">
+    <div className="phone-landscape:contents flex w-full flex-1 shrink-0 flex-col items-center justify-center gap-4 sm:gap-6">
+      <div className="@container-size phone-landscape:col-start-2 phone-landscape:row-span-2 phone-landscape:row-start-1 phone-landscape:h-full phone-landscape:min-h-0 phone-landscape:max-h-none flex max-h-78 min-h-56 w-full flex-1 items-center justify-center sm:max-h-86 lg:max-h-98">
         {card}
       </div>
-      <div className="flex flex-col items-center gap-3 phone-landscape:contents">
+      <div className="phone-landscape:contents flex flex-col items-center gap-3">
         {buttons}
-        <div className="relative flex justify-center items-center gap-2 phone-landscape:col-start-1 phone-landscape:row-start-1 phone-landscape:self-end">
+        <div className="phone-landscape:col-start-1 phone-landscape:row-start-1 phone-landscape:self-end relative flex items-center justify-center gap-2">
           {actions}
         </div>
       </div>
     </div>
-    <div className="w-full max-w-3xl phone-landscape:col-start-3 phone-landscape:row-start-1 phone-landscape:self-end">
+    <div className="phone-landscape:col-start-3 phone-landscape:row-start-1 phone-landscape:self-end w-full max-w-3xl">
       {player}
     </div>
   </Page>

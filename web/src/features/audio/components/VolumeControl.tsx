@@ -14,7 +14,7 @@ const VolumeControl = ({ volume, onVolumeChange, onMuteToggle, muteCount }: Volu
   const VolumeIcon = volume === 0 ? VolumeOff : Volume2;
 
   return (
-    <div className="group relative hidden md:flex phone-landscape:hidden justify-center items-center">
+    <div className="group phone-landscape:hidden relative hidden items-center justify-center md:flex">
       <Card tone="muted" radius="lg" className="absolute bottom-16 hidden group-hover:flex">
         <input
           type="range"
@@ -24,10 +24,10 @@ const VolumeControl = ({ volume, onVolumeChange, onMuteToggle, muteCount }: Volu
           value={volume}
           onChange={(e) => onVolumeChange(Number(e.target.value))}
           aria-label="Volume"
-          className="[writing-mode:vertical-lr] [direction:rtl] min-h-36 h-36 cursor-grab active:cursor-grabbing accent-accent"
+          className="accent-accent h-36 min-h-36 cursor-grab [direction:rtl] [writing-mode:vertical-lr] active:cursor-grabbing"
         />
       </Card>
-      <div className="absolute size-16 bottom-0" />
+      <div className="absolute bottom-0 size-16" />
       <IconButton
         key={`volume-button-${muteCount}`}
         icon={VolumeIcon}

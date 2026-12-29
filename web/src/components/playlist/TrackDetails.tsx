@@ -6,11 +6,11 @@ type TrackDetailsProps = {
 };
 
 const TrackDetails = ({ track }: TrackDetailsProps) => (
-  <div className="text-left whitespace-nowrap truncate">
+  <div className="truncate text-left whitespace-nowrap">
     <ExternalLink href={track.external_urls.spotify} className="font-medium" draggable={false}>
       {track.name}
     </ExternalLink>
-    <p className="text-muted text-sm truncate">
+    <p className="text-muted truncate text-sm">
       {track.artists.map((a, index) => (
         <span key={a.id}>
           {index > 0 && " · "}

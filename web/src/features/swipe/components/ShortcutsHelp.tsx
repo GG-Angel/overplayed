@@ -32,7 +32,7 @@ const ShortcutsHelp = ({ open, onOpen, onClose }: ShortcutsHelpProps) => {
         aria-haspopup="dialog"
         aria-expanded={open}
         icon={<Keyboard className="size-3.5 shrink-0" />}
-        className="hidden md:inline-flex phone-landscape:hidden"
+        className="phone-landscape:hidden hidden md:inline-flex"
       >
         Shortcuts
       </PillButton>
@@ -47,7 +47,7 @@ const ShortcutsHelp = ({ open, onOpen, onClose }: ShortcutsHelpProps) => {
                     {keys.map((key, index) => (
                       <Fragment key={key}>
                         {index > 0 && (
-                          <span aria-hidden="true" className="text-xs text-muted">
+                          <span aria-hidden="true" className="text-muted text-xs">
                             /
                           </span>
                         )}

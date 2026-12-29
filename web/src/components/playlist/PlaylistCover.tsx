@@ -9,16 +9,16 @@ const PlaylistCover = ({ playlist, onClick }: PlaylistDisplayProps) => {
       type="button"
       onClick={() => onClick?.(playlist.id)}
       disabled={playlist.tracks.total <= 0}
-      className="relative group overflow-hidden cursor-pointer disabled:opacity-50 disabled:pointer-events-none w-full aspect-square snap-start rounded-xl *:rounded-xl *:border-2 *:border-card-border"
+      className="group *:border-card-border relative aspect-square w-full cursor-pointer snap-start overflow-hidden rounded-xl *:rounded-xl *:border-2 disabled:pointer-events-none disabled:opacity-50"
     >
       <Image
         src={coverUrl}
-        className="size-full aspect-square object-cover"
+        className="aspect-square size-full object-cover"
         alt={`${playlist.name} cover`}
       />
-      <div className="flex flex-col justify-center absolute inset-0 bg-linear-to-t from-background/95 to-background/85 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity px-4 overflow-hidden">
+      <div className="from-background/95 to-background/85 absolute inset-0 flex flex-col justify-center overflow-hidden bg-linear-to-t px-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         <h3 className="truncate">{playlist.name}</h3>
-        <p className="text-muted text-sm truncate">{formatTrackCount(playlist)}</p>
+        <p className="text-muted truncate text-sm">{formatTrackCount(playlist)}</p>
       </div>
     </button>
   );

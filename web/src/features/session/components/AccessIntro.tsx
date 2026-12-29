@@ -9,7 +9,7 @@ type AccessIntroProps = {
 };
 
 const Muted = ({ children }: { children: ReactNode }) => (
-  <span className="block text-muted">{children}</span>
+  <span className="text-muted block">{children}</span>
 );
 
 const Title = ({ overview, access }: AccessIntroProps) => {
@@ -31,7 +31,7 @@ const Title = ({ overview, access }: AccessIntroProps) => {
     return (
       <>
         <span className="sr-only">Request access.</span>
-        <Skeleton className="max-w-sm h-18 sm:h-20 md:h-24" />
+        <Skeleton className="h-18 max-w-sm sm:h-20 md:h-24" />
       </>
     );
   }
@@ -47,7 +47,7 @@ const Title = ({ overview, access }: AccessIntroProps) => {
       {overview.open_slots === 1
         ? "There's a spot open."
         : `There are ${overview.open_slots} spots open.`}{" "}
-      <span className="block text-primary">
+      <span className="text-primary block">
         {overview.open_slots === 1 ? "Take it." : "Take one."}
       </span>
     </>
@@ -59,7 +59,7 @@ const AccessIntro = ({ overview, access }: AccessIntroProps) => (
     <h1 className="text-balance">
       <Title overview={overview} access={access} />
     </h1>
-    <p className="text-lg text-muted">
+    <p className="text-muted text-lg">
       Spotify only lets in {overview?.total_slots ?? "a few"} people at a time, so we take turns.
       Yours lasts 24 hours.
     </p>

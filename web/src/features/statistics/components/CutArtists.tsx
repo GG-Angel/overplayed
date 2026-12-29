@@ -28,7 +28,7 @@ const CutArtists = ({ artists }: CutArtistsProps) => {
               {name}
             </p>
             <div
-              className="h-3.5 rounded bg-primary"
+              className="bg-primary h-3.5 rounded"
               style={{ width: `${(num_cuts / mostCuts) * 100}%` }}
             />
             <p className="text-right font-semibold">{formatCount(num_cuts)}</p>

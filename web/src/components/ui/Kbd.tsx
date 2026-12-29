@@ -7,7 +7,7 @@ const Kbd = ({ className, children, ...props }: KbdProps) => {
   return (
     <kbd
       className={cn(
-        "inline-flex min-w-6 items-center justify-center rounded-md border-2 border-faded bg-faded/30 px-1.5 py-0.5 font-sans text-xs font-medium text-card-foreground",
+        "border-faded bg-faded/30 text-card-foreground inline-flex min-w-6 items-center justify-center rounded-md border-2 px-1.5 py-0.5 font-sans text-xs font-medium",
         className
       )}
       {...props}

@@ -35,7 +35,7 @@ const VerdictCard = ({ userCutRate, globalCutRate }: VerdictCardProps) => {
   ];
 
   return (
-    <Card radius="lg" className="flex-col md:flex-row md:items-center gap-5 md:gap-10 md:p-6">
+    <Card radius="lg" className="flex-col gap-5 md:flex-row md:items-center md:gap-10 md:p-6">
       <div className="flex-1">
         <h2>{title}</h2>
         <p className="text-muted">{description}</p>
@@ -43,11 +43,11 @@ const VerdictCard = ({ userCutRate, globalCutRate }: VerdictCardProps) => {
       <div className="flex flex-1 flex-col gap-3">
         {bars.map(({ label, cutRate, barClassName }) => (
           <div key={label}>
-            <div className="flex justify-between gap-3 text-sm mb-1">
+            <div className="mb-1 flex justify-between gap-3 text-sm">
               <p>{label}</p>
               <p className="font-semibold">{formatPercentage(cutRate)}</p>
             </div>
-            <div className="h-3 rounded bg-faded">
+            <div className="bg-faded h-3 rounded">
               <div
                 className={cn("h-full rounded", barClassName)}
                 style={{ width: formatPercentage(cutRate) }}

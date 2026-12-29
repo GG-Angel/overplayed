@@ -105,13 +105,13 @@ const AccessRequestForm = ({
           {requestAccess.isPending ? "Sending..." : submitLabel}
         </Button>
 
-        <p className="text-sm text-muted">
+        <p className="text-muted text-sm">
           Already asked?{" "}
           <button
             type="button"
             onClick={checkStatus}
             disabled={requestAccess.isPending}
-            className="text-foreground underline underline-offset-4 cursor-pointer"
+            className="text-foreground cursor-pointer underline underline-offset-4"
           >
             Check your place
           </button>

@@ -14,14 +14,14 @@ const Avatar = ({ user, className, ...props }: AvatarProps) => {
     <button
       type="button"
       className={cn(
-        "inline-flex items-center rounded-full overflow-hidden size-8 shrink-0 hover:scale-110 active:scale-100 transition-transform cursor-pointer",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center overflow-hidden rounded-full transition-transform hover:scale-110 active:scale-100",
         className
       )}
       {...props}
     >
       <Image
         src={profilePictureUrl}
-        className="size-full object-cover aspect-square"
+        className="aspect-square size-full object-cover"
         alt="Profile picture"
       />
     </button>

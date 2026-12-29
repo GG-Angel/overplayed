@@ -124,7 +124,7 @@ const SwipeCard = ({
       onClickCapture={(event) => {
         if (x.get() !== 0 || y.get() !== 0) event.preventDefault();
       }}
-      className={cn("relative touch-pan-y! origin-bottom transition-shadow", className)}
+      className={cn("relative origin-bottom touch-pan-y! transition-shadow", className)}
     >
       <TrackCard track={track} className="select-none" />
       <SwipeCardDecisionOverlay decision="like" opacity={likeOpacity} />

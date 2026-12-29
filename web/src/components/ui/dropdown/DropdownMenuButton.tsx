@@ -6,7 +6,7 @@ import { dropdownMenuItemClassName } from "./DropdownMenuItem";
 const buttonVariants = cva(
   [
     dropdownMenuItemClassName,
-    "cursor-pointer transition-colors hover:bg-faded/50 focus-visible:-outline-offset-2 [&>svg]:size-4 [&>svg]:shrink-0",
+    "hover:bg-faded/50 cursor-pointer transition-colors focus-visible:-outline-offset-2 [&>svg]:size-4 [&>svg]:shrink-0",
   ],
   {
     variants: {

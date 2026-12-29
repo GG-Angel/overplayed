@@ -18,7 +18,7 @@ const Graveyard = ({ cuts }: GraveyardProps) => {
 
   return (
     <StatsSection title="The graveyard" subtitle="These are your latest cuts.">
-      <ul className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-x-3 gap-y-4">
+      <ul className="xs:grid-cols-3 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-6">
         {shownCuts.map(({ id, uri, name, artist, cover_url }) => (
           <li key={id} className="min-w-0">
             <ExternalLink
@@ -32,7 +32,7 @@ const Graveyard = ({ cuts }: GraveyardProps) => {
                 className="aspect-square rounded-lg"
               />
               <p className="mt-2 truncate text-sm font-medium group-hover:underline">{name}</p>
-              <p className="truncate text-xs text-muted">{artist}</p>
+              <p className="text-muted truncate text-xs">{artist}</p>
             </ExternalLink>
           </li>
         ))}

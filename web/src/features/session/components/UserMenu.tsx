@@ -52,7 +52,7 @@ const UserMenu = () => {
       <DropdownMenu>
         <DropdownMenuItem className="flex-col items-start gap-0.5">
           <span className="w-full truncate font-medium">{user.display_name}</span>
-          <span className="w-full truncate text-xs text-muted">{user.email}</span>
+          <span className="text-muted w-full truncate text-xs">{user.email}</span>
         </DropdownMenuItem>
         <DropdownAccessStatusItem />
         <DropdownMenuDivider />

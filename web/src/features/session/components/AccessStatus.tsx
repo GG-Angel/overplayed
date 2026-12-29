@@ -26,7 +26,7 @@ const Time = ({ iso }: { iso: string }) => (
 const Message = ({ title, children }: { title: ReactNode; children: ReactNode }) => (
   <>
     <h1 className="text-balance">{title}</h1>
-    <p className="text-lg text-muted">{children}</p>
+    <p className="text-muted text-lg">{children}</p>
   </>
 );
 
@@ -40,8 +40,8 @@ const StatusMessage = ({ access, notice }: Omit<AccessStatusProps, "onChangeEmai
           <Message title="Check your inbox.">
             We sent a verification link to <Email>{access.email}</Email>.
           </Message>
-          {notice && <p className="text-sm text-destructive">{notice}</p>}
-          <p className="text-sm text-muted">Nothing there? Try your spam folder.</p>
+          {notice && <p className="text-destructive text-sm">{notice}</p>}
+          <p className="text-muted text-sm">Nothing there? Try your spam folder.</p>
         </>
       );
 
@@ -71,7 +71,7 @@ const StatusMessage = ({ access, notice }: Omit<AccessStatusProps, "onChangeEmai
           <Message
             title={
               <>
-                You're in. <span className="block text-muted">Go cut something.</span>
+                You're in. <span className="text-muted block">Go cut something.</span>
               </>
             }
           >
@@ -94,7 +94,7 @@ const AccessStatus = ({ access, notice, onChangeEmail }: AccessStatusProps) => (
     <button
       type="button"
       onClick={onChangeEmail}
-      className="self-start text-sm text-muted underline underline-offset-4 cursor-pointer hover:text-foreground"
+      className="text-muted hover:text-foreground cursor-pointer self-start text-sm underline underline-offset-4"
     >
       Use a different email
     </button>

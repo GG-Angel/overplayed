@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-const pageVariants = cva("flex flex-col w-full self-center", {
+const pageVariants = cva("flex w-full flex-col self-center", {
   variants: {
     width: {
       full: "",

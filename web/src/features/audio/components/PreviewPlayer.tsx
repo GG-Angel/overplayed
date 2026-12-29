@@ -87,7 +87,7 @@ const AudioPlayer = ({
     <Card
       padding="sm"
       className={cn(
-        "flex items-center gap-3 overflow-visible py-2 phone-landscape:border-0 phone-landscape:bg-transparent phone-landscape:p-0 phone-landscape:shadow-none",
+        "phone-landscape:border-0 phone-landscape:bg-transparent phone-landscape:p-0 phone-landscape:shadow-none flex items-center gap-3 overflow-visible py-2",
         className
       )}
     >
@@ -99,7 +99,7 @@ const AudioPlayer = ({
         onClick={handlePlayPause}
         aria-label={isPlaying && audio ? "Pause" : "Play"}
       />
-      <div className="relative flex-1 self-stretch phone-landscape:hidden">
+      <div className="phone-landscape:hidden relative flex-1 self-stretch">
         <Waveform
           audio={audio}
           waveformRef={waveformRef}
@@ -111,11 +111,11 @@ const AudioPlayer = ({
         />
         {!isDrawn &&
           (message ? (
-            <p className="absolute inset-0 grid place-items-center rounded-lg bg-card-border text-muted">
+            <p className="bg-card-border text-muted absolute inset-0 grid place-items-center rounded-lg">
               {message}
             </p>
           ) : (
-            <Skeleton className="absolute inset-0 bg-card-border" />
+            <Skeleton className="bg-card-border absolute inset-0" />
           ))}
       </div>
       <VolumeControl

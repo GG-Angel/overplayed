@@ -12,7 +12,7 @@ const DiscardPile = ({ tracks }: DiscardPileProps) => {
   const containerRef = useDiscardAnimation();
 
   return (
-    <div inert className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div inert className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <div ref={containerRef}>
         {tracks.slice(0, MAX_CARDS).map((track) => (
           <TrackCard
@@ -23,7 +23,7 @@ const DiscardPile = ({ tracks }: DiscardPileProps) => {
           />
         ))}
       </div>
-      <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-background to-transparent" />
+      <div className="from-background absolute inset-x-0 top-0 h-32 bg-linear-to-b to-transparent" />
     </div>
   );
 };

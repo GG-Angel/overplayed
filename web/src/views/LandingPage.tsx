@@ -23,13 +23,13 @@ const GlobalStats = () => {
   if (!metrics) return <Skeleton className="h-18 sm:h-20 xl:h-24" />;
 
   return (
-    <p className="text-3xl sm:text-4xl xl:text-5xl font-semibold tracking-tighter">
+    <p className="text-3xl font-semibold tracking-tighter sm:text-4xl xl:text-5xl">
       <CountUp
         value={metrics.total_swipes}
         format={(count) => Math.round(count).toLocaleString()}
       />{" "}
       songs swiped.
-      <span className="block text-muted">
+      <span className="text-muted block">
         <CountUp value={metrics.cut_rate} format={formatPercentage} /> didn't make the cut.
       </span>
     </p>
@@ -38,10 +38,10 @@ const GlobalStats = () => {
 
 const LandingPage = () => (
   <>
-    <Page className="gap-24 sm:gap-28 pt-8 md:pt-14 pb-24 sm:pb-32">
-      <section className="grid md:grid-cols-[1fr_auto] items-center justify-items-center gap-x-12 gap-y-12">
-        <div className="flex flex-col items-center md:items-start gap-6 w-full max-w-2xl md:justify-self-start text-center md:text-left text-balance">
-          <h1 className="text-4xl xs:text-5xl xl:text-7xl">
+    <Page className="gap-24 pt-8 pb-24 sm:gap-28 sm:pb-32 md:pt-14">
+      <section className="grid items-center justify-items-center gap-x-12 gap-y-12 md:grid-cols-[1fr_auto]">
+        <div className="flex w-full max-w-2xl flex-col items-center gap-6 text-center text-balance md:items-start md:justify-self-start md:text-left">
+          <h1 className="xs:text-5xl text-4xl xl:text-7xl">
             Your playlist is bloated.{" "}
             <span className="text-muted">
               <span className="text-primary">Swipe</span> the dead weight away.
@@ -52,7 +52,7 @@ const LandingPage = () => (
         <SwipeDemo />
       </section>
 
-      <section className="grid grid-cols-1 md:grid-cols-[3fr_2fr] gap-x-12 gap-y-16">
+      <section className="grid grid-cols-1 gap-x-12 gap-y-16 md:grid-cols-[3fr_2fr]">
         <GlobalStats />
         <Leaderboard />
       </section>

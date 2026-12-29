@@ -35,7 +35,7 @@ const CutPile = ({ tracks }: CutPileProps) => {
       <div
         inert
         data-testid="cut-pile"
-        className="relative col-span-full justify-self-stretch mx-[calc(50%-50vw)] h-60 lg:h-76 [clip-path:inset(-10rem_0_0)] after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 after:border-border"
+        className="after:border-border relative col-span-full mx-[calc(50%-50vw)] h-60 justify-self-stretch [clip-path:inset(-10rem_0_0)] after:absolute after:inset-x-0 after:bottom-0 after:border-b-2 lg:h-76"
       >
         <AnimatePresence>
           {tracks.slice(numBuried).map((track, i) => {
@@ -45,7 +45,7 @@ const CutPile = ({ tracks }: CutPileProps) => {
             return (
               <motion.div
                 key={cutNumber}
-                className="absolute w-34 lg:w-44 -translate-x-1/2"
+                className="absolute w-34 -translate-x-1/2 lg:w-44"
                 style={{ left: `${left}%`, bottom }}
                 initial={{ opacity: 0, y: -DROP_HEIGHT, rotate: 0 }}
                 animate={{ opacity: 1, y: 0, rotate }}

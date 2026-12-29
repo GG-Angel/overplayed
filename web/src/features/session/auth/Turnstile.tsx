@@ -99,7 +99,7 @@ const Turnstile = ({ onVerify, onExpire, onError, ref }: TurnstileProps) => {
   }, []);
 
   return (
-    <div className="relative w-75 h-16.25">
+    <div className="relative h-16.25 w-75">
       <Skeleton className="absolute inset-0" />
       <div
         ref={containerRef}

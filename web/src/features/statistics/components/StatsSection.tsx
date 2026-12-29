@@ -13,7 +13,7 @@ const StatsSection = ({ title, subtitle, className, children }: StatsSectionProp
   <Card tone="muted" className={cn("flex-col gap-4", className)}>
     <div>
       <h2>{title}</h2>
-      <p className="text-sm text-muted">{subtitle}</p>
+      <p className="text-muted text-sm">{subtitle}</p>
     </div>
     {children}
   </Card>

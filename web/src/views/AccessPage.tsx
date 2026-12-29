@@ -16,9 +16,9 @@ const AccessRequestSection = dynamic(
         <AccessIntro overview={undefined} access={undefined} />
         <AccessFormFields>
           <Skeleton className="h-24" />
-          <Skeleton className="w-75 h-16.25" />
+          <Skeleton className="h-16.25 w-75" />
           <Skeleton className="h-10" />
-          <Skeleton className="w-52 h-5" />
+          <Skeleton className="h-5 w-52" />
         </AccessFormFields>
       </AccessLayout>
     ),
@@ -26,7 +26,7 @@ const AccessRequestSection = dynamic(
 );
 
 const AccessPage = () => (
-  <Page className="lg:flex-1 lg:flex-row lg:justify-center items-center gap-14 lg:gap-24 pt-8 md:pt-14 lg:pt-0 pb-24 lg:pb-14">
+  <Page className="items-center gap-14 pt-8 pb-24 md:pt-14 lg:flex-1 lg:flex-row lg:justify-center lg:gap-24 lg:pt-0 lg:pb-14">
     <AccessRequestSection />
   </Page>
 );

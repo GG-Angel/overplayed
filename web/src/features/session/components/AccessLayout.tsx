@@ -7,7 +7,7 @@ type AccessLayoutProps = QueueOverviewProps & {
 
 const AccessLayout = ({ children, ...queue }: AccessLayoutProps) => (
   <>
-    <section className="flex flex-col gap-6 w-full max-w-lg">{children}</section>
+    <section className="flex w-full max-w-lg flex-col gap-6">{children}</section>
     <QueueOverview {...queue} />
   </>
 );

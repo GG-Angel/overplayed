@@ -100,14 +100,14 @@ const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistRes
       onScroll={(e) => {
         scrollTopRef.current = e.currentTarget.scrollTop;
       }}
-      className="md:h-full md:min-h-128 md:overflow-y-scroll md:scrollbar-none [&::-webkit-scrollbar]:hidden snap-y pb-32"
+      className="snap-y pb-32 md:h-full md:min-h-128 md:scrollbar-none md:overflow-y-scroll [&::-webkit-scrollbar]:hidden"
     >
       <div className={containerClassName}>
         {isLoading
           ? SKELETON_KEYS.map((key) => <Skeleton key={key} className="h-32" />)
           : playlists.map((p) => <PlaylistItem key={p.id} playlist={p} onClick={onSelect} />)}
       </div>
-      <div className="fixed bottom-0 left-0 w-full h-32 pointer-events-none bg-linear-to-t from-background to-transparent hidden md:block z-10" />
+      <div className="from-background pointer-events-none fixed bottom-0 left-0 z-10 hidden h-32 w-full bg-linear-to-t to-transparent md:block" />
     </section>
   );
 };
@@ -173,11 +173,11 @@ const PlaylistSelectionPage = () => {
           trigger={
             <button
               type="button"
-              className="flex h-10 items-center gap-2 rounded-md border-2 border-card-border bg-card px-3 text-sm font-medium text-muted cursor-pointer transition hover:border-muted hover:text-foreground active:scale-[98%]"
+              className="border-card-border bg-card text-muted hover:border-muted hover:text-foreground flex h-10 cursor-pointer items-center gap-2 rounded-md border-2 px-3 text-sm font-medium transition active:scale-[98%]"
               aria-expanded={isLayoutDropdownOpen}
               onClick={() => setIsLayoutDropdownOpen((prev) => !prev)}
             >
-              <span className="sr-only xs:not-sr-only">{SORT_CONFIG[sortKey].label}</span>
+              <span className="xs:not-sr-only sr-only">{SORT_CONFIG[sortKey].label}</span>
               <List className="size-5 shrink-0" />
             </button>
           }
@@ -200,7 +200,7 @@ const PlaylistSelectionPage = () => {
             })}
             <DropdownMenuDivider />
             <DropdownMenuSection label="View as" />
-            <div className="grid auto-cols-fr grid-flow-col bg-background rounded-md p-1 gap-1">
+            <div className="bg-background grid auto-cols-fr grid-flow-col gap-1 rounded-md p-1">
               {(Object.keys(LAYOUT_CONFIG) as PlaylistLayout[]).map((option) => {
                 const Icon = LAYOUT_CONFIG[option].icon;
                 const isSelected = option === layout;
@@ -211,7 +211,7 @@ const PlaylistSelectionPage = () => {
                     aria-label={LAYOUT_CONFIG[option].label}
                     aria-pressed={isSelected}
                     className={cn(
-                      "flex justify-center text-muted p-1.5 rounded-sm cursor-pointer transition-colors hover:bg-card hover:text-foreground",
+                      "text-muted hover:bg-card hover:text-foreground flex cursor-pointer justify-center rounded-sm p-1.5 transition-colors",
                       isSelected && "text-accent bg-card hover:text-accent"
                     )}
                     onClick={() => setLayout(option)}

@@ -29,7 +29,7 @@ const DropdownAccessStatusItem = () => {
   if (isLoading || !access) return null;
 
   return (
-    <DropdownMenuItem className="text-xs text-muted">
+    <DropdownMenuItem className="text-muted text-xs">
       <Hourglass className={cn("size-3.5 shrink-0", isEndingSoon && "text-destructive")} />
       <span className={cn("truncate", isEndingSoon && "text-destructive font-medium")}>
         {describeAccess(access, timeLeft, isExpired)}

@@ -22,10 +22,10 @@ const DecadeChart = ({ decades }: DecadeChartProps) => {
       subtitle="You cut this decade the most."
       className="md:flex-1"
     >
-      <ul className="grid flex-1 grid-flow-col auto-cols-fr text-xs">
+      <ul className="grid flex-1 auto-cols-fr grid-flow-col text-xs">
         {shownDecades.map(({ decade, num_cuts }) => (
           <li key={decade} className="flex flex-col items-center gap-1.5">
-            <div className="flex h-36 w-full flex-col items-center justify-end gap-1 border-b border-faded">
+            <div className="border-faded flex h-36 w-full flex-col items-center justify-end gap-1 border-b">
               <p className="font-semibold">{Math.round((num_cuts / totalCuts) * 100)}%</p>
               <div
                 className={cn("w-6 rounded-t", decade === worst.decade ? "bg-primary" : "bg-muted")}

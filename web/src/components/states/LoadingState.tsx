@@ -6,9 +6,9 @@ type LoadingStateProps = {
 
 const LoadingState = ({ message = "Loading..." }: LoadingStateProps) => {
   return (
-    <main className="flex flex-col h-full gap-2 justify-center items-center">
+    <main className="flex h-full flex-col items-center justify-center gap-2">
       <Spinner size="lg" />
-      <p className="font-medium text-muted text-lg">{message}</p>
+      <p className="text-muted text-lg font-medium">{message}</p>
     </main>
   );
 };

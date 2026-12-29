@@ -27,7 +27,7 @@ const SwipeCardStack = ({
 }: SwipeCardStackProps) => {
   return (
     <AnimatePresence>
-      <div className={cn("grid place-items-end touch-none", className)}>
+      <div className={cn("grid touch-none place-items-end", className)}>
         {tracks.map((track, i) => {
           const isTopCard = i === 0;
           return (

@@ -25,7 +25,7 @@ const ReviewOption = ({
       type="button"
       aria-pressed={enabled}
       onClick={onToggle}
-      className="w-full flex justify-between items-center gap-4 text-left cursor-pointer select-none"
+      className="flex w-full cursor-pointer items-center justify-between gap-4 text-left select-none"
     >
       <span>
         <span className="block font-medium">{title}</span>

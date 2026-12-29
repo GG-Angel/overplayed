@@ -5,7 +5,7 @@ type DividerProps = {
 };
 
 const Divider = ({ className, ...props }: DividerProps) => {
-  return <hr className={cn("h-px w-full border-0 bg-border", className)} {...props} />;
+  return <hr className={cn("bg-border h-px w-full border-0", className)} {...props} />;
 };
 
 export default Divider;

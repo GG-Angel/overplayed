@@ -21,7 +21,7 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
     <Card padding="none" className="relative lg:max-h-full">
       <ul
         className={cn(
-          "w-full max-h-80 md:max-h-115 lg:max-h-none phone-landscape:max-h-60 overflow-y-auto snap-y scroll-pt-2 py-2",
+          "phone-landscape:max-h-60 max-h-80 w-full snap-y scroll-pt-2 overflow-y-auto py-2 md:max-h-115 lg:max-h-none",
           isFaded && "pb-14 lg:pb-2"
         )}
       >
@@ -29,13 +29,13 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
           {tracks.map((track) => (
             <motion.li
               key={track.uri}
-              className="flex items-center gap-3 px-4 py-2 overflow-hidden snap-start transition-colors hover:bg-faded/40"
+              className="hover:bg-faded/40 flex snap-start items-center gap-3 overflow-hidden px-4 py-2 transition-colors"
               exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
               <Image
                 src={extractImageUrl(track.album.images, "sm")}
-                className="size-12 shrink-0 object-cover rounded-sm"
+                className="size-12 shrink-0 rounded-sm object-cover"
                 alt=""
               />
               <TrackDetails track={track} />
@@ -46,7 +46,7 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
                 size="xs"
                 iconSize="sm"
                 variant="ghost"
-                className="ml-auto -mr-2 shrink-0"
+                className="-mr-2 ml-auto shrink-0"
                 onClick={() => onKeep(track.uri)}
               />
             </motion.li>
@@ -54,7 +54,7 @@ const CutList = ({ tracks, onKeep }: CutListProps) => {
         </AnimatePresence>
       </ul>
       {isFaded && (
-        <div className="absolute inset-x-0 bottom-0 h-14 bg-linear-to-t from-card to-transparent pointer-events-none lg:hidden" />
+        <div className="from-card pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-linear-to-t to-transparent lg:hidden" />
       )}
     </Card>
   );

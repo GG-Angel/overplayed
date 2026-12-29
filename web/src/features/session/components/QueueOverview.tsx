@@ -12,17 +12,17 @@ const SLOT_TILTS = ["-rotate-4", "rotate-2", "-rotate-2", "rotate-3", "-rotate-3
 
 type SlotOwner = "Taken" | "Open" | "You";
 
-const slotCardVariants = cva("flex-col gap-2 w-25 sm:w-32 p-2 text-sm font-medium text-center", {
+const slotCardVariants = cva("w-25 flex-col gap-2 p-2 text-center text-sm font-medium sm:w-32", {
   variants: {
     owner: {
       Taken: "text-muted",
-      Open: "text-success border-dashed border-success bg-transparent",
+      Open: "text-success border-success border-dashed bg-transparent",
       You: "text-success border-success",
     },
   },
 });
 
-const slotPictureVariants = cva("grid place-items-center h-24 sm:h-32 rounded-md", {
+const slotPictureVariants = cva("grid h-24 place-items-center rounded-md sm:h-32", {
   variants: {
     owner: {
       Taken: "bg-faded",
@@ -89,7 +89,7 @@ type QueueOverviewLayoutProps = {
 };
 
 const QueueOverviewLayout = ({ slots, children }: QueueOverviewLayoutProps) => (
-  <div className="flex flex-col items-center gap-8 w-full max-w-105">
+  <div className="flex w-full max-w-105 flex-col items-center gap-8">
     <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">{slots}</div>
     {children}
   </div>
@@ -98,11 +98,11 @@ const QueueOverviewLayout = ({ slots, children }: QueueOverviewLayoutProps) => (
 const QueueOverviewSkeleton = () => (
   <QueueOverviewLayout
     slots={SLOT_TILTS.map((tilt) => (
-      <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-36 sm:h-44", tilt)} />
+      <Skeleton key={tilt} className={cn("h-36 w-25 sm:h-44 sm:w-32", tilt)} />
     ))}
   >
-    <Skeleton className="w-75 h-9" />
-    <Skeleton className="w-64 h-12" />
+    <Skeleton className="h-9 w-75" />
+    <Skeleton className="h-12 w-64" />
   </QueueOverviewLayout>
 );
 
@@ -128,7 +128,7 @@ const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
             <span
               key={place}
               className={cn(
-                "grid place-items-center min-w-9 h-9 px-1.5 rounded-full border-2 border-border bg-card text-muted",
+                "border-border bg-card text-muted grid h-9 min-w-9 place-items-center rounded-full border-2 px-1.5",
                 place === userPlace && "border-success text-success"
               )}
             >
@@ -137,7 +137,7 @@ const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
           ))}
         </div>
       )}
-      <p className="text-center text-balance text-muted">{describeQueue(overview, access)}</p>
+      <p className="text-muted text-center text-balance">{describeQueue(overview, access)}</p>
     </QueueOverviewLayout>
   );
 };
