@@ -1,5 +1,6 @@
+import { expect } from "@playwright/test";
 import { storageKeys } from "../src/lib/storage";
-import { expect, installFakePlaylist, logInUntilSignOut, recordSignIns, test } from "./fixtures";
+import { installFakePlaylist, logInUntilSignOut, recordSignIns, test } from "./fixtures";
 
 const SITE_URL = "https://overplayed.gaelangel.com/";
 const DESCRIPTION =

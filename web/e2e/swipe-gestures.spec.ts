@@ -1,7 +1,7 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { storageKeys } from "../src/lib/storage";
 import { PLAYLIST, TRACK } from "../src/test/fixtures";
-import { expect, installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
+import { installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
 
 interface SavedSwipe {
   item: { name: string };
@@ -23,6 +23,13 @@ const pressCard = async (page: Page, name = "Track") => {
   return start;
 };
 
+const pauseClock = async (page: Page) => {
+  await page.clock.install();
+  await page.reload();
+  await expect(page.getByRole("img", { name: "Track", exact: true })).toBeVisible();
+  await page.clock.pauseAt(Date.now() + 60_000);
+};
+
 const endOfPlaylist = (page: Page) => page.getByText("You've reached the end!");
 
 test.beforeEach(async ({ page }) => {
@@ -32,10 +39,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("a fast short flick swipes the card", async ({ page }) => {
-  await page.clock.install();
-  await page.reload();
-  await expect(page.getByRole("img", { name: "Track", exact: true })).toBeVisible();
-  await page.clock.pauseAt(Date.now() + 60_000);
+  await pauseClock(page);
   const { x, y } = await pressCard(page);
 
   await page.mouse.move(x + DRAG_DISTANCE, y);
@@ -47,14 +51,15 @@ test("a fast short flick swipes the card", async ({ page }) => {
 });
 
 test("a slow short drag does not swipe the card", async ({ page }) => {
+  await pauseClock(page);
   const { x, y } = await pressCard(page);
 
   for (let moved = 10; moved <= DRAG_DISTANCE; moved += 10) {
-    await page.waitForTimeout(150);
+    await page.clock.runFor(150);
     await page.mouse.move(x + moved, y);
   }
   await page.mouse.up();
-  await page.waitForTimeout(500);
+  await page.clock.runFor(500);
 
   await expect(endOfPlaylist(page)).toBeHidden();
 });
@@ -78,13 +83,14 @@ for (const [name, interrupt] of Object.entries(INTERRUPTIONS)) {
       route.fulfill({ body: [TRACK, ...songs].map((track) => JSON.stringify(track)).join("\n") })
     );
     await saveDislike(page);
+    await page.clock.install();
     await page.addInitScript("Math.random = () => 0");
     await page.reload();
     const { x, y } = await pressCard(page, "Song 1");
 
     await page.mouse.move(x + 150, y, { steps: 5 });
     await interrupt(page);
-    await page.waitForTimeout(200);
+    await page.clock.runFor(200);
     await page.mouse.up();
 
     await expect

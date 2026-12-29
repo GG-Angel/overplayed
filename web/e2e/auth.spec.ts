@@ -1,7 +1,6 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { storageKeys } from "../src/lib/storage";
 import {
-  expect,
   expectClickToLogIn,
   installFakePlaylist,
   logInUntilSignOut,

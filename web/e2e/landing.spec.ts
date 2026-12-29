@@ -1,5 +1,6 @@
+import { expect } from "@playwright/test";
 import { USER_STATS } from "../src/test/fixtures";
-import { expect, installFakePlaylist, installFakeStats, logInUntilSignOut, test } from "./fixtures";
+import { installFakePlaylist, installFakeStats, logInUntilSignOut, test } from "./fixtures";
 
 const STARTING_CUTS = 9;
 const PILE_LIMIT = 17;
@@ -41,8 +42,8 @@ test.describe("the swipe demo", () => {
     await expect(tooltip).toBeVisible();
 
     await removeButton.click();
-    await page.waitForTimeout(1000);
-    await expect(tooltip).toBeHidden();
+    await expect(removeButton).toBeEnabled();
+    await expect(tooltip).not.toBeAttached();
 
     await page.mouse.move(0, 0);
     await removeButton.hover();
@@ -55,7 +56,7 @@ test.describe("the swipe demo", () => {
 
     for (let cuts = STARTING_CUTS; cuts <= PILE_LIMIT; cuts++) {
       await page.getByRole("button", { name: "Remove" }).click();
-      await page.waitForTimeout(500);
+      await expect(pile).toHaveCount(Math.min(cuts + 1, PILE_LIMIT));
     }
 
     await expect(pile).toHaveCount(PILE_LIMIT);
@@ -63,8 +64,9 @@ test.describe("the swipe demo", () => {
   });
 
   test("a kept song stays out of the pile", async ({ page }) => {
-    await page.getByRole("button", { name: "Keep" }).click();
-    await page.waitForTimeout(500);
+    const keepButton = page.getByRole("button", { name: "Keep" });
+    await keepButton.click();
+    await expect(keepButton).toBeEnabled();
 
     await expect(page.getByTestId("cut-pile").locator("> *")).toHaveCount(STARTING_CUTS);
   });

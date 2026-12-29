@@ -1,5 +1,5 @@
-import type { Page, Route } from "@playwright/test";
-import { expect, installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
+import { expect, type Page, type Route } from "@playwright/test";
+import { installFakePlaylist, logInUntilSignOut, saveDislike, test } from "./fixtures";
 
 const SWIPE_URL = "/playlists/playlist/swipe";
 
