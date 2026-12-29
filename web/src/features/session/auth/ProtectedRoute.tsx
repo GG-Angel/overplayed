@@ -27,7 +27,7 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     login();
   }, [isLoggingOut, isUnauthorized, login]);
 
-  if (isError) return <ErrorState message="Login required" />;
+  if (isError) return <ErrorState message="Failed to Load Your Account" />;
   if (isLoading) return <LoadingState message="Verifying user..." />;
   if (isUnauthorized) return <LoadingState message="Redirecting to login..." />;
   if (!user) return <LoadingState message="Loading user..." />;

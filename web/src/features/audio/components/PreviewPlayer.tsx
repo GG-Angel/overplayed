@@ -38,6 +38,7 @@ const AudioPlayer = ({
       : loadFromStorage(localStorage, storageKeys.volume, DEFAULT_VOLUME)
   );
   const [muteCount, setMuteCount] = useState(0);
+  const volumeBeforeMuteRef = useRef(DEFAULT_VOLUME);
   const waveformRef = useRef<WaveformHandler>(null);
   const isDrawn = !!audio && audio === drawnAudio;
 
@@ -56,15 +57,16 @@ const AudioPlayer = ({
 
   const handlePlayPause = useCallback(() => {
     const waveform = waveformRef.current;
-    if (!waveform) return;
+    if (!waveform || !audio) return;
 
     setIsPlaying(!waveform.isPlaying());
     waveform.playPause()?.catch(() => setIsPlaying(false));
-  }, []);
+  }, [audio]);
 
   const handleVolumeToggle = useCallback(() => {
-    setVolume((prevVolume) => (prevVolume > 0 ? 0 : DEFAULT_VOLUME));
-  }, []);
+    if (volume > 0) volumeBeforeMuteRef.current = volume;
+    setVolume(volume > 0 ? 0 : volumeBeforeMuteRef.current);
+  }, [volume]);
 
   // handle spacebar keydown to play/pause + mute/unmute the audio
   useKeyboardShortcuts(

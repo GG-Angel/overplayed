@@ -6,7 +6,7 @@ const DEFAULT_DELAY = 500; // quiet period before a pending write is committed
 const useDebouncedStorage = <T>(storage: Storage, key: string, value: T, delay = DEFAULT_DELAY) => {
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const pendingRef = useRef<{ value: T } | null>(null);
-  const initialValueRef = useRef(value);
+  const savedValueRef = useRef(value);
 
   const flush = useCallback(() => {
     clearTimeout(timeoutRef.current);
@@ -15,16 +15,17 @@ const useDebouncedStorage = <T>(storage: Storage, key: string, value: T, delay =
     if (!pending) return;
 
     pendingRef.current = null;
+    savedValueRef.current = pending.value;
     saveToStorage(storage, key, pending.value);
   }, [storage, key]);
 
   // queue a write, pushing it back on each change until the burst settles
   useEffect(() => {
-    // the initial value was just read out of storage, so writing it back is a no-op
-    if (value === initialValueRef.current) return;
+    clearTimeout(timeoutRef.current);
+    pendingRef.current = null;
+    if (value === savedValueRef.current) return;
 
     pendingRef.current = { value };
-    clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(flush, delay);
   }, [value, delay, flush]);
 

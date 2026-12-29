@@ -6,7 +6,7 @@ import {
   useTransform,
   type ValueAnimationTransition,
 } from "framer-motion";
-import { type Ref, useCallback, useEffect, useImperativeHandle } from "react";
+import { type Ref, useCallback, useEffect, useImperativeHandle, useRef } from "react";
 import type { TrackResponse } from "@/api/generated/model";
 import TrackCard from "@/components/playlist/TrackCard";
 import { cn } from "@/lib/utils";
@@ -29,6 +29,7 @@ export type SwipeTransition = Pick<ValueAnimationTransition<number>, "duration" 
 
 export type SwipeCardController = {
   swipe: (direction: SwipeDirection, transition?: SwipeTransition) => void;
+  isDragging: () => boolean;
 };
 
 type SwipeCardProps = {
@@ -54,6 +55,7 @@ const SwipeCard = ({
   isDragEnabled = true,
   isTopCard = true,
 }: SwipeCardProps) => {
+  const isDraggingRef = useRef(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const rotate = useMotionValue(baseRotate);
@@ -90,6 +92,7 @@ const SwipeCard = ({
   );
 
   const handleDragEnd = (_: PointerEvent, { velocity }: PanInfo) => {
+    isDraggingRef.current = false;
     const isFlick = Math.abs(velocity.x) >= FLICK_VELOCITY;
     const isCommitted = isFlick ? velocity.x * x.get() > 0 : Math.abs(x.get()) >= SWIPE_DISTANCE;
     if (isCommitted) handleSwipe(x.get() > 0 ? "right" : "left", SWIPE_TRANSITION, velocity.y);
@@ -99,6 +102,7 @@ const SwipeCard = ({
     ref,
     () => ({
       swipe: handleSwipe,
+      isDragging: () => isDraggingRef.current,
     }),
     [handleSwipe]
   );
@@ -113,6 +117,9 @@ const SwipeCard = ({
       style={{ x, y, rotate: cardRotate, opacity: cardOpacity, zIndex }}
       initial={{ y: isTopCard ? -MOUNT_OFFSET : 0 }}
       animate={{ y: 0 }}
+      onDragStart={() => {
+        isDraggingRef.current = true;
+      }}
       onDragEnd={handleDragEnd}
       onClickCapture={(event) => {
         if (x.get() !== 0 || y.get() !== 0) event.preventDefault();

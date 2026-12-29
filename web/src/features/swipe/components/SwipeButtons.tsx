@@ -1,4 +1,5 @@
 import { Check, Heart, Undo, X } from "lucide-react";
+import type { MouseEvent } from "react";
 import IconButton from "@/components/ui/buttons/IconButton";
 import Tooltip from "@/components/ui/Tooltip";
 import SwipeButtonsLayout from "./SwipeButtonsLayout";
@@ -13,6 +14,8 @@ type SwipeButtonsProps = {
   canFinish?: boolean;
   splitInLandscape?: boolean;
 };
+
+const preventFocus = (event: MouseEvent) => event.preventDefault();
 
 const SwipeButtons = ({
   onUndo,
@@ -46,7 +49,8 @@ const SwipeButtons = ({
             icon={X}
             variant="red"
             onClick={onDislike}
-            disabled={!canSwipe}
+            aria-disabled={!canSwipe}
+            onMouseDown={preventFocus}
           />
         </Tooltip>
       </>
@@ -59,7 +63,8 @@ const SwipeButtons = ({
             icon={Heart}
             variant="green"
             onClick={onLike}
-            disabled={!canSwipe}
+            aria-disabled={!canSwipe}
+            onMouseDown={preventFocus}
           />
         </Tooltip>
         {onFinish && (

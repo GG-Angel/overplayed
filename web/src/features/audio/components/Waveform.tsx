@@ -44,7 +44,7 @@ const Waveform = ({
     ws.current = WaveSurfer.create({
       ...WAVEFORM_OPTIONS,
       container: containerRef.current,
-      dragToSeek: true,
+      dragToSeek: { seekOnDragEnd: true },
       plugins: [
         Hover.create({
           lineColor: "white",
@@ -87,6 +87,7 @@ const Waveform = ({
     const skip = (seconds: number) => {
       if (!ws.current) return;
       const duration = ws.current.getDuration();
+      if (!duration) return;
       ws.current.setTime((ws.current.getCurrentTime() + seconds + duration) % duration);
     };
 
@@ -98,7 +99,12 @@ const Waveform = ({
     };
   }, []);
 
-  return <div ref={containerRef} className={cn(styleClassName, className)} />;
+  return (
+    <div
+      ref={containerRef}
+      className={cn("[&>div::part(scroll)]:overflow-clip", styleClassName, className)}
+    />
+  );
 };
 
 export default Waveform;
