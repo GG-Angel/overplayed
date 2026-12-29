@@ -26,10 +26,13 @@ type SwipeProviderInnerProps = SwipeProviderProps & {
 const SwipeProvider = ({ children }: SwipeProviderProps) => {
   const { playlistId } = useParams<{ playlistId: string }>();
   const playlist = useGetPlaylist(playlistId);
-  const tracks = useStreamPlaylistTracks(playlistId, { query: { structuralSharing: false } });
+  const tracks = useStreamPlaylistTracks(playlistId, {
+    query: { structuralSharing: false, refetchOnReconnect: false },
+  });
 
   if (playlist.isError) return <ErrorState message="Failed to Load Playlist" />;
-  if (tracks.isError) return <ErrorState message="Failed to Load Tracks" />;
+  if (tracks.isError)
+    return <ErrorState message="Failed to Load Tracks" onRetry={tracks.refetch} />;
 
   if (!playlist.isSuccess || !tracks.isSuccess) return <SwipeSkeleton />;
 

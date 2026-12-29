@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { storageKeys } from "../src/lib/storage";
 import {
   expect,
   expectClickToLogIn,
@@ -40,6 +41,11 @@ for (const { name, respond } of signInFailures) {
     await page.getByRole("button", { name: "Log in", exact: true }).click();
 
     await expect(page.getByText("That Spotify account doesn't have a spot yet.")).toBeVisible();
+    const hasRequestedAccess = await page.evaluate(
+      (key) => localStorage.getItem(key),
+      storageKeys.hasRequestedAccess
+    );
+    expect(hasRequestedAccess).toBeNull();
   });
 }
 

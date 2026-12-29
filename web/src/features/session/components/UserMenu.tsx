@@ -61,7 +61,12 @@ const UserMenu = () => {
           Profile
           <ExternalLink className="ml-auto opacity-50" />
         </DropdownMenuButton>
-        <DropdownMenuButton onClick={() => leave(() => router.push("/statistics"))}>
+        <DropdownMenuButton
+          onClick={() => {
+            setIsDropdownOpen(false);
+            leave(() => router.push("/statistics"));
+          }}
+        >
           <ChartLine />
           Statistics
         </DropdownMenuButton>

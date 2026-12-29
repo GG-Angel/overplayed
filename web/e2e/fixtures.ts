@@ -1,16 +1,13 @@
 import { test as base, expect, type Locator, type Page, type Route } from "@playwright/test";
 import type {
   AccessRequest,
-  CurrentUserResponse,
-  GlobalSwipeMetricsResponse,
-  PlaylistResponse,
   Problem,
   QueueOverviewResponse,
-  TrackResponse,
   UserSwipeMetricsResponse,
 } from "../src/api/generated/model";
 import type { GetAccessStatusQueryResult } from "../src/api/generated/queue";
 import { storageKeys } from "../src/lib/storage";
+import { GLOBAL_STATS, PLAYLIST, TRACK, USER } from "../src/test/fixtures";
 
 type RequestFailure = Pick<Problem, "status" | "detail">;
 
@@ -131,58 +128,6 @@ export const test = base.extend<{ queueApi: FakeQueueApi }>({
   ],
 });
 
-const USER: CurrentUserResponse = {
-  id: "listener",
-  uri: "spotify:user:listener",
-  display_name: "Listener",
-  external_urls: { spotify: "https://open.spotify.com/user/listener" },
-  email: "listener@example.com",
-  images: [],
-};
-
-export const TRACK: TrackResponse = {
-  id: "track",
-  uri: "spotify:track:track",
-  explicit: false,
-  album: {
-    id: "album",
-    uri: "spotify:album:album",
-    album_type: "single",
-    release_date: "2026-01-01",
-    artists: [],
-    total_tracks: 1,
-    name: "Album",
-    images: [],
-    external_urls: { spotify: "https://open.spotify.com/album/album" },
-  },
-  artists: [
-    {
-      id: "artist",
-      uri: "spotify:artist:artist",
-      name: "Artist",
-      external_urls: { spotify: "https://open.spotify.com/artist/artist" },
-    },
-  ],
-  duration_ms: 1000,
-  name: "Track",
-  is_local: false,
-  external_urls: { spotify: "https://open.spotify.com/track/track" },
-  external_ids: { isrc: "" },
-};
-
-const PLAYLIST: PlaylistResponse = {
-  id: "playlist",
-  uri: "spotify:playlist:playlist",
-  collaborative: false,
-  description: null,
-  images: [],
-  name: "Playlist",
-  owner: USER,
-  snapshot_id: "snapshot",
-  tracks: { total: 1 },
-  external_urls: { spotify: "https://open.spotify.com/playlist/playlist" },
-};
-
 export const logInUntilSignOut = async (page: Page) => {
   let isSignedIn = true;
   await page.route("**/api/auth/sign-out", (route) => {
@@ -200,44 +145,6 @@ export const installFakePlaylist = async (page: Page) => {
   await page.route("**/api/playlists/playlist/tracks", (route) =>
     route.fulfill({ body: JSON.stringify(TRACK) })
   );
-};
-
-const GLOBAL_STATS: GlobalSwipeMetricsResponse = {
-  total_swipes: 1000,
-  total_cuts: 250,
-  cut_rate: 0.25,
-  total_sessions: 20,
-  total_users: 5,
-};
-
-export const USER_STATS: UserSwipeMetricsResponse = {
-  num_swipes: 40,
-  num_modified: 1,
-  num_cuts: 16,
-  num_kept: 24,
-  cut_rate: 0.4,
-  time_saved_ms: 3_600_000,
-  top_cut_artists: [{ name: "Overplayed Artist", num_cuts: 4 }],
-  decades: [
-    { decade: 2000, num_cuts: 4 },
-    { decade: 2010, num_cuts: 12 },
-  ],
-  recent_cuts: Array.from({ length: 14 }, (_, i) => ({
-    id: i + 1,
-    uri: `spotify:track:cut${i + 1}`,
-    name: `Cut song ${i + 1}`,
-    artist: "Overplayed Artist",
-    cover_url: null,
-  })),
-  playlists: [
-    {
-      playlist_id: PLAYLIST.id,
-      num_swipes: 40,
-      num_cuts: 16,
-      cut_rate: 0.4,
-      last_swiped_at: "2026-12-01T12:00:00Z",
-    },
-  ],
 };
 
 export const installFakeStats = async (page: Page, userStats: UserSwipeMetricsResponse) => {

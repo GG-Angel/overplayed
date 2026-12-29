@@ -53,7 +53,7 @@ const StatsPage = () => {
   if (userStats.isLoading || globalStats.isLoading || isLoadingPlaylists) {
     return <StatsSkeleton />;
   }
-  if (!userStats.isSuccess || !globalStats.isSuccess) {
+  if (!userStats.data || !globalStats.data) {
     return <ErrorState message="Failed to Load Stats" />;
   }
 

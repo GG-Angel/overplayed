@@ -11,7 +11,7 @@ import {
   Search,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type ComponentType, useCallback, useMemo, useState } from "react";
+import { type ComponentType, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PlaylistResponse } from "@/api/generated/model";
 import { useListPlaylists } from "@/api/generated/playlists";
 import Page from "@/components/layout/Page";
@@ -19,6 +19,7 @@ import type { PlaylistDisplayProps } from "@/components/playlist/cover";
 import PlaylistCard from "@/components/playlist/PlaylistCard";
 import PlaylistCover from "@/components/playlist/PlaylistCover";
 import PlaylistRow from "@/components/playlist/PlaylistRow";
+import ErrorState from "@/components/states/ErrorState";
 import MessageState from "@/components/states/MessageState";
 import Dropdown from "@/components/ui/dropdown/Dropdown";
 import DropdownMenu from "@/components/ui/dropdown/DropdownMenu";
@@ -36,9 +37,9 @@ type PlaylistLayout = "text" | "card" | "cover";
 
 const SKELETON_KEYS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
-const SORT_CONFIG: Record<PlaylistSortKey, { label: string }> = {
-  tracks: { label: "Track count" },
-  alphabetical: { label: "Alphabetical" },
+const SORT_CONFIG: Record<PlaylistSortKey, { label: string; startOrder: PlaylistSortOrder }> = {
+  tracks: { label: "Track count", startOrder: "descending" },
+  alphabetical: { label: "Alphabetical", startOrder: "ascending" },
 } as const;
 
 const LAYOUT_CONFIG: Record<
@@ -78,6 +79,15 @@ type PlaylistResultsProps = {
 };
 
 const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistResultsProps) => {
+  const listRef = useRef<HTMLElement>(null);
+  const scrollTopRef = useRef(0);
+
+  useLayoutEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = scrollTopRef.current;
+    }
+  });
+
   if (!isLoading && playlists.length === 0) {
     return <MessageState kaomoji={KAOMOJIS.uncertain} title="No playlists found" />;
   }
@@ -85,7 +95,13 @@ const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistRes
   const { component: PlaylistItem, containerClassName } = LAYOUT_CONFIG[layout];
 
   return (
-    <section className="md:h-full md:min-h-128 md:overflow-y-scroll md:scrollbar-none [&::-webkit-scrollbar]:hidden snap-y pb-32">
+    <section
+      ref={listRef}
+      onScroll={(e) => {
+        scrollTopRef.current = e.currentTarget.scrollTop;
+      }}
+      className="md:h-full md:min-h-128 md:overflow-y-scroll md:scrollbar-none [&::-webkit-scrollbar]:hidden snap-y pb-32"
+    >
       <div className={containerClassName}>
         {isLoading
           ? SKELETON_KEYS.map((key) => <Skeleton key={key} className="h-32" />)
@@ -102,7 +118,7 @@ const PlaylistSelectionPage = () => {
   const [sortOrder, setSortOrder] = useState<PlaylistSortOrder>("descending");
   const [layout, setLayout] = useState<PlaylistLayout>("card");
   const [isLayoutDropdownOpen, setIsLayoutDropdownOpen] = useState(false);
-  const { data: playlists, isLoading } = useListPlaylists();
+  const { data: playlists, isLoading, isLoadingError } = useListPlaylists();
   const router = useRouter();
 
   const SortIcon = sortOrder === "ascending" ? ArrowUp : ArrowDown;
@@ -117,7 +133,7 @@ const PlaylistSelectionPage = () => {
     return [...searchedPlaylists].sort((a, b) => {
       let comparison = 0;
       if (sortKey === "alphabetical") {
-        comparison = a.name.localeCompare(b.name);
+        comparison = a.name.localeCompare(b.name, undefined, { numeric: true });
       } else if (sortKey === "tracks") {
         comparison = a.tracks.total - b.tracks.total;
       }
@@ -129,6 +145,13 @@ const PlaylistSelectionPage = () => {
     () => setSortOrder((prev) => (prev === "ascending" ? "descending" : "ascending")),
     []
   );
+
+  const switchSortKey = (newSortKey: PlaylistSortKey) => {
+    setSortKey(newSortKey);
+    setSortOrder(SORT_CONFIG[newSortKey].startOrder);
+  };
+
+  if (isLoadingError) return <ErrorState message="Failed to Load Playlists" />;
 
   return (
     <Page className="h-full pt-2">
@@ -166,7 +189,7 @@ const PlaylistSelectionPage = () => {
               return (
                 <DropdownMenuButton
                   key={option}
-                  onClick={isSelected ? toggleSortOrder : () => setSortKey(option)}
+                  onClick={isSelected ? toggleSortOrder : () => switchSortKey(option)}
                   tone={isSelected ? "active" : "default"}
                   className="justify-between"
                 >

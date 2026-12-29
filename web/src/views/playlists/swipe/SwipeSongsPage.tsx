@@ -12,10 +12,12 @@ import { useSettingsStore } from "@/features/settings/store/settingsStore";
 import ShortcutsHelp from "@/features/swipe/components/ShortcutsHelp";
 import SwipeButtons from "@/features/swipe/components/SwipeButtons";
 import type { SwipeCardController, SwipeDirection } from "@/features/swipe/components/SwipeCard";
+import SwipeCardSkeleton from "@/features/swipe/components/SwipeCardSkeleton";
 import SwipeCardStack from "@/features/swipe/components/SwipeCardStack";
 import SwipePageLayout from "@/features/swipe/components/SwipePageLayout";
 import SwipeProgress from "@/features/swipe/components/SwipeProgress";
 import { useSwipeContext, useSwipeStore } from "@/features/swipe/provider/SwipeContext";
+import { useUnsavedCutsStore } from "@/features/swipe/store/unsavedCutsStore";
 import useDebouncedStorage from "@/hooks/useDebouncedStorage";
 import useKeyboardShortcuts from "@/hooks/useKeyboardShortcuts";
 import { SWIPE_SHORTCUTS } from "@/lib/shortcuts";
@@ -36,32 +38,38 @@ const SwipeSongsPage = () => {
   const [shuffleCount, setShuffleCount] = useState(0);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
   const isSettingsOpen = useSettingsStore((state) => state.isOpen);
-  const shortcutsEnabled = !isShortcutsModalOpen && !isSettingsOpen;
+  const isLeaveDialogOpen = useUnsavedCutsStore((state) => state.pendingNavigate !== null);
+  const shortcutsEnabled = !isShortcutsModalOpen && !isSettingsOpen && !isLeaveDialogOpen;
   const router = useRouter();
 
   const currentTrack = tracks.at(currentIndex);
   const previewAudio = usePreviewAudio(currentTrack?.external_ids.isrc);
-  const hasReachedEnd = currentIndex >= tracks.length;
   const canUndoOrFinish = !isSwiping && currentIndex > 0;
-  const canSwipe = !isSwiping && !hasReachedEnd;
+  const canSwipe = !isSwiping && !!currentTrack;
 
   const handleShuffle = useCallback(() => {
-    if (!hasLoadedAllTracks) return;
+    if (!hasLoadedAllTracks || isSwiping || currentSwipeCardRef.current?.isDragging()) return;
     shuffle(tracks.length);
     setShuffleCount((prev) => prev + 1);
-  }, [hasLoadedAllTracks, shuffle, tracks.length]);
+  }, [hasLoadedAllTracks, isSwiping, shuffle, tracks.length]);
+
+  const handleUndo = () => {
+    if (!canUndoOrFinish || currentSwipeCardRef.current?.isDragging()) return;
+    undoSwipe();
+  };
 
   const triggerSwipe = useCallback(
     (direction: SwipeDirection) => {
-      if (!currentSwipeCardRef.current || !canSwipe) return;
+      const card = currentSwipeCardRef.current;
+      if (!card || !canSwipe || card.isDragging()) return;
       setIsSwiping(true);
-      currentSwipeCardRef.current.swipe(direction);
+      card.swipe(direction);
     },
     [canSwipe]
   );
 
   const handleSwipeEnd = (direction: SwipeDirection) => {
-    if (!currentTrack || hasReachedEnd) return;
+    if (!currentTrack) return;
     recordSwipe({
       item: currentTrack,
       decision: direction === "left" ? "dislike" : "like",
@@ -75,7 +83,7 @@ const SwipeSongsPage = () => {
     {
       dislike: () => triggerSwipe("left"),
       like: () => triggerSwipe("right"),
-      undo: undoSwipe,
+      undo: handleUndo,
       shuffle: handleShuffle,
     },
     shortcutsEnabled
@@ -92,7 +100,7 @@ const SwipeSongsPage = () => {
     <SwipePageLayout
       progress={<SwipeProgress swipes={swipes} total={playlist.tracks.total} />}
       card={
-        !hasReachedEnd ? (
+        currentTrack ? (
           <SwipeCardStack
             topCardRef={currentSwipeCardRef}
             tracks={tracks.slice(currentIndex, currentIndex + MAX_CARD_STACK_HEIGHT)}
@@ -100,6 +108,8 @@ const SwipeSongsPage = () => {
             onSwipeStart={() => setIsSwiping(true)}
             onSwipeEnd={handleSwipeEnd}
           />
+        ) : !hasLoadedAllTracks ? (
+          <SwipeCardSkeleton />
         ) : (
           <p className="text-center">
             <span className="block">You've reached the end!</span>
@@ -113,7 +123,7 @@ const SwipeSongsPage = () => {
       buttons={
         <SwipeButtons
           splitInLandscape
-          onUndo={undoSwipe}
+          onUndo={handleUndo}
           onDislike={() => triggerSwipe("left")}
           onLike={() => triggerSwipe("right")}
           onFinish={() => router.push(`/playlists/${playlist.id}/swipe/review`)}
