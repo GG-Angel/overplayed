@@ -24,30 +24,28 @@ const SwipeCardStack = ({
   onSwipeStart,
   onSwipeEnd,
   canSwipe = true,
-}: SwipeCardStackProps) => {
-  return (
-    <AnimatePresence>
-      <div className={cn("grid touch-none place-items-end", className)}>
-        {tracks.map((track, i) => {
-          const isTopCard = i === 0;
-          return (
-            <SwipeCard
-              className={cn("col-start-1 row-start-1", SWIPE_CARD_WIDTH)}
-              ref={isTopCard ? topCardRef : undefined}
-              key={track.uri}
-              track={track}
-              onSwipeStart={onSwipeStart}
-              onSwipeEnd={onSwipeEnd}
-              isDragEnabled={isTopCard && canSwipe}
-              isTopCard={isTopCard}
-              baseRotate={isTopCard ? 0 : (i % 2 === 0 ? 1 : -1) * STACK_ROTATE_DEGREES}
-              zIndex={tracks.length - i}
-            />
-          );
-        })}
-      </div>
-    </AnimatePresence>
-  );
-};
+}: SwipeCardStackProps) => (
+  <AnimatePresence>
+    <div className={cn("grid touch-none place-items-end", className)}>
+      {tracks.map((track, i) => {
+        const isTopCard = i === 0;
+        return (
+          <SwipeCard
+            className={cn("col-start-1 row-start-1", SWIPE_CARD_WIDTH)}
+            ref={isTopCard ? topCardRef : undefined}
+            key={track.uri}
+            track={track}
+            onSwipeStart={onSwipeStart}
+            onSwipeEnd={onSwipeEnd}
+            isDragEnabled={isTopCard && canSwipe}
+            isTopCard={isTopCard}
+            baseRotate={isTopCard ? 0 : (i % 2 === 0 ? 1 : -1) * STACK_ROTATE_DEGREES}
+            zIndex={tracks.length - i}
+          />
+        );
+      })}
+    </div>
+  </AnimatePresence>
+);
 
 export default SwipeCardStack;

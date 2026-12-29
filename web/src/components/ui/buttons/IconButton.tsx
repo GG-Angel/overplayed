@@ -49,12 +49,10 @@ const IconButton = ({
   filled = false,
   className,
   ...props
-}: IconButtonProps) => {
-  return (
-    <button type="button" className={cn(buttonVariants({ size, variant }), className)} {...props}>
-      <Icon className={iconVariants({ size: iconSize })} fill={filled ? "currentColor" : "none"} />
-    </button>
-  );
-};
+}: IconButtonProps) => (
+  <button type="button" className={cn(buttonVariants({ size, variant }), className)} {...props}>
+    <Icon className={iconVariants({ size: iconSize })} fill={filled ? "currentColor" : "none"} />
+  </button>
+);
 
 export default IconButton;

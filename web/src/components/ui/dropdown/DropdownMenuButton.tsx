@@ -22,12 +22,10 @@ const buttonVariants = cva(
 
 type DropdownMenuButtonProps = ComponentProps<"button"> & VariantProps<typeof buttonVariants>;
 
-const DropdownMenuButton = ({ tone, className, children, ...props }: DropdownMenuButtonProps) => {
-  return (
-    <button type="button" className={cn(buttonVariants({ tone }), className)} {...props}>
-      {children}
-    </button>
-  );
-};
+const DropdownMenuButton = ({ tone, className, children, ...props }: DropdownMenuButtonProps) => (
+  <button type="button" className={cn(buttonVariants({ tone }), className)} {...props}>
+    {children}
+  </button>
+);
 
 export default DropdownMenuButton;

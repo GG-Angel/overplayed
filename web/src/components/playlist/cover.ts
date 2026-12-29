@@ -7,11 +7,10 @@ export interface PlaylistDisplayProps {
   onClick?: (playlistId: string) => void;
 }
 
-export const extractPlaylistCoverUrl = (playlist: PlaylistResponse) => {
-  return playlist.id === LIKED_SONGS_PLAYLIST_ID
+export const extractPlaylistCoverUrl = (playlist: PlaylistResponse) =>
+  playlist.id === LIKED_SONGS_PLAYLIST_ID
     ? LIKED_SONGS_COVER_URL
     : extractImageUrl(playlist.images ?? [], "lg");
-};
 
 export const formatTrackCount = (playlist: PlaylistResponse) => {
   const { total } = playlist.tracks;

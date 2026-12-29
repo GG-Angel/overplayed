@@ -6,12 +6,10 @@ export const dropdownMenuItemClassName =
 
 export type DropdownMenuItemProps = ComponentProps<"div">;
 
-const DropdownMenuItem = ({ className, children, ...props }: DropdownMenuItemProps) => {
-  return (
-    <div className={cn(dropdownMenuItemClassName, className)} {...props}>
-      {children}
-    </div>
-  );
-};
+const DropdownMenuItem = ({ className, children, ...props }: DropdownMenuItemProps) => (
+  <div className={cn(dropdownMenuItemClassName, className)} {...props}>
+    {children}
+  </div>
+);
 
 export default DropdownMenuItem;

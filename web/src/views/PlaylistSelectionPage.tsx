@@ -131,17 +131,19 @@ const PlaylistSelectionPage = () => {
     return playlists.filter((p) => p.name.toLowerCase().includes(normalizedQuery));
   }, [playlists, searchQuery]);
 
-  const sortedPlaylists = useMemo(() => {
-    return [...searchedPlaylists].sort((a, b) => {
-      let comparison = 0;
-      if (sortKey === "alphabetical") {
-        comparison = a.name.localeCompare(b.name, undefined, { numeric: true });
-      } else if (sortKey === "tracks") {
-        comparison = a.tracks.total - b.tracks.total;
-      }
-      return sortOrder === "descending" ? -comparison : comparison;
-    });
-  }, [searchedPlaylists, sortKey, sortOrder]);
+  const sortedPlaylists = useMemo(
+    () =>
+      [...searchedPlaylists].sort((a, b) => {
+        let comparison = 0;
+        if (sortKey === "alphabetical") {
+          comparison = a.name.localeCompare(b.name, undefined, { numeric: true });
+        } else if (sortKey === "tracks") {
+          comparison = a.tracks.total - b.tracks.total;
+        }
+        return sortOrder === "descending" ? -comparison : comparison;
+      }),
+    [searchedPlaylists, sortKey, sortOrder]
+  );
 
   const toggleSortOrder = useCallback(
     () => setSortOrder((prev) => (prev === "ascending" ? "descending" : "ascending")),
