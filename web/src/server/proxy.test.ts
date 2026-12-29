@@ -1,8 +1,7 @@
 import { once } from "node:events";
 import { createServer, type IncomingMessage, type RequestListener } from "node:http";
-import type { AddressInfo } from "node:net";
 import { text } from "node:stream/consumers";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, assert, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { proxyToApi } from "@/server/proxy";
 import { getSpotifyAccessToken } from "@/server/spotify-token";
 
@@ -29,7 +28,9 @@ describe("proxyToApi", () => {
   });
 
   beforeEach(() => {
-    vi.stubEnv("API_URL", `http://127.0.0.1:${(api.address() as AddressInfo).port}`);
+    const address = api.address();
+    assert(address && typeof address === "object");
+    vi.stubEnv("API_URL", `http://127.0.0.1:${address.port}`);
     vi.mocked(getSpotifyAccessToken).mockResolvedValue(null);
   });
 

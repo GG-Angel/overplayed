@@ -12,7 +12,8 @@ export function loadFromStorage<T>(storage: Storage, key: string, defaultValue: 
     return defaultValue;
   }
   try {
-    return JSON.parse(value) as T;
+    const parsed: T = JSON.parse(value);
+    return parsed;
   } catch {
     console.error(`Failed to parse storage value for key "${key}": ${value}`);
     return defaultValue;

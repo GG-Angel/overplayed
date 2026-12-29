@@ -108,7 +108,7 @@ const useDiscardAnimation = () => {
     if (!containerRef.current) {
       return;
     }
-    const cards = [...containerRef.current.children] as HTMLElement[];
+    const cards = [...containerRef.current.querySelectorAll<HTMLElement>(":scope > *")];
     if (cards.length === 0) {
       return;
     }

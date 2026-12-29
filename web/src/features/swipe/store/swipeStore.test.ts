@@ -1,11 +1,11 @@
 import { expect, test } from "vitest";
-import type { TrackResponse } from "@/api/generated/model";
+import { TRACK } from "@/test/fixtures";
 import { createSwipeStore, hasUnsavedCuts, type Swipe, splitSwipes } from "./swipeStore";
 
 const OPTIONS = { backup_enabled: true, remove_from_likes: false };
 
 const buildSwipe = (id: string, decision: Swipe["decision"]): Swipe => ({
-  item: { id, uri: id } as TrackResponse,
+  item: { ...TRACK, id, uri: id },
   decision,
 });
 

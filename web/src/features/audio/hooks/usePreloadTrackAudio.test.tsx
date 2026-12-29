@@ -3,14 +3,13 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, expect, test, vi } from "vitest";
 import type { TrackResponse } from "@/api/generated/model";
+import { TRACK } from "@/test/fixtures";
 import usePreloadTrackAudio from "./usePreloadTrackAudio";
 import usePreviewAudio from "./usePreviewAudio";
 
 const CDN = "https://cdn.example.com/";
-const TRACKS = Array.from(
-  { length: 10 },
-  (_, i) => ({ external_ids: { isrc: `track-${i}` } }) as TrackResponse
-);
+const buildTrack = (isrc: string): TrackResponse => ({ ...TRACK, external_ids: { isrc } });
+const TRACKS = Array.from({ length: 10 }, (_, i) => buildTrack(`track-${i}`));
 
 const downloads: { isrc: string; signal: AbortSignal | null | undefined }[] = [];
 let respondWithAudio: () => Promise<Response>;
@@ -87,7 +86,7 @@ test("cancels downloads that leave the window and keeps the rest", async () => {
 });
 
 test("reports a track without a preview", async () => {
-  const { result } = renderPlayer([{ external_ids: { isrc: "no-preview" } } as TrackResponse]);
+  const { result } = renderPlayer([buildTrack("no-preview")]);
 
   await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

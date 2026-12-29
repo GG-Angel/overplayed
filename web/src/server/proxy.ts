@@ -17,15 +17,17 @@ export const proxyToApi = async (request: Request): Promise<Response> => {
     headers.set("X-Forwarded-For", clientIp);
   }
 
+  const init: RequestInit & { duplex: "half" } = {
+    method: request.method,
+    headers,
+    body: request.body,
+    duplex: "half",
+    redirect: "manual",
+    signal: request.signal,
+  };
+
   try {
-    return await fetch(`${process.env.API_URL}${pathname}${search}`, {
-      method: request.method,
-      headers,
-      body: request.body,
-      duplex: "half",
-      redirect: "manual",
-      signal: request.signal,
-    } as RequestInit);
+    return await fetch(`${process.env.API_URL}${pathname}${search}`, init);
   } catch (error) {
     console.error("Failed to reach the API", error);
     return new Response(null, { status: 502 });

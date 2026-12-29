@@ -31,9 +31,12 @@ import Skeleton from "@/components/ui/Skeleton";
 import { KAOMOJIS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-type PlaylistSortKey = "alphabetical" | "tracks";
+const SORT_KEYS = ["tracks", "alphabetical"] as const;
+const LAYOUTS = ["text", "card", "cover"] as const;
+
+type PlaylistSortKey = (typeof SORT_KEYS)[number];
 type PlaylistSortOrder = "ascending" | "descending";
-type PlaylistLayout = "text" | "card" | "cover";
+type PlaylistLayout = (typeof LAYOUTS)[number];
 
 const SKELETON_KEYS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
@@ -190,7 +193,7 @@ const PlaylistSelectionPage = () => {
         >
           <DropdownMenu>
             <DropdownMenuSection label="Sort by" />
-            {(Object.keys(SORT_CONFIG) as PlaylistSortKey[]).map((option) => {
+            {SORT_KEYS.map((option) => {
               const isSelected = option === sortKey;
               return (
                 <DropdownMenuButton
@@ -207,7 +210,7 @@ const PlaylistSelectionPage = () => {
             <DropdownMenuDivider />
             <DropdownMenuSection label="View as" />
             <div className="bg-background grid auto-cols-fr grid-flow-col gap-1 rounded-md p-1">
-              {(Object.keys(LAYOUT_CONFIG) as PlaylistLayout[]).map((option) => {
+              {LAYOUTS.map((option) => {
                 const Icon = LAYOUT_CONFIG[option].icon;
                 const isSelected = option === layout;
                 return (
