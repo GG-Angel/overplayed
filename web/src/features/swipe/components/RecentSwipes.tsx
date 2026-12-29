@@ -20,7 +20,7 @@ const RecentSwipes = ({ swipes, className }: RecentSwipesProps) => (
   >
     {swipes.slice(-MAX_SWIPES).map(({ item: track, decision }) => (
       <li key={track.uri} className="w-16">
-        <Tooltip label={track.name}>
+        <Tooltip label={track.name} hoverDelay="short">
           <Image
             src={extractImageUrl(track.album.images, "sm")}
             alt={`${track.name}, ${decision === "like" ? "liked" : "disliked"}`}
