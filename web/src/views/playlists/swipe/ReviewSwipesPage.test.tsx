@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ playlistId: "playlist" }),
   useRouter: () => ({}),
 }));
-vi.mock("canvas-confetti", () => ({ default: () => {} }));
+vi.mock("canvas-confetti", () => ({ default: () => undefined }));
 
 const SUBMIT_URL = "/api/playlists/playlist/swipes";
 const [A, B] = TRACKS;

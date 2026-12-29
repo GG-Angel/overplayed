@@ -16,7 +16,7 @@ test("falls back to the default for a missing key", () => {
 });
 
 test("falls back to the default for malformed JSON", () => {
-  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
   localStorage.setItem("volume", "{oops");
 
   expect(loadFromStorage(localStorage, "volume", 0.3)).toBe(0.3);

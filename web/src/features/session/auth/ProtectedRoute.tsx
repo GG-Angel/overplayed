@@ -30,7 +30,7 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
       return;
     }
     canStartLogin.current = false;
-    login();
+    void login();
   }, [isLoggingOut, isUnauthorized, login]);
 
   if (isError) {

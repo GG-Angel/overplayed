@@ -81,7 +81,7 @@ const Waveform = ({
       ws.current.pause();
       return;
     }
-    ws.current.loadBlob(audio);
+    void ws.current.loadBlob(audio);
     if (useSettingsStore.getState().isAutoplayEnabled) {
       ws.current.play().catch(() => undefined);
     }

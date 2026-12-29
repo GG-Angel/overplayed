@@ -75,7 +75,7 @@ test("shuffling while a card leaves does not skip or repeat tracks", async () =>
 test("swipe shortcuts are off while the leave dialog is open", async () => {
   await renderLoadedPage();
   await swipe("ArrowLeft");
-  act(() => useUnsavedCutsStore.getState().leave(() => {}));
+  act(() => useUnsavedCutsStore.getState().leave(() => undefined));
 
   pressKey("ArrowRight");
   expect(getButton("Undo")).toBeEnabled();
@@ -85,7 +85,7 @@ test("swipe shortcuts are off while the leave dialog is open", async () => {
 });
 
 test("waits for more tracks when every loaded track is swiped", async () => {
-  let sendTrack = (_track: typeof A) => {};
+  let sendTrack = (_track: typeof A): void => undefined;
   const body = new ReadableStream({
     start: (controller) => {
       sendTrack = (track) => controller.enqueue(new TextEncoder().encode(encodeTracks([track])));

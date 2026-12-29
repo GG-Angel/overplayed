@@ -68,7 +68,7 @@ const ReviewSwipesPage = () => {
       return;
     }
     return () => {
-      queryClient.resetQueries({ queryKey: getGetPlaylistQueryKey(playlist.id) });
+      void queryClient.resetQueries({ queryKey: getGetPlaylistQueryKey(playlist.id) });
     };
   }, [submission.isSuccess, queryClient, playlist.id]);
 

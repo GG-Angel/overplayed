@@ -8,7 +8,7 @@ type ApiRoutes = Record<string, () => Response | Promise<Response>>;
 export const stubApi = (routes: ApiRoutes) =>
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const respond = routes[String(input)];
-    return respond ? respond() : new Response(null, { status: 404 });
+    return respond ? await respond() : new Response(null, { status: 404 });
   });
 
 export const createQueryWrapper = () => {

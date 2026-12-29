@@ -88,7 +88,7 @@ const AccessRequestSection = () => {
 
   const checkStatus = (newEmail: string) => {
     requestAccess.reset();
-    queryClient.resetQueries({ queryKey: getGetAccessStatusQueryKey(newEmail) });
+    void queryClient.resetQueries({ queryKey: getGetAccessStatusQueryKey(newEmail) });
     switchEmail(newEmail);
   };
 

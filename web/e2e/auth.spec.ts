@@ -79,7 +79,7 @@ test("logging out of a protected page goes to the home page", async ({ page }) =
 
 test("logging out does not start a login while the home page loads", async ({ page }) => {
   const signIns = recordSignIns(page);
-  let releaseHome = () => {};
+  let releaseHome = (): void => undefined;
   const homeReleased = new Promise<void>((resolve) => {
     releaseHome = resolve;
   });

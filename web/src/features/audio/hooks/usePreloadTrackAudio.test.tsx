@@ -33,11 +33,13 @@ const renderPlayer = (tracks: TrackResponse[] = TRACKS) => {
 beforeEach(() => {
   downloads.length = 0;
   respondWithAudio = async () => new Response("audio");
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+  vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
     const url = String(input);
     const isrc = url.split("/").at(-1) ?? "";
     if (!url.startsWith(CDN)) {
-      return Response.json({ isrc, url: isrc === "no-preview" ? null : `${CDN}${isrc}` });
+      return Promise.resolve(
+        Response.json({ isrc, url: isrc === "no-preview" ? null : `${CDN}${isrc}` })
+      );
     }
     downloads.push({ isrc, signal: init?.signal });
     return respondWithAudio();
@@ -76,7 +78,7 @@ test("has the previous track ready after an undo", async () => {
 });
 
 test("cancels downloads that leave the window and keeps the rest", async () => {
-  respondWithAudio = () => new Promise(() => {});
+  respondWithAudio = () => new Promise(() => undefined);
   const { rerender } = renderPlayer();
   await waitFor(() => expect(downloads).toHaveLength(5));
 

@@ -19,7 +19,7 @@ const PAGE_TITLES = [
 ];
 
 test("a deep link opens its page", async ({ page }) => {
-  await page.route("**/api/auth/sign-in/social", () => {});
+  await page.route("**/api/auth/sign-in/social", () => undefined);
 
   await page.goto("/statistics");
 

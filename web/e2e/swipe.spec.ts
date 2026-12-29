@@ -215,7 +215,7 @@ test("refreshing after a submission does not submit again", async ({ page }) => 
 test("refreshing during a submission returns to review without submitting again", async ({
   page,
 }) => {
-  const submissionIds = await recordSubmissions(page, async () => {});
+  const submissionIds = await recordSubmissions(page, () => Promise.resolve());
   await cutTrackAndSubmit(page);
   await expect(page.getByText("Submitting to Spotify")).toBeVisible();
   await expect.poll(() => submissionIds).toHaveLength(1);
