@@ -17,3 +17,6 @@ export const WAVEFORM_COLORS = {
 };
 
 export type WaveformColors = keyof typeof WAVEFORM_COLORS;
+
+export const isWaveformColors = (value: string): value is WaveformColors =>
+  value in WAVEFORM_COLORS;

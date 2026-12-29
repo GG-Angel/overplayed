@@ -12,17 +12,17 @@ const SLOT_TILTS = ["-rotate-4", "rotate-2", "-rotate-2", "rotate-3", "-rotate-3
 
 type SlotOwner = "Taken" | "Open" | "You";
 
-const slotCardVariants = cva("flex-col gap-2 w-25 sm:w-32 p-2 text-sm font-medium text-center", {
+const slotCardVariants = cva("w-25 flex-col gap-2 p-2 text-center text-sm font-medium sm:w-32", {
   variants: {
     owner: {
       Taken: "text-muted",
-      Open: "text-success border-dashed border-success bg-transparent",
+      Open: "text-success border-success border-dashed bg-transparent",
       You: "text-success border-success",
     },
   },
 });
 
-const slotPictureVariants = cva("grid place-items-center h-24 sm:h-32 rounded-md", {
+const slotPictureVariants = cva("grid h-24 place-items-center rounded-md sm:h-32", {
   variants: {
     owner: {
       Taken: "bg-faded",
@@ -32,21 +32,27 @@ const slotPictureVariants = cva("grid place-items-center h-24 sm:h-32 rounded-md
   },
 });
 
-export type QueueOverviewProps = {
+export interface QueueOverviewProps {
   overview: QueueOverviewResponse | undefined;
   access: GetAccessStatusQueryResult | undefined;
-};
+}
 
 const countUpTo = (n: number) => Array.from({ length: n }, (_, index) => index + 1);
 
 const getSlotOwner = (slot: number, numFilled: number, isUserActive: boolean): SlotOwner => {
-  if (slot > numFilled) return "Open";
+  if (slot > numFilled) {
+    return "Open";
+  }
   return isUserActive && slot === numFilled ? "You" : "Taken";
 };
 
 const getPlacesShown = (lineLength: number, userPlace = 0) => {
-  if (lineLength <= MAX_PLACES_SHOWN) return countUpTo(lineLength);
-  if (userPlace >= MAX_PLACES_SHOWN) return [...countUpTo(MAX_PLACES_SHOWN - 2), "…", userPlace];
+  if (lineLength <= MAX_PLACES_SHOWN) {
+    return countUpTo(lineLength);
+  }
+  if (userPlace >= MAX_PLACES_SHOWN) {
+    return [...countUpTo(MAX_PLACES_SHOWN - 2), "…", userPlace];
+  }
   return [...countUpTo(MAX_PLACES_SHOWN - 1), `+${lineLength - MAX_PLACES_SHOWN + 1}`];
 };
 
@@ -63,7 +69,9 @@ const describeQueue = (
   }
 
   const line = num_waiting === 0 ? "No line right now." : `${formatPeople(num_waiting)} in line.`;
-  if (access?.status === "active" || access?.status === "confirmation_pending") return line;
+  if (access?.status === "active" || access?.status === "confirmation_pending") {
+    return line;
+  }
   if (next_available_time) {
     return `${line} Join now to start around ${formatDateTime(next_available_time)}.`;
   }
@@ -83,13 +91,13 @@ const SlotCard = ({ owner, tilt }: { owner: SlotOwner; tilt: string }) => {
   );
 };
 
-type QueueOverviewLayoutProps = {
+interface QueueOverviewLayoutProps {
   slots: ReactNode;
   children: ReactNode;
-};
+}
 
 const QueueOverviewLayout = ({ slots, children }: QueueOverviewLayoutProps) => (
-  <div className="flex flex-col items-center gap-8 w-full max-w-105">
+  <div className="flex w-full max-w-105 flex-col items-center gap-8">
     <div className="flex flex-wrap justify-center gap-x-3 gap-y-4">{slots}</div>
     {children}
   </div>
@@ -98,16 +106,18 @@ const QueueOverviewLayout = ({ slots, children }: QueueOverviewLayoutProps) => (
 const QueueOverviewSkeleton = () => (
   <QueueOverviewLayout
     slots={SLOT_TILTS.map((tilt) => (
-      <Skeleton key={tilt} className={cn("w-25 sm:w-32 h-36 sm:h-44", tilt)} />
+      <Skeleton key={tilt} className={cn("h-36 w-25 sm:h-44 sm:w-32", tilt)} />
     ))}
   >
-    <Skeleton className="w-75 h-9" />
-    <Skeleton className="w-64 h-12" />
+    <Skeleton className="h-9 w-75" />
+    <Skeleton className="h-12 w-64" />
   </QueueOverviewLayout>
 );
 
 const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
-  if (!overview) return <QueueOverviewSkeleton />;
+  if (!overview) {
+    return <QueueOverviewSkeleton />;
+  }
 
   const userPlace = access?.status === "in_queue" ? access.position_in_queue : undefined;
   const lineLength = Math.max(overview.num_waiting, userPlace ?? 0);
@@ -128,7 +138,7 @@ const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
             <span
               key={place}
               className={cn(
-                "grid place-items-center min-w-9 h-9 px-1.5 rounded-full border-2 border-border bg-card text-muted",
+                "border-border bg-card text-muted grid h-9 min-w-9 place-items-center rounded-full border-2 px-1.5",
                 place === userPlace && "border-success text-success"
               )}
             >
@@ -137,7 +147,7 @@ const QueueOverview = ({ overview, access }: QueueOverviewProps) => {
           ))}
         </div>
       )}
-      <p className="text-center text-balance text-muted">{describeQueue(overview, access)}</p>
+      <p className="text-muted text-center text-balance">{describeQueue(overview, access)}</p>
     </QueueOverviewLayout>
   );
 };

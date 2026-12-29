@@ -10,22 +10,24 @@ import Skeleton from "./Skeleton";
 const LogoPlaylistCrumb = ({ playlistId }: { playlistId: string }) => {
   const { data: playlist, isLoading } = useGetPlaylist(playlistId);
 
-  if (!isLoading && !playlist) return null;
+  if (!isLoading && !playlist) {
+    return null;
+  }
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-muted min-w-0">
+    <span className="text-muted inline-flex min-w-0 items-center gap-1.5">
       <span>/</span>
       {playlist ? (
         <>
           <Image
             alt={playlist.name}
             src={extractPlaylistCoverUrl(playlist)}
-            className="aspect-square object-cover size-5 rounded"
+            className="aspect-square size-5 rounded object-cover"
           />
           <span className="truncate">{playlist.name}</span>
         </>
       ) : (
-        <Skeleton className="w-24 h-5" />
+        <Skeleton className="h-5 w-24" />
       )}
     </span>
   );
@@ -44,13 +46,13 @@ const Logo = () => {
         leave(() => router.push("/"));
       }}
       aria-label="Overplayed - Navigate Home"
-      className="inline-flex items-center gap-1.5 h-9 select-none overflow-hidden phone-landscape:max-w-[calc(50%-8.5rem)]"
+      className="phone-landscape:max-w-[calc(50%-8.5rem)] inline-flex h-9 items-center gap-1.5 overflow-hidden select-none"
     >
       <SkipForward className="text-primary shrink-0" />
-      <span className="text-lg font-semibold hidden sm:block phone-landscape:hidden">
+      <span className="phone-landscape:hidden hidden text-lg font-semibold sm:block">
         Overplayed
       </span>
-      {playlistId && <LogoPlaylistCrumb playlistId={playlistId} />}
+      {playlistId ? <LogoPlaylistCrumb playlistId={playlistId} /> : null}
     </Link>
   );
 };

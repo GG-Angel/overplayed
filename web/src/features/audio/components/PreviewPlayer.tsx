@@ -13,13 +13,13 @@ import type { WaveformHandler } from "./Waveform";
 
 const Waveform = lazy(() => import("./Waveform"));
 
-type PreviewPlayerProps = {
+interface PreviewPlayerProps {
   audio: Blob | null | undefined;
   isLoading: boolean;
   isError: boolean;
   className?: string;
   shortcutsEnabled?: boolean;
-};
+}
 
 const DEFAULT_VOLUME = 0.3;
 
@@ -39,12 +39,15 @@ const AudioPlayer = ({
   );
   const [muteCount, setMuteCount] = useState(0);
   const volumeBeforeMuteRef = useRef(DEFAULT_VOLUME);
-  const waveformRef = useRef<WaveformHandler>(null);
-  const isDrawn = !!audio && audio === drawnAudio;
+  const waveformRef = useRef<WaveformHandler | null>(null);
+  const isDrawn = Boolean(audio) && audio === drawnAudio;
 
   let message: string | undefined;
-  if (isError) message = "failed to load preview :(";
-  else if (!isLoading && !audio) message = "no preview :(";
+  if (isError) {
+    message = "failed to load preview :(";
+  } else if (!isLoading && !audio) {
+    message = "no preview :(";
+  }
 
   // persist volume settings
   useDebouncedStorage(localStorage, storageKeys.volume, volume);
@@ -57,14 +60,18 @@ const AudioPlayer = ({
 
   const handlePlayPause = useCallback(() => {
     const waveform = waveformRef.current;
-    if (!waveform || !audio) return;
+    if (!waveform || !audio) {
+      return;
+    }
 
     setIsPlaying(!waveform.isPlaying());
     waveform.playPause()?.catch(() => setIsPlaying(false));
   }, [audio]);
 
   const handleVolumeToggle = useCallback(() => {
-    if (volume > 0) volumeBeforeMuteRef.current = volume;
+    if (volume > 0) {
+      volumeBeforeMuteRef.current = volume;
+    }
     setVolume(volume > 0 ? 0 : volumeBeforeMuteRef.current);
   }, [volume]);
 
@@ -87,7 +94,7 @@ const AudioPlayer = ({
     <Card
       padding="sm"
       className={cn(
-        "flex items-center gap-3 overflow-visible py-2 phone-landscape:border-0 phone-landscape:bg-transparent phone-landscape:p-0 phone-landscape:shadow-none",
+        "phone-landscape:border-0 phone-landscape:bg-transparent phone-landscape:p-0 phone-landscape:shadow-none flex items-center gap-3 overflow-visible py-2",
         className
       )}
     >
@@ -99,7 +106,7 @@ const AudioPlayer = ({
         onClick={handlePlayPause}
         aria-label={isPlaying && audio ? "Pause" : "Play"}
       />
-      <div className="relative flex-1 self-stretch phone-landscape:hidden">
+      <div className="phone-landscape:hidden relative flex-1 self-stretch">
         <Waveform
           audio={audio}
           waveformRef={waveformRef}
@@ -111,11 +118,11 @@ const AudioPlayer = ({
         />
         {!isDrawn &&
           (message ? (
-            <p className="absolute inset-0 grid place-items-center rounded-lg bg-card-border text-muted">
+            <p className="bg-card-border text-muted absolute inset-0 grid place-items-center rounded-lg">
               {message}
             </p>
           ) : (
-            <Skeleton className="absolute inset-0 bg-card-border" />
+            <Skeleton className="bg-card-border absolute inset-0" />
           ))}
       </div>
       <VolumeControl

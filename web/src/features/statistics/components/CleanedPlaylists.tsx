@@ -9,10 +9,10 @@ const PREVIEW_COUNT = 5;
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-type CleanedPlaylistsProps = {
+interface CleanedPlaylistsProps {
   playlistMetrics: PlaylistMetricsResponse[];
   playlists: PlaylistResponse[];
-};
+}
 
 const CleanedPlaylists = ({ playlistMetrics, playlists }: CleanedPlaylistsProps) => {
   const [showAll, setShowAll] = useState(false);
@@ -24,33 +24,37 @@ const CleanedPlaylists = ({ playlistMetrics, playlists }: CleanedPlaylistsProps)
       title="Playlists you've cleaned"
       subtitle="This is how much you cut from each playlist."
     >
-      <div className="flex gap-4 text-xs text-muted">
+      <div className="text-muted flex gap-4 text-xs">
         <p className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-primary" />
+          <span className="bg-primary size-2.5 rounded-sm" />
           Cut
         </p>
         <p className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-faded" />
+          <span className="bg-faded size-2.5 rounded-sm" />
           Kept
         </p>
       </div>
       <ul className="flex flex-col gap-4">
         {shownMetrics.map(({ playlist_id, num_swipes, num_cuts, cut_rate, last_swiped_at }) => (
           <li key={playlist_id}>
-            <div className="flex justify-between items-baseline gap-3 text-sm mb-1.5">
-              <div className="flex flex-col xs:flex-row xs:items-baseline xs:gap-2 min-w-0">
+            <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+              <div className="xs:flex-row xs:items-baseline xs:gap-2 flex min-w-0 flex-col">
                 <p className="truncate font-medium" title={playlistNames.get(playlist_id)}>
                   {playlistNames.get(playlist_id) ?? "Unknown playlist"}
                 </p>
-                <p className="shrink-0 text-xs text-muted">{formatDate(last_swiped_at)}</p>
+                <p className="text-muted shrink-0 text-xs">{formatDate(last_swiped_at)}</p>
               </div>
               <p className="shrink-0">
                 {formatCount(num_cuts)} of {formatCount(num_swipes)} cut
               </p>
             </div>
-            <div className="flex gap-0.5 h-2.5 overflow-hidden rounded">
-              <div className="bg-primary" style={{ width: formatPercentage(cut_rate) }} />
-              <div className="flex-1 bg-faded" />
+            <div className="flex h-2.5 gap-0.5 overflow-hidden rounded">
+              <svg
+                aria-hidden="true"
+                width={formatPercentage(cut_rate)}
+                className="bg-primary h-full"
+              />
+              <div className="bg-faded flex-1" />
             </div>
           </li>
         ))}

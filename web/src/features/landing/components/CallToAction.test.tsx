@@ -18,10 +18,10 @@ const LIKED_SONGS: PlaylistResponse = {
 const SMALL_PLAYLIST: PlaylistResponse = { ...PLAYLIST, name: "Gym", tracks: { total: 20 } };
 const LARGE_PLAYLIST: PlaylistResponse = { ...PLAYLIST, name: "Road Trip", tracks: { total: 300 } };
 
-type LoggedInApi = {
+interface LoggedInApi {
   playlists: PlaylistResponse[];
   respondWithStats?: () => Response;
-};
+}
 
 const renderLoggedIn = ({
   playlists,

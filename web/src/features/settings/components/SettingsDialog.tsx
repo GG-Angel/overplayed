@@ -6,7 +6,7 @@ import Select from "@/components/ui/Select";
 import Skeleton from "@/components/ui/Skeleton";
 import Switch from "@/components/ui/Switch";
 import { useSettingsStore } from "../store/settingsStore";
-import { WAVEFORM_COLORS, type WaveformColors } from "../waveformColors";
+import { isWaveformColors, WAVEFORM_COLORS } from "../waveformColors";
 import SettingsRow from "./SettingsRow";
 
 const WaveformPreview = lazy(() => import("@/features/audio/components/WaveformPreview"));
@@ -25,7 +25,9 @@ const SettingsDialog = () => {
     setReviewDefaults,
   } = useSettingsStore();
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    return null;
+  }
 
   return (
     <Modal icon={Settings} title="Settings" onClose={close} size="lg">
@@ -55,7 +57,11 @@ const SettingsDialog = () => {
             id="waveform-colors"
             className="w-28"
             value={waveformColors}
-            onChange={(event) => setWaveformColors(event.target.value as WaveformColors)}
+            onChange={(event) => {
+              if (isWaveformColors(event.target.value)) {
+                setWaveformColors(event.target.value);
+              }
+            }}
           >
             {Object.entries(WAVEFORM_COLORS).map(([colors, { label }]) => (
               <option key={colors} value={colors}>

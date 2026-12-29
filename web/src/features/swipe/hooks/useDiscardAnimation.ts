@@ -19,7 +19,10 @@ const MAX_THROWING_MS = 2400;
 const STEP_MS = 1000 / 60;
 const MAX_STEPS = 900;
 
-type Size = { width: number; height: number };
+interface Size {
+  width: number;
+  height: number;
+}
 
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -102,9 +105,13 @@ const useDiscardAnimation = () => {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    if (!containerRef.current) return;
-    const cards = [...containerRef.current.children] as HTMLElement[];
-    if (cards.length === 0) return;
+    if (!containerRef.current) {
+      return;
+    }
+    const cards = [...containerRef.current.querySelectorAll<HTMLElement>(":scope > *")];
+    if (cards.length === 0) {
+      return;
+    }
 
     const cardSize = { width: cards[0].offsetWidth, height: cards[0].offsetHeight };
     const { engine, bodies } = createDiscardScene(cardSize, cards.length);
@@ -144,7 +151,9 @@ const useDiscardAnimation = () => {
     const runner = Runner.create();
     Events.on(engine, "afterUpdate", () => {
       moveCardsToBodies();
-      if (hasSettled()) Runner.stop(runner);
+      if (hasSettled()) {
+        Runner.stop(runner);
+      }
     });
 
     moveCardsToBodies(); // start off screen, before the first frame

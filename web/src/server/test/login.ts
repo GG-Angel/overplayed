@@ -14,19 +14,21 @@ export const PROFILE = {
 };
 
 export const stubSpotify = (respondWithProfile = () => Response.json(PROFILE)) => {
-  vi.stubGlobal("fetch", async (url: string | URL) => {
+  vi.stubGlobal("fetch", (url: string | URL) => {
     switch (String(url)) {
       case "https://accounts.spotify.com/api/token":
-        return Response.json({
-          access_token: ACCESS_TOKEN,
-          refresh_token: REFRESH_TOKEN,
-          token_type: "Bearer",
-          expires_in: 3600,
-        });
+        return Promise.resolve(
+          Response.json({
+            access_token: ACCESS_TOKEN,
+            refresh_token: REFRESH_TOKEN,
+            token_type: "Bearer",
+            expires_in: 3600,
+          })
+        );
       case "https://api.spotify.com/v1/me":
-        return respondWithProfile();
+        return Promise.resolve(respondWithProfile());
       default:
-        throw new Error(`Unexpected request to ${url}`);
+        return Promise.reject(new Error(`Unexpected request to ${url}`));
     }
   });
 };

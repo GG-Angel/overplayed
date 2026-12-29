@@ -1,9 +1,9 @@
 import { createContext, useContext } from "react";
 import type { CurrentUserResponse } from "@/api/generated/model";
 
-type ProtectedRouteContext = {
+interface ProtectedRouteContext {
   user: CurrentUserResponse;
-};
+}
 
 export const ProtectedContext = createContext<ProtectedRouteContext | null>(null);
 

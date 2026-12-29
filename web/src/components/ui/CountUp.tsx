@@ -11,10 +11,10 @@ import { useEffect, useRef } from "react";
 const START_FRACTION = 0.8;
 const DURATION_SECONDS = 1;
 
-type CountUpProps = {
+interface CountUpProps {
   value: number;
   format: (value: number) => string;
-};
+}
 
 const CountUp = ({ value, format }: CountUpProps) => {
   const ref = useRef<HTMLSpanElement>(null);
@@ -24,7 +24,9 @@ const CountUp = ({ value, format }: CountUpProps) => {
   const text = useTransform(count, format);
 
   useEffect(() => {
-    if (!isInView) return;
+    if (!isInView) {
+      return;
+    }
     const animation = animate(count, value, {
       duration: reducedMotion ? 0 : DURATION_SECONDS,
       ease: "easeOut",

@@ -23,7 +23,7 @@ const wavesurfer = vi.hoisted(() => {
       on: (event: string, listener: () => void) => {
         listeners[event] = listener;
       },
-      loadBlob: async () => {},
+      loadBlob: () => Promise.resolve(),
       play: async () => setIsPlaying(true),
       pause: () => setIsPlaying(false),
       playPause: async () => setIsPlaying(!state.isPlaying),
@@ -36,8 +36,8 @@ const wavesurfer = vi.hoisted(() => {
       setVolume: (volume: number) => {
         state.volume = volume;
       },
-      setOptions: () => {},
-      destroy: () => {},
+      setOptions: () => undefined,
+      destroy: () => undefined,
     },
   };
 });

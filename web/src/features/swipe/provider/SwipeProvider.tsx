@@ -13,9 +13,9 @@ import { createSwipeStore, hasUnsavedCuts, type Swipe } from "../store/swipeStor
 import { useUnsavedCutsStore } from "../store/unsavedCutsStore";
 import { SwipeContext } from "./SwipeContext";
 
-type SwipeProviderProps = {
+interface SwipeProviderProps {
   children: ReactNode;
-};
+}
 
 type SwipeProviderInnerProps = SwipeProviderProps & {
   playlist: PlaylistResponse;
@@ -30,13 +30,20 @@ const SwipeProvider = ({ children }: SwipeProviderProps) => {
     query: { structuralSharing: false, refetchOnReconnect: false },
   });
 
-  if (playlist.isError) return <ErrorState message="Failed to Load Playlist" />;
-  if (tracks.isError)
+  if (playlist.isError) {
+    return <ErrorState message="Failed to Load Playlist" />;
+  }
+  if (tracks.isError) {
     return <ErrorState message="Failed to Load Tracks" onRetry={tracks.refetch} />;
+  }
 
-  if (!playlist.isSuccess || !tracks.isSuccess) return <SwipeSkeleton />;
+  if (!playlist.isSuccess || !tracks.isSuccess) {
+    return <SwipeSkeleton />;
+  }
 
-  if (tracks.data.length === 0) return <ErrorState message="This Playlist is Empty" />;
+  if (tracks.data.length === 0) {
+    return <ErrorState message="This Playlist is Empty" />;
+  }
 
   return (
     <SwipeProviderInner

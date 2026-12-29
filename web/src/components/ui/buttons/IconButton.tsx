@@ -4,17 +4,17 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center rounded-full border-2 cursor-pointer transition active:scale-95 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+  "inline-flex cursor-pointer items-center justify-center rounded-full border-2 transition active:scale-95 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
   {
     variants: {
       size: { xs: "p-2.5", sm: "p-4", md: "p-4.5" },
       variant: {
         neutral: "text-foreground border-faded hover:border-muted hover:bg-muted/10",
-        ghost: "text-muted border-transparent hover:text-foreground hover:bg-muted/10",
+        ghost: "text-muted hover:text-foreground hover:bg-muted/10 border-transparent",
         green: "text-primary border-primary/50 hover:border-primary hover:bg-primary/15",
         red: "text-destructive border-destructive/50 hover:border-destructive hover:bg-destructive/15",
-        yellow: "text-amber-400 border-amber-400/50 hover:border-amber-400 hover:bg-amber-400/15",
-        blue: "text-sky-400 border-sky-400/50 hover:border-sky-400 hover:bg-sky-400/15",
+        yellow: "border-warning/50 text-warning hover:border-warning hover:bg-warning/15",
+        blue: "border-info/50 text-info hover:border-info hover:bg-info/15",
       },
     },
     defaultVariants: { size: "md", variant: "neutral" },
@@ -49,12 +49,10 @@ const IconButton = ({
   filled = false,
   className,
   ...props
-}: IconButtonProps) => {
-  return (
-    <button type="button" className={cn(buttonVariants({ size, variant }), className)} {...props}>
-      <Icon className={iconVariants({ size: iconSize })} fill={filled ? "currentColor" : "none"} />
-    </button>
-  );
-};
+}: IconButtonProps) => (
+  <button type="button" className={cn(buttonVariants({ size, variant }), className)} {...props}>
+    <Icon className={iconVariants({ size: iconSize })} fill={filled ? "currentColor" : "none"} />
+  </button>
+);
 
 export default IconButton;

@@ -11,7 +11,7 @@ import { LIKED_SONGS_PLAYLIST_ID } from "@/lib/constants";
 import { loadFromStorage, saveToStorage, storageKeys } from "@/lib/storage";
 
 const Tagline = () => (
-  <p className="text-lg text-muted">
+  <p className="text-muted text-lg">
     Tinder for your Spotify playlists. Right to keep, left to cut.
   </p>
 );
@@ -19,13 +19,13 @@ const Tagline = () => (
 const CallToActionSkeleton = () => (
   <>
     <Tagline />
-    <Skeleton className="w-44 h-10" />
+    <Skeleton className="h-10 w-44" />
   </>
 );
 
-type VisitorCallToActionProps = {
+interface VisitorCallToActionProps {
   onLogIn: () => void;
-};
+}
 
 const VisitorCallToAction = ({ onLogIn }: VisitorCallToActionProps) => {
   const router = useRouter();
@@ -38,12 +38,12 @@ const VisitorCallToAction = ({ onLogIn }: VisitorCallToActionProps) => {
   return (
     <>
       <Tagline />
-      <div className="flex flex-wrap justify-center md:justify-start gap-3">
-        {hasRequestedAccess && (
+      <div className="flex flex-wrap justify-center gap-3 md:justify-start">
+        {hasRequestedAccess ? (
           <Button icon={SpotifyIcon} size="lg" onClick={onLogIn}>
             Log in with Spotify
           </Button>
-        )}
+        ) : null}
         <Button
           icon={Key}
           size="lg"
@@ -64,10 +64,12 @@ const UserCallToAction = () => {
 
   useEffect(() => saveToStorage(localStorage, storageKeys.hasRequestedAccess, true), []);
 
-  if (isLoadingMetrics || isLoadingPlaylists) return <CallToActionSkeleton />;
+  if (isLoadingMetrics || isLoadingPlaylists) {
+    return <CallToActionSkeleton />;
+  }
 
   const largestPlaylist = playlists
-    ?.filter(({ id, tracks }) => id !== LIKED_SONGS_PLAYLIST_ID && tracks.total > 0)
+    ?.filter((playlist) => playlist.id !== LIKED_SONGS_PLAYLIST_ID && playlist.tracks.total > 0)
     .sort((a, b) => b.tracks.total - a.tracks.total)
     .at(0);
 
@@ -86,11 +88,11 @@ const UserCallToAction = () => {
 
   return (
     <>
-      <p className="text-lg text-muted wrap-anywhere">
+      <p className="text-muted text-lg wrap-anywhere">
         <span className="text-foreground">{name}</span> has {tracks.total.toLocaleString()} tracks.
         You could probably cut {Math.round(tracks.total * metrics.cut_rate).toLocaleString()}.
       </p>
-      <div className="flex flex-wrap justify-center md:justify-start gap-3">
+      <div className="flex flex-wrap justify-center gap-3 md:justify-start">
         <Button icon={Scissors} size="lg" onClick={() => router.push(`/playlists/${id}/swipe`)}>
           Clean up this playlist
         </Button>
@@ -110,7 +112,9 @@ const UserCallToAction = () => {
 const CallToAction = () => {
   const { user, isLoading, login } = useAuth();
 
-  if (isLoading) return <CallToActionSkeleton />;
+  if (isLoading) {
+    return <CallToActionSkeleton />;
+  }
 
   return user ? <UserCallToAction /> : <VisitorCallToAction onLogIn={login} />;
 };

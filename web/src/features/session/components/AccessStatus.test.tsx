@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
-import type { CurrentUserResponse } from "@/api/generated/model";
 import { formatDateTime } from "@/lib/utils";
+import { USER } from "@/test/fixtures";
 import useAuth from "../auth/useAuth";
 import AccessStatus, { type OngoingAccess } from "./AccessStatus";
 
@@ -28,7 +28,7 @@ const login = vi.fn();
 const onChangeEmail = vi.fn();
 
 const mockAuth = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
-  const user = isLoggedIn ? ({ email: EMAIL } as CurrentUserResponse) : undefined;
+  const user = isLoggedIn ? USER : undefined;
   vi.mocked(useAuth, { partial: true }).mockReturnValue({ user, login });
 };
 

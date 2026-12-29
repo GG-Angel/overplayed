@@ -4,9 +4,9 @@ import StatsSection from "./StatsSection";
 
 const SHOWN_ARTISTS = 6;
 
-type CutArtistsProps = {
+interface CutArtistsProps {
   artists: CutArtistResponse[];
-};
+}
 
 const CutArtists = ({ artists }: CutArtistsProps) => {
   const shownArtists = artists.slice(0, SHOWN_ARTISTS);
@@ -27,9 +27,10 @@ const CutArtists = ({ artists }: CutArtistsProps) => {
             <p className="truncate" title={name}>
               {name}
             </p>
-            <div
-              className="h-3.5 rounded bg-primary"
-              style={{ width: `${(num_cuts / mostCuts) * 100}%` }}
+            <svg
+              aria-hidden="true"
+              width={`${(num_cuts / mostCuts) * 100}%`}
+              className="bg-primary h-3.5 rounded"
             />
             <p className="text-right font-semibold">{formatCount(num_cuts)}</p>
           </li>

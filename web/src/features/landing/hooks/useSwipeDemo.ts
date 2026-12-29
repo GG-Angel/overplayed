@@ -26,7 +26,9 @@ const useSwipeDemo = (tracks: TrackResponse[]) => {
   const deck = sliceArrayWrapped(tracks, currentIndex, currentIndex + CARD_STACK_HEIGHT);
 
   useEffect(() => {
-    if (!isAutoSwiping) return;
+    if (!isAutoSwiping) {
+      return;
+    }
 
     const intervalId = setInterval(() => {
       topCardRef.current?.swipe(Math.random() < CUT_CHANCE ? "left" : "right", SWIPE_FROM_REST);
@@ -35,11 +37,15 @@ const useSwipeDemo = (tracks: TrackResponse[]) => {
   }, [isAutoSwiping]);
 
   const swipe = (direction: SwipeDirection) => {
-    if (!isSwiping) topCardRef.current?.swipe(direction, SWIPE_FROM_REST);
+    if (!isSwiping) {
+      topCardRef.current?.swipe(direction, SWIPE_FROM_REST);
+    }
   };
 
   const handleSwipeEnd = (direction: SwipeDirection) => {
-    if (direction === "left") setCutTracks((prev) => [...prev, deck[0]]);
+    if (direction === "left") {
+      setCutTracks((prev) => [...prev, deck[0]]);
+    }
     setCurrentIndex((prev) => prev + 1);
     setIsSwiping(false);
   };

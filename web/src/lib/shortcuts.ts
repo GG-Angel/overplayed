@@ -1,7 +1,7 @@
-export type Shortcut = {
+export interface Shortcut {
   keys: string[];
   label: string;
-};
+}
 
 export const SWIPE_SHORTCUTS = {
   dislike: { keys: ["arrowleft", "a"], label: "Remove" },
@@ -40,8 +40,8 @@ export function bindShortcuts(
 ): Record<string, () => void> {
   const actions: Record<string, () => void> = {};
 
-  for (const id of Object.keys(shortcuts)) {
-    for (const key of shortcuts[id].keys) {
+  for (const [id, { keys }] of Object.entries(shortcuts)) {
+    for (const key of keys) {
       actions[key] = handlers[id];
     }
   }

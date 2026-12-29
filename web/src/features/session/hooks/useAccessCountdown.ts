@@ -16,7 +16,9 @@ const useAccessCountdown = () => {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (endTime === null) return;
+    if (endTime === null) {
+      return;
+    }
 
     const interval = setInterval(() => setNow(Date.now()), TICK_INTERVAL_MS);
     return () => clearInterval(interval);

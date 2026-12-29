@@ -1,6 +1,6 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { USER_STATS } from "../src/test/fixtures";
-import { expect, installFakePlaylist, installFakeStats, logInUntilSignOut, test } from "./fixtures";
+import { installFakePlaylist, installFakeStats, logInUntilSignOut, test } from "./fixtures";
 
 const TRACK_HEADINGS = ["Artists you're over", "The 2010s aged worst", "The graveyard"];
 

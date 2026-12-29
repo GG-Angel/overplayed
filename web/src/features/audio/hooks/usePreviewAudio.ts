@@ -3,10 +3,14 @@ import { getGetTrackPreviewQueryKey, getTrackPreview } from "@/api/generated/pre
 
 const downloadPreviewAudio = async (isrc: string, signal: AbortSignal) => {
   const { url } = await getTrackPreview(isrc, { signal });
-  if (!url) return null;
+  if (!url) {
+    return null;
+  }
 
   const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`Failed to download preview: ${response.status}`);
+  if (!response.ok) {
+    throw new Error(`Failed to download preview: ${response.status}`);
+  }
   return response.blob();
 };
 

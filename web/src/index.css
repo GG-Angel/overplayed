@@ -39,6 +39,9 @@
   --color-destructive: var(--color-sp-red);
   --color-destructive-foreground: var(--color-sp-black);
 
+  --color-warning: var(--color-amber-400);
+  --color-info: var(--color-sky-400);
+
   --color-faded: var(--color-sp-faded);
   --color-muted: var(--color-sp-muted);
 

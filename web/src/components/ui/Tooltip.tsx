@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { type ReactNode, useState } from "react";
 
 const tooltipVariants = cva(
-  "invisible opacity-0 scale-95 origin-top absolute top-full left-1/2 z-10 mt-2 max-w-64 -translate-x-1/2 truncate rounded-md bg-foreground px-2 py-1 text-sm text-background pointer-events-none transition-[opacity,visibility,scale] duration-150 group-hover/tooltip:visible group-hover/tooltip:opacity-100 group-hover/tooltip:scale-100 group-has-focus-visible/tooltip:visible group-has-focus-visible/tooltip:opacity-100 group-has-focus-visible/tooltip:scale-100 phone-landscape:hidden",
+  "bg-foreground text-background phone-landscape:hidden pointer-events-none invisible absolute top-full left-1/2 z-10 mt-2 max-w-64 origin-top -translate-x-1/2 scale-95 truncate rounded-md px-2 py-1 text-sm opacity-0 transition-[opacity,visibility,scale] duration-150 group-hover/tooltip:visible group-hover/tooltip:scale-100 group-hover/tooltip:opacity-100 group-has-focus-visible/tooltip:visible group-has-focus-visible/tooltip:scale-100 group-has-focus-visible/tooltip:opacity-100",
   {
     variants: {
       hoverDelay: {

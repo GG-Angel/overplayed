@@ -54,9 +54,15 @@ export function formatDuration(ms: number): string {
   const hours = totalHours % 24;
   const minutes = totalMinutes % 60;
 
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  if (totalMinutes > 0) return `${totalMinutes}m`;
+  if (days > 0) {
+    return `${days}d ${hours}h`;
+  }
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+  if (totalMinutes > 0) {
+    return `${totalMinutes}m`;
+  }
   return "<1m";
 }
 

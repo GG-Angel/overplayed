@@ -12,7 +12,9 @@ const useDebouncedStorage = <T>(storage: Storage, key: string, value: T, delay =
     clearTimeout(timeoutRef.current);
 
     const pending = pendingRef.current;
-    if (!pending) return;
+    if (!pending) {
+      return;
+    }
 
     pendingRef.current = null;
     savedValueRef.current = pending.value;
@@ -23,7 +25,9 @@ const useDebouncedStorage = <T>(storage: Storage, key: string, value: T, delay =
   useEffect(() => {
     clearTimeout(timeoutRef.current);
     pendingRef.current = null;
-    if (value === savedValueRef.current) return;
+    if (value === savedValueRef.current) {
+      return;
+    }
 
     pendingRef.current = { value };
     timeoutRef.current = setTimeout(flush, delay);

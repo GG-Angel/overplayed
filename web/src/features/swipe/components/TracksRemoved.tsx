@@ -6,12 +6,12 @@ import { KAOMOJIS } from "@/lib/constants";
 import { formatPercentage, openExternalUrl } from "@/lib/utils";
 import DiscardPile from "./DiscardPile";
 
-type TracksRemovedProps = {
+interface TracksRemovedProps {
   tracks: TrackResponse[];
   playlistTotal: number;
   backupPlaylist: PlaylistResponse | null;
   onReturnHome: () => void;
-};
+}
 
 const TracksRemoved = ({
   tracks,
@@ -37,7 +37,7 @@ const TracksRemoved = ({
               <span className="text-primary">{formatPercentage(removedPercentage)}</span> of your
               playlist.
             </p>
-            <p className="text-sm text-muted">(now you get to skip less)</p>
+            <p className="text-muted text-sm">(now you get to skip less)</p>
           </>
         }
         actions={[

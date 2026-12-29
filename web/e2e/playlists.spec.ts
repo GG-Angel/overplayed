@@ -1,6 +1,6 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { PLAYLIST } from "../src/test/fixtures";
-import { expect, logInUntilSignOut, test } from "./fixtures";
+import { logInUntilSignOut, test } from "./fixtures";
 
 const PLAYLISTS = Array.from({ length: 40 }, (_, i) => ({
   ...PLAYLIST,
@@ -12,6 +12,11 @@ const PLAYLISTS = Array.from({ length: 40 }, (_, i) => ({
 const listCovers = (page: Page) => page.locator("section").getByRole("img");
 
 const listTop = async (page: Page) => (await listCovers(page).first().boundingBox())?.y ?? NaN;
+
+const waitForLayout = (page: Page) =>
+  page.evaluate(
+    "new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
+  );
 
 test.beforeEach(async ({ page }) => {
   await logInUntilSignOut(page);
@@ -31,7 +36,7 @@ for (const distance of [0, 288]) {
     await page.getByRole("button", { name: "Track count" }).click();
     await page.getByRole("button", { name: "Track count" }).last().click();
     await expect(listCovers(page).first()).toHaveAccessibleName("Playlist 0");
-    await page.waitForTimeout(200);
+    await waitForLayout(page);
 
     expect(await listTop(page)).toBeCloseTo(scrolledTop, 0);
   });
@@ -42,11 +47,11 @@ test("clearing the search keeps the list at the top", async ({ page }) => {
   const search = page.getByPlaceholder("Search for a playlist");
   await search.fill("Playlist 1");
   await expect(listCovers(page).first()).toHaveAccessibleName("Playlist 19");
-  await page.waitForTimeout(200);
+  await waitForLayout(page);
 
   await search.fill("");
   await expect(listCovers(page).first()).toHaveAccessibleName("Playlist 39");
-  await page.waitForTimeout(200);
+  await waitForLayout(page);
 
   expect(await listTop(page)).toBeCloseTo(top, 0);
 });

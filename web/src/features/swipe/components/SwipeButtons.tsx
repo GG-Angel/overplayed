@@ -4,7 +4,7 @@ import IconButton from "@/components/ui/buttons/IconButton";
 import Tooltip from "@/components/ui/Tooltip";
 import SwipeButtonsLayout from "./SwipeButtonsLayout";
 
-type SwipeButtonsProps = {
+interface SwipeButtonsProps {
   onUndo?: () => void;
   onDislike: () => void;
   onLike: () => void;
@@ -13,7 +13,7 @@ type SwipeButtonsProps = {
   canUndo?: boolean;
   canFinish?: boolean;
   splitInLandscape?: boolean;
-};
+}
 
 const preventFocus = (event: MouseEvent) => event.preventDefault();
 
@@ -31,7 +31,7 @@ const SwipeButtons = ({
     splitInLandscape={splitInLandscape}
     left={
       <>
-        {onUndo && (
+        {onUndo ? (
           <Tooltip label="Undo">
             <IconButton
               aria-label="Undo"
@@ -42,7 +42,7 @@ const SwipeButtons = ({
               disabled={!canUndo}
             />
           </Tooltip>
-        )}
+        ) : null}
         <Tooltip label="Remove">
           <IconButton
             aria-label="Remove"
@@ -67,7 +67,7 @@ const SwipeButtons = ({
             onMouseDown={preventFocus}
           />
         </Tooltip>
-        {onFinish && (
+        {onFinish ? (
           <Tooltip label="Finish">
             <IconButton
               aria-label="Finish"
@@ -78,7 +78,7 @@ const SwipeButtons = ({
               disabled={!canFinish}
             />
           </Tooltip>
-        )}
+        ) : null}
       </>
     }
   />

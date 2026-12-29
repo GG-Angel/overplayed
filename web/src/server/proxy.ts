@@ -10,18 +10,24 @@ export const proxyToApi = async (request: Request): Promise<Response> => {
   headers.delete("Cookie");
   headers.delete("X-Forwarded-For");
   headers.set("Accept-Encoding", "identity");
-  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-  if (clientIp) headers.set("X-Forwarded-For", clientIp);
+  if (accessToken) {
+    headers.set("Authorization", `Bearer ${accessToken}`);
+  }
+  if (clientIp) {
+    headers.set("X-Forwarded-For", clientIp);
+  }
+
+  const init: RequestInit & { duplex: "half" } = {
+    method: request.method,
+    headers,
+    body: request.body,
+    duplex: "half",
+    redirect: "manual",
+    signal: request.signal,
+  };
 
   try {
-    return await fetch(`${process.env.API_URL}${pathname}${search}`, {
-      method: request.method,
-      headers,
-      body: request.body,
-      duplex: "half",
-      redirect: "manual",
-      signal: request.signal,
-    } as RequestInit);
+    return await fetch(`${process.env.API_URL}${pathname}${search}`, init);
   } catch (error) {
     console.error("Failed to reach the API", error);
     return new Response(null, { status: 502 });

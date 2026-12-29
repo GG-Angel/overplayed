@@ -1,5 +1,6 @@
+import { expect } from "@playwright/test";
 import { storageKeys } from "../src/lib/storage";
-import { expect, installFakePlaylist, logInUntilSignOut, recordSignIns, test } from "./fixtures";
+import { installFakePlaylist, logInUntilSignOut, recordSignIns, test } from "./fixtures";
 
 const SITE_URL = "https://overplayed.gaelangel.com/";
 const DESCRIPTION =
@@ -19,7 +20,7 @@ const PAGE_TITLES = [
 ];
 
 test("a deep link opens its page", async ({ page }) => {
-  await page.route("**/api/auth/sign-in/social", () => {});
+  await page.route("**/api/auth/sign-in/social", () => undefined);
 
   await page.goto("/statistics");
 
@@ -45,7 +46,9 @@ for (const { path } of PREBUILT_PAGES) {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("console", (message) => {
-      if (/hydrat/i.test(message.text())) errors.push(message.text());
+      if (/hydrat/i.test(message.text())) {
+        errors.push(message.text());
+      }
     });
     const logInButton = page.getByRole("button", { name: "Log in", exact: true });
 
