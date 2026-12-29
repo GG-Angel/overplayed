@@ -83,7 +83,7 @@ const PlaylistResults = ({ isLoading, playlists, layout, onSelect }: PlaylistRes
   const scrollTopRef = useRef(0);
 
   useLayoutEffect(() => {
-    if (listRef.current) {
+    if (listRef.current && listRef.current.scrollTop !== scrollTopRef.current) {
       listRef.current.scrollTop = scrollTopRef.current;
     }
   });
