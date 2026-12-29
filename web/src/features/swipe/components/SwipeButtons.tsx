@@ -4,13 +4,13 @@ import Tooltip from "@/components/ui/Tooltip";
 import { cn } from "@/lib/utils";
 
 type SwipeButtonsProps = {
-  onUndo: () => void;
+  onUndo?: () => void;
   onDislike: () => void;
   onLike: () => void;
-  onFinish: () => void;
+  onFinish?: () => void;
   canSwipe: boolean;
-  canUndo: boolean;
-  canFinish: boolean;
+  canUndo?: boolean;
+  canFinish?: boolean;
   splitInLandscape?: boolean;
 };
 
@@ -20,29 +20,31 @@ const SwipeButtons = ({
   onLike,
   onFinish,
   canSwipe,
-  canUndo,
-  canFinish,
+  canUndo = false,
+  canFinish = false,
   splitInLandscape = false,
 }: SwipeButtonsProps) => {
   return (
-    <div className={cn("flex items-end gap-2", splitInLandscape && "phone-landscape:contents")}>
+    <div className={cn("flex items-end gap-3", splitInLandscape && "phone-landscape:contents")}>
       <div
         className={cn(
-          "flex items-end gap-2",
+          "flex items-end gap-3",
           splitInLandscape &&
             "phone-landscape:col-start-1 phone-landscape:row-start-2 phone-landscape:flex-col phone-landscape:items-center"
         )}
       >
-        <Tooltip label="Undo">
-          <IconButton
-            aria-label="Undo"
-            icon={Undo}
-            size="sm"
-            variant="yellow"
-            onClick={onUndo}
-            disabled={!canUndo}
-          />
-        </Tooltip>
+        {onUndo && (
+          <Tooltip label="Undo">
+            <IconButton
+              aria-label="Undo"
+              icon={Undo}
+              size="sm"
+              variant="yellow"
+              onClick={onUndo}
+              disabled={!canUndo}
+            />
+          </Tooltip>
+        )}
         <Tooltip label="Remove">
           <IconButton
             aria-label="Remove"
@@ -55,7 +57,7 @@ const SwipeButtons = ({
       </div>
       <div
         className={cn(
-          "flex items-end gap-2",
+          "flex items-end gap-3",
           splitInLandscape &&
             "phone-landscape:col-start-3 phone-landscape:row-start-2 phone-landscape:flex-col-reverse phone-landscape:items-center"
         )}
@@ -69,16 +71,18 @@ const SwipeButtons = ({
             disabled={!canSwipe}
           />
         </Tooltip>
-        <Tooltip label="Finish">
-          <IconButton
-            aria-label="Finish"
-            icon={Check}
-            size="sm"
-            variant="blue"
-            onClick={onFinish}
-            disabled={!canFinish}
-          />
-        </Tooltip>
+        {onFinish && (
+          <Tooltip label="Finish">
+            <IconButton
+              aria-label="Finish"
+              icon={Check}
+              size="sm"
+              variant="blue"
+              onClick={onFinish}
+              disabled={!canFinish}
+            />
+          </Tooltip>
+        )}
       </div>
     </div>
   );

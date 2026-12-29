@@ -7,7 +7,7 @@ const SwipeSkeleton = () => (
     <div className="flex-1 flex flex-col items-center justify-center gap-4 sm:gap-6 min-h-0">
       <Skeleton className="w-64 sm:w-72 lg:w-84 h-78 sm:h-86 lg:h-98" />
       <div className="flex flex-col items-center gap-3 shrink-0 phone-landscape:hidden">
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-3">
           <Skeleton className="size-14 rounded-full" />
           <Skeleton className="size-17 rounded-full" />
           <Skeleton className="size-17 rounded-full" />
