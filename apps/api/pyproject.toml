@@ -22,7 +22,7 @@ dependencies = [
     "requests>=2.34.2",
     "resend>=2.36.0",
     "spotipy>=2.26.0",
-    "sqlalchemy[asyncio]>=2.1.6",
+    "sqlalchemy[asyncio]>=2.1.10",
     "urllib3>=2.7.0",
     "uvicorn>=0.46.0",
 ]
